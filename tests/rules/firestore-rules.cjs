@@ -113,6 +113,26 @@ async function main() {
       await assertSucceeds(getDoc(doc(alice(), "leaderboards/bob")));
       await assertFails(getDoc(doc(guest(), "leaderboards/bob")));
     });
+    // ---- season contributions cannot reach the long-term beacon or invented seasons ----
+    const contribution = (seasonId, score = 10) => ({ userId: "alice", seasonId, score, updatedAt: serverTimestamp() });
+    const contributionDoc = (seasonId) => doc(alice(), `seasonContributions/${seasonId}/players/alice`);
+    await check("season contribution accepts real season ids", async () => {
+      await assertSucceeds(setDoc(contributionDoc("lampsea-1234"), contribution("lampsea-1234")));
+      await assertSucceeds(setDoc(contributionDoc("season-1763000000000"), contribution("season-1763000000000")));
+    });
+    await check("season contribution rejects the long-term beacon id and made-up ids", async () => {
+      await assertFails(setDoc(contributionDoc("current"), contribution("current", 1000000000)));
+      await assertFails(setDoc(contributionDoc("anything"), contribution("anything")));
+      await assertFails(setDoc(contributionDoc("lampsea-x"), contribution("lampsea-x")));
+    });
+    await check("season contribution accepts the published console season id only", async () => {
+      await seed("seasonConfigs/current", { published: true, id: "spring-festival" });
+      await assertSucceeds(setDoc(contributionDoc("spring-festival"), contribution("spring-festival")));
+      await assertFails(setDoc(contributionDoc("autumn-festival"), contribution("autumn-festival")));
+      await seed("seasonConfigs/current", { published: false, id: "spring-festival" });
+      await env.withSecurityRulesDisabled((ctx) => deleteDoc(doc(ctx.firestore(), "seasonContributions/spring-festival/players/alice")));
+      await assertFails(setDoc(contributionDoc("spring-festival"), contribution("spring-festival")));
+    });
     await check("unknown collections stay closed", async () => {
       await assertFails(setDoc(doc(alice(), "savesV4/alice"), v3(1)));
       await assertFails(getDoc(doc(alice(), "savesV4/alice")));

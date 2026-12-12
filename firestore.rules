@@ -218,6 +218,17 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == userId;
       }
 
+      // 只接受客户端真实会用到的赛季编号：默认轮换 lampsea-N、按开始时间生成的 season-毫秒，
+      // 或控制台已发布的当前赛季 id。communityTotals/current 是长期航标，不能被赛季贡献写到。
+      function isKnownSeason() {
+        return seasonId != "current"
+          && (seasonId.matches("lampsea-[0-9]{1,9}")
+            || seasonId.matches("season-[0-9]{1,16}")
+            || (exists(/databases/$(database)/documents/seasonConfigs/current)
+              && get(/databases/$(database)/documents/seasonConfigs/current).data.published == true
+              && get(/databases/$(database)/documents/seasonConfigs/current).data.id == seasonId));
+      }
+
       function hasValidContribution() {
         return request.resource.data.keys().hasAll(["userId", "seasonId", "score", "updatedAt"])
           && request.resource.data.keys().hasOnly(["userId", "seasonId", "score", "updatedAt"])
@@ -225,6 +236,7 @@ service cloud.firestore {
           && request.resource.data.seasonId == seasonId
           && request.resource.data.seasonId is string
           && request.resource.data.seasonId.size() <= 80
+          && isKnownSeason()
           && request.resource.data.score is int
           && request.resource.data.score >= 0
           && request.resource.data.score <= 1000000000

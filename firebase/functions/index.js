@@ -7,6 +7,10 @@ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 initializeApp();
 const db = getFirestore();
 
+// communityTotals 里这些文档不是赛季，由其他聚合写入；赛季贡献不能撞上它们。
+const LONG_TERM_TOTAL_ID = "current";
+const RESERVED_TOTAL_IDS = new Set([LONG_TERM_TOTAL_ID]);
+
 const boundedScore = (value) => Math.min(1_000_000_000, Math.max(0, Math.floor(Number(value) || 0)));
 const longTermContribution = (data = {}) => boundedScore(
   Math.min(1000, data.battleCount || 0)
@@ -33,6 +37,7 @@ async function applyDelta(totalId, beforeScore, afterScore, beforeExists, afterE
 exports.aggregateSeasonContribution = onDocumentWritten(
   "seasonContributions/{seasonId}/players/{userId}",
   async (event) => {
+    if (RESERVED_TOTAL_IDS.has(event.params.seasonId)) return;
     const beforeExists = event.data.before.exists;
     const afterExists = event.data.after.exists;
     const beforeScore = beforeExists ? boundedScore(event.data.before.data().score) : 0;
@@ -48,6 +53,6 @@ exports.aggregateLongTermBeacon = onDocumentWritten(
     const afterExists = event.data.after.exists;
     const beforeScore = beforeExists ? longTermContribution(event.data.before.data()) : 0;
     const afterScore = afterExists ? longTermContribution(event.data.after.data()) : 0;
-    await applyDelta("current", beforeScore, afterScore, beforeExists, afterExists);
+    await applyDelta(LONG_TERM_TOTAL_ID, beforeScore, afterScore, beforeExists, afterExists);
   },
 );
