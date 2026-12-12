@@ -865,7 +865,7 @@ small { font-size: max(12px, 0.86em); }
   }
   .home-side :is(.starport-overview, .arrival-actions, .community-scene) :is([class*="grid"], .overview-grid, .ready-grid) { grid-template-columns: 1fr !important; }
   .home-side .finished-districts > div { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .home-side .finished-districts .scene-picture { height: 92px; }
+  .home-side .finished-districts .district-blueprint { height: 92px; }
   .home-side .quick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; }
   .home-side .quick-row button { grid-column: 1 / -1; }
 

@@ -20,22 +20,21 @@
     if (page === 'archive') return s.lore.length > 0;
     return E.reachable(s, page);
   }
-  // 航站、居民区、探索、远航、跃迁、档案都改为图纸线稿；船坞、产线、温室保留插画。
-  const ART = { dock:'orbital-dock', production:'production-line', greenhouse:'ecology-greenhouse' };
-  function picture(id, eager = false, alt = '', css = '') {
-    return `<picture class="scene-picture ${css}"><source media="(max-width:600px)" srcset="assets/${id}-mobile.webp"><img data-game-art src="assets/${id}.webp" width="1280" height="720" alt="${alt}" loading="${eager?'eager':'lazy'}" decoding="async" fetchpriority="${eager?'high':'low'}"></picture>`;
-  }
+  // 所有场景都是图纸线稿；只剩四件小道具和背景星轨仍是图片。
   function prop(id, css = '') {
     return `<img class="illustrated-prop ${css}" data-game-art src="assets/${id}.webp" width="120" height="100" alt="" loading="lazy" decoding="async">`;
   }
-  function overlay(m, kind) {
-    if (!['home','dock'].includes(kind)) return '';
-    return `<div class="living-overlay" aria-hidden="true"><svg class="port-light-layer" viewBox="0 0 720 280">${[0,1,2].map(i=>`<g style="--light:${i}" class="port-light ${i<m.repair?'is-lit':''}" transform="translate(${70+i*290} 120)"><path d="M0 0v75m-7-67h14M-4 76h8"/><circle cy="8" r="5"/></g>`).join('')}</svg><div class="docked-ships" data-scene-ships="${m.ships}">${Array.from({length:m.ships},()=>prop('salvage-tug')).join('')}</div></div>`;
-  }
+  // 街区缩略图：每个已建成的长期设施一张小图纸，三期工程按真实建成期数点灯。
+  const DISTRICT = {
+    'habitat': '<path class="bp-shape bp-hull" d="M40 70h240v70H40z"/><path class="bp-dim" d="M40 105h240M100 70v70M160 70v70M220 70v70"/><path class="bp-shape" d="M60 70a20 20 0 0 1 40 0M180 70a20 20 0 0 1 40 0"/>',
+    'repair-dock': '<path class="bp-shape" d="M50 140V50h220M90 50v20M90 70l-14 18h28z"/><path class="bp-shape bp-hull" d="M130 120l12-14h76l12 14-12 14h-76z"/><path class="bp-dim" d="M50 140h220"/>',
+    'route-station': '<path class="bp-shape" d="M160 140V70M122 44q38 50 76 0M160 74V34"/><path class="bp-lamp-line" d="M146 24a20 20 0 0 1 28 0M136 12a34 34 0 0 1 48 0"/><path class="bp-dim" d="M60 140h200"/>',
+    'public-berths': '<path class="bp-shape" d="M40 110h240M40 126h240M60 110v30M140 110v30M220 110v30"/><path class="bp-ship" d="M76 96l10-9h28l10 9-10 9h-28zM156 96l10-9h28l10 9-10 9h-28z"/>',
+    'supply-network': '<path class="bp-dim" d="M40 120h240"/><path class="bp-shape" d="M60 98h40v22H60zM130 98h40v22h-40zM200 98h40v22h-40zM60 76h40v22H60z"/><path class="bp-dim" d="M50 132h220M70 132v8M250 132v8"/>',
+  };
   function districts(s) {
     const facilities=E.portFacilities(s).filter(f=>f.kind==='longterm'&&f.live);
-    const scenes={'habitat':'resident-habitat','repair-dock':'production-line','route-station':'voyage-bridge','public-berths':'orbital-dock','supply-network':'orbital-dock'};
-    return facilities.length?`<section class="finished-districts" aria-label="已建成的星港街区"><h2>灯光延伸的地方</h2><div>${facilities.map(f=>`<figure data-scene-facility="${f.id}" data-level="${f.level}"><picture class="scene-picture district-picture"><img data-game-art src="assets/${scenes[f.id]||'resident-habitat'}-thumb.webp" width="320" height="180" alt="" loading="lazy" decoding="async"></picture><figcaption><strong>${f.name}</strong><span>已建成 ${f.level}/3 期</span></figcaption></figure>`).join('')}</div></section>`:'';
+    return facilities.length?`<section class="finished-districts" aria-label="已建成的星港街区"><h2>灯光延伸的地方</h2><div>${facilities.map(f=>{const n=Math.max(0,Math.min(3,f.level||0));return `<figure data-scene-facility="${f.id}" data-level="${f.level}"><svg class="port-blueprint district-blueprint" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${DISTRICT[f.id]||DISTRICT.habitat}${[0,1,2].map(i=>`<rect class="bp-shape${i<n?' bp-lit':''}" data-phase="${i+1}" x="${236+i*24}" y="150" width="16" height="16"/>`).join('')}</svg><figcaption><strong>${f.name}</strong><span>已建成 ${f.level}/3 期</span></figcaption></figure>`;}).join('')}</div></section>`:'';
   }
   // 航站首屏：星港剖面图（方向「灯下图纸」）。线稿是整座星港的图纸，
   // 只有真实建成的部分才描实线、亮港灯；没建的保持虚线。只读状态，不改规则。
@@ -199,10 +198,64 @@
       + `<path class="bp-dim" d="M805 260V444M825 260V444"/>` + tags + `<text x="200" y="580">长期荣誉</text>` + medals,
       '残骸调查 · 陈列', '归档', `${lore}/${stories}`, '荣誉', `${honors}/${D.HONORS.length}`);
   }
-  const DRAWN = { home: (s, m) => blueprint(s, m), habitat: (s, m) => habitat(s, m), sector: (s, m, o) => starmap(s, o.plain), bridge: s => routemap(s), jump: s => orbitmap(s), wreck: s => wreckmap(s) };
-  function media(kind, s, options = {}) {
-    const m = model(s), title = labels[kind], id = ART[kind];
-    return `<figure class="world-scene world-scene--${kind}${DRAWN[kind]&&kind!=='home'?' world-scene--drawn':''}" data-scene="${kind}" data-repair="${m.repair}" data-residents="${m.residents}"><div class="art-stage">${DRAWN[kind]?DRAWN[kind](s,m,options):picture(id,Boolean(options.eager),title)+overlay(m,kind)}<div class="scene-performance" aria-hidden="true">${prop("salvage-tug","performing-ship")}<span class="energy-release"></span></div>${kind==="production"?'<svg class="machine-rotor" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30"/><path d="M50 10v80M10 50h80M22 22l56 56M22 78l56-56"/></svg>':""}</div><figcaption><strong>${title}</strong><span>${kind==='home'||kind==='dock'||kind==='production'?`舰队 ${m.fleet.toLocaleString('zh-CN')} 艘 · 修复 ${m.repair}/3`:kind==='sector'?`已归档 ${m.nodes}/9 处坐标`:kind==='habitat'?m.residents?'居民已抵达':'等待船队抵达':kind==='bridge'?m.stage===null?'港内整备':`阶段 ${Math.min(4,m.stage+1)}/4`:kind==='jump'?'永久记录将随你启航':'已确认的航行记录'}</span></figcaption></figure>`;
+  // 收尾：船坞、产线、温室也改成图纸。同样只读真实状态。
+  // 船坞：四座泊架对应四种船；每种船到 10/25/50 艘各亮一盏灯。顶上三盏港灯跟修复进度走。
+  const shipAt = (x, y) => `<g transform="translate(${x} ${y})"><path class="bp-ship dock-ship" d="M-24 0l10-9h28l10 9-10 9h-28zM-14-9v18M4-4h8"/></g>`;
+  function dockmap(s, m) {
+    const bays = D.BUILDINGS.map((b, i) => {
+      const n = Math.max(0, s.buildings[b.id] || 0), x = 180 + i * 240, lit = D.MILESTONES.filter(t => n >= t).length;
+      return node(`data-bay="${b.id}" data-count="${n}"`, n > 0, `<path class="bp-shape" d="M${x} 470V230h200V470"/><path class="bp-dim" d="M${x} 270h200M${x + 100} 230v40M${x + 88} 270l12 16 12-16"/>`
+        + `<path class="bp-shape bp-hull" d="M${x + 40} 360l16-18h88l16 18-16 18h-88z"/><path class="bp-dim" d="M${x + 100} 286v56M${x + 30} 396h140"/>`
+        + `<text x="${x + 14}" y="254">${b.name}</text><text class="map-label" x="${x + 186}" y="254" text-anchor="end">${n.toLocaleString('zh-CN')}</text>`
+        + D.MILESTONES.map((t, k) => `<rect class="bp-shape${k < lit ? ' bp-lit' : ''}" data-milestone="${t}" x="${x + 30 + k * 54}" y="420" width="32" height="16"/>`).join(''));
+    }).join('');
+    const lights = [0, 1, 2].map(i => `<g class="port-light${i < m.repair ? ' is-lit' : ''}" style="--light:${i}" data-light="${i + 1}"><path class="bp-dim" d="M${400 + i * 240} 160v40"/><circle class="bp-lamp" cx="${400 + i * 240}" cy="152" r="8"/></g>`).join('');
+    const ships = Array.from({ length: m.ships }, (_, i) => shipAt(260 + i * 190, 520)).join('');
+    return sheet('dockmap-blueprint', `轨道舰队船坞：舰队 ${m.fleet} 艘，修复 ${m.repair}/3`,
+      `<path class="bp-shape bp-hull" d="M140 470V200L200 160H1080L1140 200V470"/><path class="bp-dim" d="M140 200H1140M120 470H1160"/>` + lights + bays
+      + `<path class="bp-shape" d="M150 540H1130M150 556H1130"/><path class="bp-dim" d="M150 570h980M150 564v12M1130 564v12"/><g class="dock-ships" data-scene-ships="${m.ships}">${ships}</g>`,
+      '轨道舰队船坞', '舰队', m.fleet.toLocaleString('zh-CN'), '修复', `${m.repair}/3`);
   }
-  return { model, reachable, media, picture, prop, ART, districts, blueprint, habitat, starmap, routemap, orbitmap, wreckmap, portrait, trustObjects };
+  // 产线：一条传送带上五个工位，对应五种模块；每升一级亮一盏。上方是研究控制台，右上角是一直在转的主齿轮。
+  function productionmap(s, m) {
+    const max = D.MODULE_MAX_LEVEL || 3, mods = s.modules || {};
+    let levels = 0;
+    const stations = D.MODULES.map((mod, i) => {
+      const n = Math.max(0, Math.min(max, mods[mod.id] || 0)), x = 220 + i * 170; levels += n;
+      return node(`data-station="${mod.id}" data-level="${n}"`, n > 0, `<path class="bp-shape" d="M${x - 50} 430V330h100v100"/><path class="bp-dim" d="M${x - 50} 360h100M${x} 360v38M${x - 14} 398h28"/>`
+        + `<text x="${x}" y="320" text-anchor="middle">${mod.name}</text>`
+        + Array.from({ length: max }, (_, k) => `<rect class="bp-shape${k < n ? ' bp-lit' : ''}" x="${x - 38 + k * 28}" y="338" width="20" height="12"/>`).join(''));
+    }).join('');
+    const done = (s.research || []).length, topics = D.RESEARCH.length;
+    const panel = D.RESEARCH.map((r, i) => `<g class="map-research" data-research="${r.id}" data-done="${(s.research || []).includes(r.id)}"><rect class="bp-shape${(s.research || []).includes(r.id) ? ' bp-lit' : ''}" x="${220 + i * 70}" y="170" width="48" height="28"/></g>`).join('');
+    const crates = Math.min(10, Math.ceil(m.fleet / 25));
+    const rotor = `<g class="machine-rotor" data-built="${m.fleet > 0}"><circle class="bp-shape" cx="1080" cy="210" r="62"/><circle class="bp-shape" cx="1080" cy="210" r="20"/><path class="bp-dim" d="M1080 148v124M1018 210h124M1036 166l88 88M1036 254l88-88"/></g>`;
+    return sheet('productionmap-blueprint', `自动化生产线：模块 ${levels}/${D.MODULES.length * max} 级，研究 ${done}/${topics}`,
+      `<text x="200" y="150">研究控制台</text><path class="bp-dim" d="M200 160h380v50H200z"/>` + panel + rotor + `<path class="bp-dim" d="M1080 272V330"/>`
+      + `<path class="bp-shape" d="M120 430H1160M120 470H1160"/>`
+      + Array.from({ length: 26 }, (_, i) => `<circle class="bp-dim" cx="${140 + i * 40}" cy="450" r="10"/>`).join('')
+      + stations + `<g class="map-crates" data-crates="${crates}">${Array.from({ length: crates }, (_, i) => `<rect class="bp-shape bp-lit" x="${160 + i * 96}" y="${500}" width="40" height="30"/>`).join('')}</g>`
+      + `<path class="bp-dim" d="M120 560H1160"/>`,
+      '自动化生产线', '模块', `${levels}/${D.MODULES.length * max}`, '研究', `${done}/${topics}`);
+  }
+  // 温室：穹顶剖面。苇的温室记录归档后种植床才描实线；育种舱建成后种苗架亮灯；集光阵每升一级亮一块板。
+  function greenhousemap(s) {
+    const lore = (s.lore || []).map(r => r.story), garden = lore.includes('garden'), nursery = s.chapter.includes('nursery');
+    const solar = Math.max(0, Math.min(D.MODULE_MAX_LEVEL || 3, (s.modules || {}).solar || 0));
+    const panels = [0, 1, 2].map(i => `<rect class="bp-shape${i < solar ? ' bp-lit' : ''}" data-panel="${i + 1}" x="${560 + i * 60}" y="120" width="44" height="22" transform="rotate(${(i - 1) * 14} ${582 + i * 60} 131)"/>`).join('');
+    const sprout = (x, y) => `<path class="bp-lamp-line" d="M${x} ${y}v-28M${x} ${y - 14}q-12-2-14-14q12 0 14 14M${x} ${y - 20}q12-2 14-14q-12 0-14 14"/>`;
+    const beds = [0, 1, 2].map(r => node(`data-bed="${r + 1}"`, garden, `<path class="bp-shape" d="M${330 + r * 30} ${520 - r * 90}h${620 - r * 60}v18H${330 + r * 30}z"/>` + Array.from({ length: 7 - r }, (_, k) => sprout(380 + r * 30 + k * 86, 520 - r * 90)).join(''))).join('');
+    const trays = [0, 1, 2].map(i => `<rect class="bp-shape${nursery ? ' bp-lit' : ''}" x="1094" y="${420 + i * 40}" width="122" height="22"/>`).join('');
+    return sheet('greenhousemap-blueprint', `生态温室剖面图：${garden ? '种植床已复原' : '种植床待复原'}，集光 ${solar}/3`,
+      `<path class="bp-shape bp-hull" d="M240 560A400 400 0 0 1 1040 560Z"/><path class="bp-dim" d="M440 560A200 400 0 0 1 840 560M640 160V560M260 440H1020M320 330H960"/>` + panels
+      + `<path class="bp-dim" d="M200 580H1080M200 574v12M1080 574v12"/>` + beds
+      + node('data-module="nursery"', nursery, `<path class="bp-dim" d="M1040 500h40"/><path class="bp-shape" d="M1080 400h150v160H1080z"/><text x="1094" y="390">育种舱</text>${trays}`),
+      '生态温室 · 剖面', '集光', `${solar}/3`, '育种舱', nursery ? '已建' : '未建');
+  }
+  const DRAWN = { home: (s, m) => blueprint(s, m), habitat: (s, m) => habitat(s, m), sector: (s, m, o) => starmap(s, o.plain), bridge: s => routemap(s), jump: s => orbitmap(s), wreck: s => wreckmap(s), dock: (s, m) => dockmap(s, m), production: (s, m) => productionmap(s, m), greenhouse: s => greenhousemap(s) };
+  function media(kind, s, options = {}) {
+    const m = model(s), title = labels[kind];
+    return `<figure class="world-scene world-scene--${kind}${kind!=='home'?' world-scene--drawn':''}" data-scene="${kind}" data-repair="${m.repair}" data-residents="${m.residents}"><div class="art-stage">${DRAWN[kind](s,m,options)}<div class="scene-performance" aria-hidden="true">${prop("salvage-tug","performing-ship")}<span class="energy-release"></span></div></div><figcaption><strong>${title}</strong><span>${kind==='home'||kind==='dock'||kind==='production'?`舰队 ${m.fleet.toLocaleString('zh-CN')} 艘 · 修复 ${m.repair}/3`:kind==='sector'?`已归档 ${m.nodes}/9 处坐标`:kind==='habitat'?m.residents?'居民已抵达':'等待船队抵达':kind==='bridge'?m.stage===null?'港内整备':`阶段 ${Math.min(4,m.stage+1)}/4`:kind==='jump'?'永久记录将随你启航':'已确认的航行记录'}</span></figcaption></figure>`;
+  }
+  return { model, reachable, media, prop, districts, blueprint, habitat, starmap, routemap, orbitmap, wreckmap, dockmap, productionmap, greenhousemap, portrait, trustObjects };
 });

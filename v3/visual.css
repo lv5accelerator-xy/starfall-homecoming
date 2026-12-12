@@ -139,16 +139,6 @@ button:focus-visible,summary:focus-visible,a:focus-visible,[role="button"]:focus
 .scene-heading { background:#07121dba; padding:14px 18px; width:fit-content; }
 .scene-heading h1 { font-size:clamp(25px,2.7vw,36px); }
 .scene-heading p { font-size:14px; }
-.living-overlay { position:absolute; inset:0; pointer-events:none; }
-.port-light-layer { position:absolute; inset:auto 0 0; width:100%; height:65%; fill:none; stroke:#625b4c; stroke-width:2; }
-.port-light circle { fill:#514836; stroke:none; }
-.port-light.is-lit { stroke:#ffd58e; }
-.port-light.is-lit circle { fill:#fff0b3; filter:drop-shadow(0 0 6px #ffc45c); }
-.facility-silhouette { fill:#12212bea; stroke:#91b7bf; stroke-width:1.3; }
-.facility-window { fill:#e9d3a1; stroke:#fce2aa; }
-.docked-ships { position:absolute; inset:auto 10% 7%; display:flex; gap:1.5%; align-items:end; }
-.docked-ships img { width:16%; max-height:72px; object-fit:contain; filter:drop-shadow(0 4px 5px #000a); }
-.resident-activity { position:absolute; width:13%; height:15%; left:62%; bottom:8%; fill:#e2ccb0; stroke:#e2ccb0; stroke-width:2.5; }
 .illustrated-prop { display:block; object-fit:contain; }
 .fleet-page .building-row { grid-template-columns:74px minmax(0,1fr) 130px 190px; gap:18px; }
 .equipment-thumb { width:74px; height:72px; }
@@ -204,23 +194,22 @@ button:focus-visible,summary:focus-visible,a:focus-visible,[role="button"]:focus
  .jump-page > .world-scene img { object-position:55% center; }
  .encounter-panel > .world-scene { float:none; width:100%; margin:0 0 20px; }
  .report > .world-scene .art-stage { aspect-ratio:1.6; }
- .docked-ships img { max-height:45px; }
 }
 /* Three motion tiers. Ambient tracks are paused until their scene intersects. */
-.world-scene .docked-ships img { animation:port-drift 24s ease-in-out infinite; animation-play-state:paused; }
-.world-scene .docked-ships img:nth-child(2n) { animation-delay:-8s; animation-duration:32s; }
-.world-scene .port-light.is-lit circle { animation:port-light 12s ease-in-out infinite; animation-play-state:paused; }
+.world-scene .dock-ship { animation:port-drift 24s ease-in-out infinite; animation-play-state:paused; }
+.world-scene .dock-ships > g:nth-child(2n) .dock-ship { animation-delay:-8s; animation-duration:32s; }
+.world-scene .port-light.is-lit circle { transform-box:fill-box; transform-origin:center; animation:port-light 12s ease-in-out infinite; animation-play-state:paused; }
 .world-scene .port-light:nth-child(2) circle { animation-delay:-4s; }
 .world-scene .port-light:nth-child(3) circle { animation-delay:-8s; }
-.world-scene[data-in-view="true"] .docked-ships img,.world-scene[data-in-view="true"] .port-light.is-lit circle { animation-play-state:running; }
-.machine-rotor { position:absolute; right:13%; top:30%; width:9%; height:auto; fill:#10212b66; stroke:#f8cc8e; stroke-width:1; opacity:.6; animation:machine-turn 28s linear infinite; animation-play-state:paused; }
+.world-scene[data-in-view="true"] .dock-ship,.world-scene[data-in-view="true"] .port-light.is-lit circle { animation-play-state:running; }
+.machine-rotor { transform-box:fill-box; transform-origin:center; animation:machine-turn 28s linear infinite; animation-play-state:paused; }
 .world-scene[data-in-view="true"] .machine-rotor { animation-play-state:running; }
 .atlas-space .atlas-route { stroke:#517783; stroke-width:1.5; stroke-dasharray:4 8; }
 .atlas-space .atlas-route.is-charted { stroke:#b6eff0; animation:route-trace 1.1s steps(3,end) 1 both; animation-delay:calc(var(--segment) * .12s); animation-play-state:paused; }
 .atlas-space[data-in-view="true"] .atlas-route { animation-play-state:running; }
 .world-scene[data-cue="lights"] .port-light.is-lit circle { animation:lights-on 1.2s both; animation-delay:calc(.15s * var(--light,1)); }
-.world-scene[data-cue="departure"] .docked-ships img { animation:ship-depart 1.7s ease-in both; }
-.world-scene[data-cue="arrival"] .docked-ships img { animation:ship-arrive 1.7s ease-out both; }
+.world-scene[data-cue="departure"] .dock-ship { animation:ship-depart 1.7s ease-in both; }
+.world-scene[data-cue="arrival"] .dock-ship { animation:ship-arrive 1.7s ease-out both; }
 .world-scene[data-cue="build"] { outline:2px solid #edbb75; outline-offset:-2px; }
 .research-row.is-researched { border-left:2px solid var(--teal); padding-left:16px; background:#7ed6c106; }
 .report-summary,.return-totals > div { animation:report-enter .38s ease-out both; }
@@ -267,10 +256,10 @@ button:focus-visible,summary:focus-visible,a:focus-visible,[role="button"]:focus
 .finished-districts h2 { font-size:22px; margin-bottom:20px; }
 .finished-districts > div { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px; }
 .finished-districts figure { margin:0; min-width:0; }
-.finished-districts .scene-picture { height:120px; }
+.finished-districts .district-blueprint { display:block; width:100%; height:120px; background:var(--bp-deep); }
 .finished-districts figcaption { display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 0;color:var(--amber); }
 .finished-districts figcaption strong { font-size:14px; }.finished-districts figcaption span { font-size:12px;color:var(--muted); }
-@media(max-width:600px){.finished-districts {padding:24px 16px;}.finished-districts>div{grid-template-columns:1fr 1fr;gap:12px;}.finished-districts .scene-picture{height:100px;}}
+@media(max-width:600px){.finished-districts {padding:24px 16px;}.finished-districts>div{grid-template-columns:1fr 1fr;gap:12px;}.finished-districts .district-blueprint{height:100px;}}
 
 /* v3.32 phone compositions: compact objective strip, touch chart and reading surfaces. */
 @media(max-width:600px) {

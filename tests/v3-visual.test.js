@@ -22,6 +22,24 @@ test('explore, voyage, jump and archive draw maps lit only by real progress',()=
  const charging=structuredClone(fresh);charging.run.dust=require('../v3/data.js').PRESTIGE_DUST/4;assert.match(V.orbitmap(charging),/本航次 25%/);
  assert.equal(lit(V.wreckmap(s),'data-tag="\\d+'),Math.min(14,s.lore.length));assert.equal(lit(V.wreckmap(s),'data-honor="[a-z-]+'),s.continuation.honors.claimed.length);
 });
+test('dock, production line, greenhouse and district thumbnails draw blueprints lit only by real progress',()=>{
+ const D=require('../v3/data.js'),fresh=E.createState(1000);
+ for(const kind of ['dock','production','greenhouse']){const h=V.media(kind,fresh);assert.match(h,/class="port-blueprint /,kind+' is a blueprint');assert.doesNotMatch(h,/bp-lit|port-light is-lit/,kind+' lights nothing on a new save');}
+ assert.match(V.media('production',fresh),/class="machine-rotor" data-built="false"/,'the main gear is drawn but unbuilt before any ship');
+ assert.equal(V.districts(fresh),'','no districts before any long-term construction');
+ const row=F.states.find(x=>x.name.endsWith('mature')),s=E.sanitize(structuredClone(row.state),row.state.lastAt),m=V.model(s);
+ const dock=V.dockmap(s,m);for(const b of D.BUILDINGS){const n=s.buildings[b.id];assert.match(dock,new RegExp(`data-bay="${b.id}" data-count="${n}" data-built="${n>0}"`));}
+ assert.equal((dock.match(/data-milestone="\d+"/g)||[]).length,D.BUILDINGS.length*D.MILESTONES.length);
+ assert.equal((dock.match(/class="bp-shape bp-lit" data-milestone/g)||[]).length,D.BUILDINGS.reduce((a,b)=>a+D.MILESTONES.filter(t=>s.buildings[b.id]>=t).length,0),'one lamp per real fleet milestone');
+ assert.equal((dock.match(/class="port-light is-lit"/g)||[]).length,m.repair);assert.equal((dock.match(/dock-ship"/g)||[]).length,m.ships);
+ const prod=V.productionmap(s,m);for(const mod of D.MODULES)assert.match(prod,new RegExp(`data-station="${mod.id}" data-level="${s.modules[mod.id]||0}"`));
+ assert.equal((prod.match(/data-research="[a-z-]+" data-done="true"/g)||[]).length,s.research.length);
+ const green=V.greenhousemap(s);assert.match(green,/data-module="nursery" data-built="true"/);assert.match(green,/data-bed="1" data-built="true"/);
+ const bare=structuredClone(fresh);bare.chapter=[];assert.match(V.greenhousemap(bare),/data-bed="1" data-built="false"/,'beds stay dashed until the garden record is archived');
+ const live=E.portFacilities(s).filter(f=>f.kind==='longterm'&&f.live),d=V.districts(s);
+ assert.equal((d.match(/class="port-blueprint district-blueprint"/g)||[]).length,live.length);assert.doesNotMatch(d,/<img|<picture/);
+ assert.equal((d.match(/class="bp-shape bp-lit" data-phase/g)||[]).length,live.reduce((a,f)=>a+Math.min(3,f.level||0),0),'one lamp per real construction phase');
+});
 test('four gender-neutral resident portraits and trust objects follow real letters',()=>{for(const p of require('../v3/data.js').PORT_CHATTER){const svg=V.portrait(p.id,p.name);assert.match(svg,new RegExp(`data-portrait="${p.id}"`));assert.match(svg,new RegExp(`aria-label="${p.name}的立绘"`));}assert.match(V.portrait('ayao'),/aria-hidden="true"/);assert.equal(V.portrait('nobody'),'');
  const none=V.trustObjects('qiyue',[]),one=V.trustObjects('qiyue',[{level:1,title:'复核记录'}]);assert.equal((none.match(/class="trust-object"/g)||[]).length,3);assert.equal((one.match(/is-earned/g)||[]).length,1);assert.match(one,/aria-label="复核记录"/);});
 test('resident letters use a bundled LXGW WenKai subset that covers every resident line',()=>{const fonts=path.resolve(__dirname,'../v3/assets/fonts'),have=new Set(fs.readFileSync(path.join(fonts,'lxgw-wenkai-letter.txt'),'utf8')),need=require('../scripts/letter-chars.cjs').collect();const missing=[...need].filter(c=>!have.has(c));assert.deepEqual(missing,[],'rerun scripts/build-letter-font.py after adding resident text');const woff=fs.readFileSync(path.join(fonts,'lxgw-wenkai-letter.woff2'));assert.equal(woff.toString('ascii',0,4),'wOF2');assert.ok(woff.length<200000,'letter font stays small');assert.match(fs.readFileSync(path.join(fonts,'OFL-LXGWWenKai.txt'),'utf8'),/SIL Open Font License/);assert.match(fs.readFileSync(path.resolve(__dirname,'../v3/blueprint.css'),'utf8'),/font-family: "LXGW WenKai Letter"/);});
@@ -49,25 +67,27 @@ for(const width of [375,320])await scenario('mobile top bar keeps one height as 
   const ticking=[];for(let i=0;i<4;i++){await p.clock.runFor(1000);ticking.push(await p.locator('.topbar').evaluate(el=>Math.round(el.getBoundingClientRect().height)));}
   assert.equal(new Set(ticking).size,1,'游戏运行时顶栏高度跳动：'+ticking);
 });
-if (V.ART) {
+{
  const manifest=JSON.parse(fs.readFileSync(path.join(root,'v3/assets/manifest.json')));
- test('three original responsive scenes and four props exist and are bounded local WebP files',()=>{
-  assert.equal(Object.keys(V.ART).length,3,'home, habitat, sector, bridge, jump and wreck are drawn as blueprints; dock, production and greenhouse stay illustrated');
+ test('every scene is drawn as a blueprint and only four small props remain as bounded local WebP files',()=>{
+  assert.equal(V.ART,undefined,'no painted scene is left to pick');
+  const fresh=E.createState(1000);for(const kind of ['home','dock','production','sector','bridge','wreck','habitat','greenhouse','jump'])assert.doesNotMatch(V.media(kind,fresh),/<picture|scene-picture/,kind+' paints no picture');
+  assert.deepEqual(manifest.map(r=>r.file).sort(),['orbit-honor.webp','power-module.webp','resident-letter.webp','salvage-tug.webp']);
   for(const row of manifest)assert.ok(fs.existsSync(path.join(root,'v3/assets',row.file)),row.file+' is listed and shipped');
-  for(const gone of ['sector-nebula','voyage-bridge','wreck-investigation','starcore-jump','resident-habitat','unrepaired-orbit'])for(const suffix of ['','-mobile'])assert.ok(!fs.existsSync(path.join(root,'v3/assets',gone+suffix+'.webp')),gone+suffix+' is retired with its painted scene');
+  for(const gone of ['sector-nebula','voyage-bridge','wreck-investigation','starcore-jump','resident-habitat','unrepaired-orbit','orbital-dock','production-line','ecology-greenhouse'])for(const suffix of ['','-mobile','-thumb'])assert.ok(!fs.existsSync(path.join(root,'v3/assets',gone+suffix+'.webp')),gone+suffix+' is retired with its painted scene');
   for(const row of manifest){const b=fs.readFileSync(path.join(root,'v3/assets',row.file));assert.equal(b.length,row.bytes);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length<250000);}
-  for(const id of Object.values(V.ART))for(const suffix of ['', '-mobile'])assert.ok(manifest.some(x=>x.file===id+suffix+'.webp'));
  });
- for(const width of [1280,375])await scenario('responsive original artwork decodes on every page '+width,F.states[0].state,width,async(p)=>{
-  const used=new Set();
+ for(const width of [1280,375])await scenario('every page draws its scene as a blueprint and its small props decode '+width,F.states[0].state,width,async(p)=>{
+  const shipped=new Set(manifest.map(r=>r.file));
   for(const page of ['home','fleet','explore','voyage','residents','archive','jump']){
    const nav=p.locator(`#navigation [data-id="${page}"]`);if(!await nav.isDisabled())await nav.click();
-   const pictures=p.locator('#main picture img');
-   await pictures.evaluateAll(imgs=>imgs.forEach(i=>i.loading='eager'));
-   for(const img of await pictures.all())await img.evaluate(i=>i.decode());
-   for(const row of await pictures.evaluateAll(imgs=>imgs.map(i=>({src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})))){assert.ok(row.loaded);assert.ok((row.src.endsWith('-thumb.webp')||row.src.endsWith(width<600?'-mobile.webp':'.webp')));used.add(row.src.split('/').at(-1).replace('-mobile',''));}
+   assert.equal(await p.locator('#main picture').count(),0,page+' loads no painted scene');
+   assert.ok(await p.locator('#main .port-blueprint').count(),page+' draws a blueprint');
+   const props=p.locator('#main img[data-game-art]');
+   await props.evaluateAll(imgs=>imgs.forEach(i=>i.loading='eager'));
+   for(const img of await props.all())await img.evaluate(i=>i.decode());
+   for(const row of await props.evaluateAll(imgs=>imgs.map(i=>({src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})))){assert.ok(row.loaded,row.src);assert.ok(shipped.has(row.src.split('/').at(-1)),row.src+' is a shipped prop');}
   }
-  for(const id of Object.values(V.ART))assert.ok(used.has(id+'.webp'),id+' actually appears in game');
  });
  await scenario('unavailable artwork keeps real scan and build usable',E.createState(Date.now()),320,async(p)=>{
   await p.route('**/assets/*.webp',route=>route.abort());await p.reload();await p.locator('#scan-control').click();assert.ok(parseFloat(await p.locator('#dust-value').innerText())>0);await p.locator('#next-goal-title').waitFor();assert.equal(await p.locator('#dialog[open]').count(),0);
@@ -95,10 +115,10 @@ if(fs.existsSync(path.join(root,'v3/motion.js'))) {
   await p.evaluate(()=>(document.querySelector('.page-side')||document.scrollingElement).scrollTo(0,0));await p.waitForFunction(()=>document.querySelector('[data-scene="production"]')?.dataset.inView==='false');assert.equal(await p.locator('.machine-rotor').evaluate(el=>getComputedStyle(el).animationPlayState),'paused');
  });
 }
-await scenario('v3.32 real permanent construction adds the corresponding district photograph',F.states[0].state,375,async(p,s)=>{
+await scenario('v3.32 real permanent construction adds the corresponding district blueprint',F.states[0].state,375,async(p,s)=>{
  const D=require('../v3/data.js'),offer=D.HARBOR_PROJECTS.map(d=>E.harborProjectOffer(s,d.id)).find(q=>q.available);assert.ok(offer);
  await p.locator('#navigation [data-id="explore"]').click();await (await revealSection(p.locator('[data-details-key="harbor-projects"] > summary'))).click();await p.locator(`#harbor-project-${offer.id} [data-action="harbor-build"]`).click();
- await p.locator('#navigation [data-id="home"]').click();const district=p.locator(`[data-scene-facility="${offer.id}"]`);assert.equal(Number(await district.getAttribute('data-level')),offer.next);await district.scrollIntoViewIfNeeded();await district.locator('img').evaluate(img=>img.decode());
+ await p.locator('#navigation [data-id="home"]').click();const district=p.locator(`[data-scene-facility="${offer.id}"]`);assert.equal(Number(await district.getAttribute('data-level')),offer.next);await district.scrollIntoViewIfNeeded();assert.equal(await district.locator('.district-blueprint .bp-lit').count(),Math.min(3,offer.next),'one lamp per real construction phase');
  assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem(SalvageStorage.KEY))).management.projects[offer.id],offer.next);
 });
 await scenario('v3.32 compact phone, large reading and keyboard-height dialog',F.states[0].state,320,async(p)=>{
