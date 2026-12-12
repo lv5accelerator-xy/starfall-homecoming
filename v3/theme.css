@@ -1060,3 +1060,39 @@ h2,
 .section-title h2,
 .current-goal strong,
 #next-goal-title { font-family: var(--font-display); font-weight: 900; letter-spacing: 0.02em; }
+
+/* ---------- 星港修复：备料、完工与亮灯 ---------- */
+.port-panel.is-ready { border-color: var(--lamp); }
+.port-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 16px 0 12px; }
+.port-meter > div:first-child { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; color: var(--bone-muted); font-size: var(--t-sm); }
+.port-meter strong { color: var(--bone); font-variant-numeric: tabular-nums; }
+.port-meter small { display: block; margin-top: 6px; color: var(--bone-muted); font-size: var(--t-xs); }
+.port-meter.is-ready small { color: var(--verdigris); }
+.port-meter .progress > span { box-shadow: none; }
+.port-meter.is-ready .progress > span { background: var(--verdigris); }
+.port-panel .port-unlock { color: var(--bone); }
+.port-unlock > span { display: inline-block; margin-right: 8px; color: var(--lamp); font-size: var(--t-xs); }
+.port-built { margin: -4px 0 20px; padding: 16px 18px; border-left: 3px solid var(--verdigris); background: #84cdb614; }
+.port-built h3 { margin: 4px 0 8px; font-size: var(--t-lg); }
+.port-built p { margin: 8px 0; }
+.port-built .port-unlock { color: var(--verdigris); }
+.port-built .text-button { margin-top: 4px; }
+@media (max-width: 560px) {
+  .port-meters { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* 刚修好的区域：亮起一次，随后回到常亮 */
+.port-atlas.is-new svg { animation: port-atlas-in 1.2s ease-out 1; }
+.atlas-node.is-new circle, .atlas-extension.is-new circle { animation: port-lit-in 1.6s ease-out 1; }
+.atlas-node.is-new path, .atlas-extension.is-new path { animation: port-lit-stroke 1.6s ease-out 1; }
+@keyframes port-atlas-in { from { opacity: 0.25; } to { opacity: 1; } }
+@keyframes port-lit-in {
+  0% { fill: var(--hull); stroke: var(--seam); stroke-width: 2; }
+  35% { fill: #f2b86640; stroke: var(--lamp); stroke-width: 6; }
+  100% { stroke-width: 2; }
+}
+@keyframes port-lit-stroke { 0% { stroke: var(--seam); } 35% { stroke: var(--lamp); } }
+@media (prefers-reduced-motion: reduce) {
+  .port-atlas.is-new svg, .atlas-node.is-new circle, .atlas-node.is-new path,
+  .atlas-extension.is-new circle, .atlas-extension.is-new path { animation: none; }
+}

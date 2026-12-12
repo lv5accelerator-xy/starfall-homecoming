@@ -3100,6 +3100,23 @@ async function run() {
       assert.equal(await page.locator('.atlas-arrivals path').count(),0);
       await page.setViewportSize({width:375,height:900});await noOverflow(page);
     });
+    const stockedPort=ready();stockedPort.starport=1;stockedPort.cores=100;stockedPort.totalCores=100;stockedPort.samples=100;
+    await scenario("starport repair shows stock, completion record and lights the new region once",{[S.KEY]:JSON.stringify(stockedPort)},async(page)=>{
+      await page.locator('.atlas-legend [data-goal-focus="port-panel"]').click();
+      assert.equal(await page.locator('#port-panel .port-meter').count(),2);
+      assert.equal(await page.locator('#port-panel .port-meter.is-ready').count(),2);
+      assert.match(await page.locator('#port-panel .port-unlock').innerText(),/停泊区/);
+      await page.locator('[data-action="port"]').click();
+      assert.equal((await read(page)).starport,2);
+      assert.match(await page.locator('#port-panel .port-built').innerText(),/修复跃迁泊位/);
+      assert.match(await page.locator('#port-panel .port-built').innerText(),/停泊区亮起/);
+      await page.locator('#port-panel .port-built [data-action="nav"]').click();
+      assert.equal(await page.locator('[data-facility="docking"].is-new').count(),1);
+      assert.equal(await page.locator('[data-facility="docking"]').getAttribute("data-built"),"true");
+      await page.locator('#navigation [data-id="explore"]').click();
+      assert.equal(await page.locator('#port-panel .port-built').count(),0);
+      await page.setViewportSize({width:375,height:900});await noOverflow(page);
+    });
     const readingSave=finishedStory();
     await scenario("v3.10 reading: persisted sizes, archive anchor/offset, current chapter and independent save", {[S.KEY]:JSON.stringify(readingSave)}, async(page)=>{
       const before=await read(page);
