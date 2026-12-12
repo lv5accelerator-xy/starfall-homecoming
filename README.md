@@ -1,5 +1,7 @@
 # 星骸归航：STARFALL HOMECOMING
 
+**简体中文** | [English](README.en.md)
+
 [![Deploy Pages](https://github.com/lv5accelerator-xy/starfall-homecoming/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/lv5accelerator-xy/starfall-homecoming/actions/workflows/deploy-pages.yml)
 
 于群星废墟中拾起希望，在漫长航途中重建家园。以深空回收、舰队自动化、星港建设与多层轮回为核心的中文挂机经营游戏。原生 HTML / CSS / JavaScript，无框架、无构建步骤，浏览器本地运行。
