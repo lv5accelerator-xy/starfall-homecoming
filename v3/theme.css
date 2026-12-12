@@ -1103,3 +1103,27 @@ h2,
   .port-atlas.is-new svg, .atlas-node.is-new circle, .atlas-node.is-new path,
   .atlas-extension.is-new circle, .atlas-extension.is-new path { animation: none; }
 }
+
+/* ---------- 星港闲谈：在港的人和他们此刻的一句话 ---------- */
+.port-chatter { margin: 16px 0 4px; }
+.port-chatter h3 { margin: 0 0 8px; color: var(--bone-muted); font-size: var(--t-sm); font-weight: 600; letter-spacing: 0.08em; }
+.chatter-people { display: flex; flex-wrap: wrap; gap: 8px; }
+.chatter-person { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--seam); border-radius: 6px; background: transparent; color: var(--bone); text-align: left; cursor: pointer; }
+.chatter-person strong { font-size: var(--t-sm); }
+.chatter-person small { color: var(--bone-muted); font-size: var(--t-xs); }
+.chatter-person.has-news { border-color: var(--lamp); }
+.chatter-person.has-news small { color: var(--lamp); }
+.chatter-person[aria-pressed="true"] { border-color: var(--verdigris); background: #84cdb614; }
+.chatter-line { margin: 12px 0 0; padding: 12px 16px; border-left: 3px solid var(--verdigris); background: #84cdb60f; }
+.chatter-line small { display: block; color: var(--bone-muted); font-size: var(--t-xs); }
+.chatter-line p { margin: 6px 0 0; color: var(--bone); }
+.atlas-resident { pointer-events: none; }
+.atlas-resident circle { fill: var(--hull); stroke: var(--bone-muted); stroke-width: 2; }
+.atlas-resident path { fill: none; stroke: var(--bone-muted); stroke-width: 2; }
+.atlas-resident.has-news circle, .atlas-resident.has-news path { stroke: var(--lamp); }
+.atlas-resident.has-news circle { animation: chatter-news 2.4s ease-in-out infinite; }
+.atlas-resident.is-open circle, .atlas-resident.is-open path { stroke: var(--verdigris); }
+@keyframes chatter-news { 50% { fill: #f2b86640; } }
+@media (prefers-reduced-motion: reduce) {
+  .atlas-resident.has-news circle { animation: none; }
+}

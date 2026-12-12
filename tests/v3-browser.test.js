@@ -3140,6 +3140,28 @@ async function run() {
       assert.equal(await page.locator('.chapter-map .port-built').count(),0);
       await page.setViewportSize({width:375,height:900});await noOverflow(page);
     });
+    await scenario("port chatter: residents on the starport map speak and flag new lines once",{[S.KEY]:JSON.stringify(stockedChapter)},async(page)=>{
+      // The game opens on the home page, where the starport overview lives.
+      assert.equal(await page.locator('#navigation [data-id="home"]').getAttribute("aria-current"),"page");
+      assert.equal(await page.locator('#port-chatter [data-resident]').count(),1);
+      assert.equal(await page.locator('#port-chatter .has-news').count(),0);
+      await page.locator('#port-chatter [data-resident="home"]').click();
+      assert.match(await page.locator('#port-chatter .chatter-line').innerText(),/中枢醒了/);
+      await page.locator('#port-chatter [data-resident="home"]').click();
+      assert.equal(await page.locator('#port-chatter .chatter-line').count(),0);
+      await page.locator('#navigation [data-id="explore"]').click();
+      await (await revealSection(page.locator('[data-action="project"][data-id="relay"]'))).click();
+      await page.locator('#navigation [data-id="home"]').click();
+      const ayao=page.locator('#port-chatter [data-resident="ayao"]');
+      assert.match(await ayao.innerText(),/有新话/);
+      assert.equal(await page.locator('[data-resident-figure="ayao"].has-news').count(),1);
+      await ayao.click();
+      assert.equal(await ayao.getAttribute("aria-pressed"),"true");
+      assert.match(await page.locator('#port-chatter .chatter-line').innerText(),/不用隔着静电/);
+      assert.doesNotMatch(await ayao.innerText(),/有新话/);
+      assert.equal(await page.locator('[data-resident-figure="ayao"].has-news').count(),0);
+      await page.setViewportSize({width:375,height:900});await noOverflow(page);
+    });
     const readingSave=finishedStory();
     await scenario("v3.10 reading: persisted sizes, archive anchor/offset, current chapter and independent save", {[S.KEY]:JSON.stringify(readingSave)}, async(page)=>{
       const before=await read(page);
