@@ -4,12 +4,24 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
+// Two levels:
+//   node scripts/check.cjs --quick  everyday changes: syntax, lint, every pure-Node test and one
+//                                   eighth of the v3 browser flows (needs Playwright for that part;
+//                                   without it the browser part is reported as skipped, never passed).
+//   node scripts/check.cjs          full check before merging: everything, including v2 browser tests.
+const quick = process.argv.includes('--quick');
+let browser = true;
 if (!process.env.CODEX_PLAYWRIGHT_PATH) {
-  console.error('Set CODEX_PLAYWRIGHT_PATH to an installed Playwright module before running browser checks.');
-  process.exit(1);
-}
-try { require(process.env.CODEX_PLAYWRIGHT_PATH); } catch (error) {
-  console.error(`Playwright unavailable: ${error.message}`); process.exit(1);
+  if (!quick) {
+    console.error('Set CODEX_PLAYWRIGHT_PATH to an installed Playwright module before running browser checks (or use --quick).');
+    process.exit(1);
+  }
+  browser = false;
+} else {
+  try { require(process.env.CODEX_PLAYWRIGHT_PATH); } catch (error) {
+    if (!quick) { console.error(`Playwright unavailable: ${error.message}`); process.exit(1); }
+    browser = false;
+  }
 }
 const scripts = ['game.js','game-math.js','cloud-save.js','v2-systems.js','legacy-systems.js',
   'v3/data.js','v3/engine.js','v3/storage.js','v3/visuals.js','v3/motion.js','v3/music.js','v3/cloud-core.js','v3/cloud.js','v3/app.js'];
@@ -82,6 +94,15 @@ async function main() {
   // Other browser tests use real time, so they run afterwards one at a time, as before.
   const realtimeBrowser = test => test !== V3 && fs.readFileSync(path.join(root, 'tests', test), 'utf8').includes('CODEX_PLAYWRIGHT_PATH');
   const tasks = [], serial = [];
+  if (quick) {
+    if (browser && tests.includes(V3)) tasks.push({ label: `node tests/${V3} [quick sample 0/8]`, args: [`tests/${V3}`], env: { V3_SHARD: '0/8' }, timeout: 600000 });
+    for (const test of tests) if (test !== V3 && !realtimeBrowser(test)) tasks.push({ label: `node tests/${test}`, args: [`tests/${test}`], env: {}, timeout: 300000 });
+    await pool(tasks, jobs);
+    const browserPart = browser ? 'v3 browser sample 1/8' : 'browser SKIPPED (no Playwright)';
+    console.log(`RESULT (quick): ${scripts.length} syntax checks, lint ${lint}, ${tasks.length} test scripts, ${browserPart}, ${failed} failed checks. Run without --quick before merging. (${Math.round((Date.now() - started) / 1000)}s)`);
+    process.exitCode = failed ? 1 : 0;
+    return;
+  }
   if (tests.includes(V3)) {
     for (let i = 0; i < v3Shards; i++) {
       const env = v3Shards > 1 ? { V3_SHARD: `${i}/${v3Shards}` } : {};
