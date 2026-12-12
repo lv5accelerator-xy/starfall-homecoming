@@ -3607,5 +3607,41 @@
     {id:'exploration',name:'探索调度',detail:'远航航时-6%，随船星尘-5%。已接居民需求不变。'}
   ];
 
+  // 星港闲谈：人物站在自己的岗位上，台词按顺序取第一条符合当前进度的。
+  // 条件写法：always、result（归航报告待领）、mission（探索中）、ending（正式结局后）、
+  // rescue（接回过救援船队）、port:N（星港修复到第 N 期）、chapter:工程 id、lore:故事 id。
+  data.PORT_CHATTER = [
+    { id: "home", name: "归航", role: "星港调度程序", node: "hub", appears: "port:1", lines: [
+      { id: "result", when: "result", text: "归航报告备好了。你带回来的东西，我先替你点了一遍。" },
+      { id: "mission", when: "mission", text: "航程还没结束。你的泊位我空着，没给别的船。" },
+      { id: "ending", when: "ending", text: "值班表上的名字越来越多。我负责记住，你们负责回来。" },
+      { id: "beacon", when: "lore:beacon", text: "我关过陌生的入口。现在我会先问一句：你是谁，需要什么。" },
+      { id: "hub", when: "port:3", text: "中枢醒了。旧认证还在，可我想先听听新的理由。" },
+      { id: "docking", when: "port:2", text: "泊位读数稳定。头一回，我不用替来船找借口。" },
+      { id: "first-light", when: "always", text: "供电只够一盏灯。我把它留给了航站。" },
+    ] },
+    { id: "ayao", name: "阿遥", role: "灯塔九号通信员", node: "relay", appears: "chapter:relay", lines: [
+      { id: "result", when: "result", text: "信号断了一阵。我数着呢，欢迎回来。" },
+      { id: "mission", when: "mission", text: "频道开着。你那边安静，我这边也安静，挺好。" },
+      { id: "ending", when: "ending", text: "母亲的记录我读完了。剩下的话，我想说给还活着的人听。" },
+      { id: "rescue", when: "rescue", text: "又一队船靠港了。我把他们的呼号抄了两遍。" },
+      { id: "lighthouse", when: "chapter:lighthouse", text: "灯塔那头也有人值班。我们约好，谁先下班谁留言。" },
+      { id: "first-voice", when: "always", text: "第一次不用隔着静电说话。我还不太习惯。" },
+    ] },
+    { id: "grower", name: "育种舱照料者", role: "接续苇的培育档案", node: "nursery", appears: "chapter:nursery", lines: [
+      { id: "ending", when: "ending", text: "第一批分株送出去了。地址写在签上，谁都能来看。" },
+      { id: "result", when: "result", text: "你带回的样本我先收进阴凉处。苇的档案说，种子刚到要让它歇一歇。" },
+      { id: "lighthouse", when: "chapter:lighthouse", text: "灯塔亮了以后，苗都往那边偏。我把架子转了半圈。" },
+      { id: "archive", when: "always", text: "苇的档案每一页都写着浇水时间。我照着做，不敢多，也不敢少。" },
+    ] },
+    { id: "qiyue", name: "祁岳", role: "灯塔九号维护负责人", node: "lighthouse", appears: "lore:observations", lines: [
+      { id: "mission", when: "mission", text: "这条航段我核过三遍。你放心飞，我这边盯着。" },
+      { id: "ending", when: "ending", text: "返航图的副本放在接待台了。看得懂的人，都可以改。" },
+      { id: "rescue", when: "rescue", text: "接班表上有了别人的笔迹。以前不习惯，现在挺好。" },
+      { id: "beacon", when: "lore:beacon", text: "那盏假信标拆下来了。我留了一块外壳，提醒自己。" },
+      { id: "two-lights", when: "always", text: "信标不能只信一个。我教新人的第一件事，就是多问一个灯位。" },
+    ] },
+  ];
+
   return Object.freeze(data);
 });

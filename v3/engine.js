@@ -2636,6 +2636,25 @@
         record: null };
     }));
   }
+  function chatterWhen(s, when) {
+    const [kind, value] = String(when).split(":");
+    if (kind === "always") return true;
+    if (kind === "result") return Boolean(s.result);
+    if (kind === "mission") return Boolean(s.mission);
+    if (kind === "ending") return Boolean(s.epilogue?.ending);
+    if (kind === "rescue") return (s.rescue?.completed?.length || 0) > 0;
+    if (kind === "port") return s.starport >= Number(value);
+    if (kind === "chapter") return Boolean(s.chapter?.includes(value));
+    if (kind === "lore") return s.lore.some((r) => r.story === value);
+    return false;
+  }
+  // 星港闲谈：在港的人物，以及每人此刻会说的那一句。只读，不改存档。
+  function portChatter(s) {
+    return D.PORT_CHATTER.filter((c) => chatterWhen(s, c.appears)).map((c) => {
+      const line = c.lines.find((l) => chatterWhen(s, l.when));
+      return { id: c.id, name: c.name, role: c.role, node: c.node, line: { id: line.id, text: line.text } };
+    });
+  }
   function portActivity(s) {
     const firstConvoy = s.campaign.completed.length === D.MISSIONS.filter(m => m.campaign).length;
     return { firstConvoy, rescued: s.rescue.completed.length,
@@ -3404,6 +3423,7 @@
     onboarding,
     portFacilities,
     portActivity,
+    portChatter,
     honorProgress,honorOffer,claimHonor,voyageLedger,longVoyageComparison,recentHarborChanges,
     communityTerms,communityOffer,acceptCommunity,communityStatus,setCommunityPath,packCommunity,deliverCommunity,communityGoal,
     reviewPreview, startReview, claimReview, reviewGoal, reviewDone, selectVoyageSupport,

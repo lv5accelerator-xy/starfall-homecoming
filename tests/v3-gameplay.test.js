@@ -2616,4 +2616,30 @@ test("v3.12 core-loop objectives point to route, voyage and report controls", ()
   E.advance(s, s.lastAt + s.mission.seconds * 1000);
   assert.equal(E.nextGoal(s).focus, "report");
 });
+test("port chatter: residents appear with progress and say the line that fits the moment", () => {
+  const s = ready();
+  s.starport = 0;
+  assert.deepEqual(E.portChatter(s), []);
+  s.starport = 1;
+  assert.deepEqual(E.portChatter(s).map((p) => p.id), ["home"]);
+  assert.equal(E.portChatter(s)[0].line.id, "first-light");
+  s.starport = 2; assert.equal(E.portChatter(s)[0].line.id, "docking");
+  s.starport = 3; s.chapter = ["relay"];
+  assert.deepEqual(E.portChatter(s).map((p) => p.id), ["home", "ayao"]);
+  assert.equal(E.portChatter(s)[1].line.id, "first-voice");
+  s.chapter = ["relay", "nursery", "lighthouse"];
+  s.lore.push({ story: "observations", choice: "x" });
+  const people = E.portChatter(s);
+  assert.deepEqual(people.map((p) => p.id), ["home", "ayao", "grower", "qiyue"]);
+  assert.deepEqual(people.map((p) => p.line.id), ["hub", "lighthouse", "lighthouse", "two-lights"]);
+  s.mission = { id: "wreck" };
+  assert.deepEqual(E.portChatter(s).map((p) => p.line.id), ["mission", "mission", "lighthouse", "mission"]);
+  const before = JSON.stringify(s);
+  E.portChatter(s);
+  assert.equal(JSON.stringify(s), before, "chatter never changes the save");
+  for (const c of D.PORT_CHATTER) {
+    assert.equal(c.lines.at(-1).when, "always", `${c.id} always has a line`);
+    assert.ok(D.PORT_REGIONS.some((r) => r.id === c.node), `${c.id} stands on a real node`);
+  }
+});
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);
