@@ -336,7 +336,7 @@
       ${changes.length ? `<ul class="return-changes">${changes.map((text) => `<li>${text}</li>`).join("")}</ul>` : "<p>舰队按原配置持续运行。</p>"}
       ${pending?.story ? `<p class="return-pending">「${D.STORIES[pending.story].title}」等待你的选择。</p>` : pending ? '<p class="return-pending">一份归航报告等待领取。</p>' : ""}
       <div class="return-ready"><h3>现在可以安排</h3>${E.arrivalTasks(state).map(text => `<p>${escape(text)}</p>`).join("") || "<p>所有已完成内容均已入库。</p>"}<p>推荐：${escape(E.nextGoal(state).title)}</p></div>
-      <div class="dialog-actions"><button ${action("cancel")}>留在航站</button><button class="primary" ${action("return-next")}>${state.result ? "处理归航报告" : "查看下一个目标"} →</button></div>`,
+      <div class="dialog-actions"><button ${action("cancel")}>留在航站</button><button class="primary" ${action("return-next")}>${state.result ? "处理归航报告" : "查看下一个目标"}</button></div>`,
     );
     signature = "";
     render();
@@ -359,7 +359,7 @@
   }
   function currentGoal() {
     const g = E.nextGoal(state);
-    return `<aside class="current-goal" aria-label="当前主要目标"><div><small>当前目标</small><strong>${g.title}</strong><p data-goal-detail>${g.detail}</p><small data-goal-eta></small></div><button class="outline" ${action("current-goal")}>${g.label} →</button></aside>`;
+    return `<aside class="current-goal" aria-label="当前主要目标"><div><small>当前目标</small><strong>${g.title}</strong><p data-goal-detail>${g.detail}</p><small data-goal-eta></small></div><button class="outline" ${action("current-goal")}>${g.label}</button></aside>`;
   }
   function harborHome() {
     if (!state.epilogue.ending) return "";
@@ -370,10 +370,10 @@
     const goal = E.nextGoal(state),
       recent = state.journal.slice(0, 3);
     const banner = lastReturnReport ? `<section class="return-banner"><div><strong>上次归航简报</strong><p>${duration(lastReturnReport.seconds)} · 探索归航 ${lastReturnReport.missionsCompleted} 次</p></div><button class="outline" ${action("return-report")}>查看简报</button></section>` : "";
-    return `<div class="home-layout"><section class="scene" aria-label="归航航站">${V.media("home",state,{eager:true})}${stageSpots()}<div class="scene-heading"><h1>在寂静里，重建航线。</h1><p>一次扫描，一艘无人机，一段更远的旅程。</p></div>
+    return `<div class="home-layout"><section class="scene" aria-label="归航航站">${V.media("home",state,{eager:true})}${stageSpots()}<div class="scene-heading"><h1>废船航站</h1><p>扫描信标换星尘，再用星尘修船、造船。</p></div>
       <button class="beacon-button" ${action("beacon")} ${state.beacon.expiresAt ? "" : "hidden"}>捕获金色信标<small>剩余 <span data-beacon-seconds>15</span> 秒</small></button>
       <div class="scan-area"><button id="scan-control" class="primary scan-button" ${action("scan")}>${icon("scan")}扫描信标 <strong>+<span data-scan-value>2</span> 星尘</strong></button><p>无人机启动后，离线也会继续生产。</p></div></section>
-      <div class="home-side">${banner}<aside class="goal-rail"><h2 class="rail-heading">下一个目标</h2>${tutorialFeedback()}<h2 id="next-goal-title">${goal.title}</h2><p data-goal-detail>${goal.detail}</p><p class="goal-eta" data-goal-eta></p><div class="goal-meter"><div><strong data-goal-value>0</strong> / <span>${number(goal.target)}</span></div><div class="progress" role="progressbar" aria-label="下一个目标进度" aria-valuemin="0" aria-valuemax="100" data-goal-progress><span></span></div></div><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${E.actionCenter(state).primaryRepresented?"查看完整条款与进度":goal.label} →</button>
+      <div class="home-side">${banner}<aside class="goal-rail"><h2 class="rail-heading">下一个目标</h2>${tutorialFeedback()}<h2 id="next-goal-title">${goal.title}</h2><p data-goal-detail>${goal.detail}</p><p class="goal-eta" data-goal-eta></p><div class="goal-meter"><div><strong data-goal-value>0</strong> / <span>${number(goal.target)}</span></div><div class="progress" role="progressbar" aria-label="下一个目标进度" aria-valuemin="0" aria-valuemax="100" data-goal-progress><span></span></div></div><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${E.actionCenter(state).primaryRepresented?"查看完整条款与进度":goal.label}</button>
       <div class="journal"><h3>航站日志</h3>${recent.length ? recent.map((r) => `<p>${escape(r.text)}</p>`).join("") : "<p>航站仍在沉默中，但远处的星光从未熄灭。</p><p>每一块漂泊的残骸，都能让航线再向前延伸一点。</p>"}</div></aside>
       ${harborTerminal()}${state.buildings.drone ? `<div class="quick-row"><h3>拾荒无人机</h3><span>${state.buildings.drone} 艘</span><span>基础每艘 +0.8 星尘/秒</span><button class="outline" ${action("buy", "drone")} data-buy-id="drone"></button></div>` : ""}${state.discoveries>=3?`<p><button class="outline" ${action("nav","explore")} data-goal-focus="sector-atlas">查看星区图谱 · ${state.atlas.nodes.length}/9</button></p>`:""}${readyActions()}${starportOverview()}${V.districts(state)}${communityScene()}${honorsHome()}${sceneRecord(E.storyScene(state, "awakening"), "home-awakening")}</div></div>`;
   }
@@ -495,7 +495,7 @@
       ${E.capability(state, "autoDispatch") ? `<div class="control-row"><label><input type="checkbox" data-config="dispatch" data-focus="config-dispatch" ${state.automation.dispatch ? "checked" : ""}>重复派遣${D.MISSIONS.find((m) => m.id === state.repeatId).name} · 新故事出现时暂停</label></div>` : ""}</section>`;
   }
   function fleet() {
-    return staged("fleet-page", "dock", [["fleet-build", "设施建造", "无人机与产线", 45, 45], ["dock-console", "生产控制台", "航线与预算", 57, 73], ["fleet-research", "航站研究", "本航次有效", 86, 22], ["fleet-production", "自动化生产线", "回收，再制造", 21, 56]], `<div class="page-header"><div><h1>把残骸，变成舰队。</h1><p>每种设施在 10、25、50 艘时产量翻倍。研究与路线会改变它们如何协同。</p></div><div class="buy-modes" aria-label="每次购买上限">${[
+    return staged("fleet-page", "dock", [["fleet-build", "设施建造", "无人机与产线", 45, 45], ["dock-console", "生产控制台", "航线与预算", 57, 73], ["fleet-research", "航站研究", "本航次有效", 86, 22], ["fleet-production", "自动化生产线", "回收，再制造", 21, 56]], `<div class="page-header"><div><h1>船坞</h1><p>每种设施到 10、25、50 艘时产量翻倍。研究和路线决定它们怎么配合。</p></div><div class="buy-modes" aria-label="每次购买上限">${[
       ["1", "1 艘"],
       ["10", "最多 10"],
       ["max", "最大"],
@@ -541,7 +541,7 @@
     const scene = E.storyScene(state, recentStory);
     if (!scene?.response.length) return "";
     const goal = E.nextGoal(state);
-    return `<section class="scene-afterword" aria-label="选择回响"><span class="scene-location">选择回响 · ${escape(scene.choice)}</span><h2>${escape(scene.title)}</h2>${sceneLines(scene.response)}<div class="scene-actions"><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${goal.label} →</button><button class="text-button" ${action("scene-read", scene.id)}>重读完整通信</button><button class="text-button" ${action("scene-dismiss")}>收起回响</button></div></section>`;
+    return `<section class="scene-afterword" aria-label="选择回响"><span class="scene-location">选择回响 · ${escape(scene.choice)}</span><h2>${escape(scene.title)}</h2>${sceneLines(scene.response)}<div class="scene-actions"><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${goal.label}</button><button class="text-button" ${action("scene-read", scene.id)}>重读完整通信</button><button class="text-button" ${action("scene-dismiss")}>收起回响</button></div></section>`;
   }
   function missionReport() {
     if (!state.result) return sceneAfterword();
@@ -581,7 +581,7 @@
   function prerequisiteButton(id) {
     const goal = E.missionPrerequisite(state, id);
     return goal && E.reachable(state, goal.action)
-      ? `<button class="outline prerequisite-link" ${action("nav", goal.action)} data-goal-focus="${goal.focus}">${goal.label} · ${goal.title} →</button>`
+      ? `<button class="outline prerequisite-link" ${action("nav", goal.action)} data-goal-focus="${goal.focus}">${goal.label} · ${goal.title}</button>`
       : "";
   }
   function campaignPanel() {
@@ -589,14 +589,14 @@
     const m = E.campaignMission(state),
       count = state.campaign.completed.length;
     const header = `<div class="section-title"><div><small>第三章 · ${m ? "当前航段" : "已完成"}</small><h2>白噪声海</h2></div><span>交接 ${count} / 3</span></div>`;
-    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">查看航线与人物档案 →</button>`;
+    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">查看航线与人物档案</button>`;
     if (!m)
       return `<details class="campaign-panel campaign-complete" aria-label="白噪声海" data-details-key="chapter-three"><summary data-focus="chapter-three">第三章已完成 · 展开白噪声海交接记录</summary>${header}<h3>第一支船队已经安全进港。</h3><p>两港补给线永久开放，可手动探索，也可重复派遣。阿遥开始第一班值守，祁岳交出了能接班的记录。</p><p>第三章的来信与选择已经归档。第四章将一起核对接待、生态与航路记录，为仍在等待的三支船队准备。</p>${archiveLink}</details>`;
     const stages = D.MISSIONS.filter((item) => item.campaign);
     return `<section class="campaign-panel" aria-label="白噪声海">${header}<ol class="campaign-stages">${stages.map((item, i) => `<li ${i === count ? 'aria-current="step"' : ""}>${i < count ? "✓" : `0${i + 1}`} ${item.name}</li>`).join("")}</ol>${preparedVoyage(m, state.campaign)}</section>`;
   }
   function preparedVoyage(m, track) {
-    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">查看航线与人物档案 →</button>`;
+    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">查看航线与人物档案</button>`;
     const lock = state.mission?.id === m.id ? "" : E.missionLock(state, m.id),
       busy = Boolean(state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active);
     const selected = track.preparation?.id === m.id && track.preparation.plan;
@@ -617,7 +617,7 @@
       focus = D.PORT_FOCUSES.find((p) => p.id === state.council.priority),
       count = state.council.completed.length + (focus ? 1 : 0);
     const header = `<div class="section-title"><div><small>第四章 · ${m ? "当前安排" : "已完成"}</small><h2>谁的归航权</h2></div><span>准备 ${count} / 4</span></div>`;
-    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">重读两港记录与人物来信 →</button>`;
+    const archiveLink = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">重读两港记录与人物来信</button>`;
     if (!m)
       return `<details class="campaign-panel council-panel council-complete campaign-complete" aria-label="谁的归航权" data-details-key="chapter-four"><summary data-focus="chapter-four">第四章已完成 · 展开两港准备记录</summary>${header}<h3>把承诺交给下一班。</h3><p>${focus.name}已建成。双向中继、备用泊位与暂停条件完成演练，所有记录永久保留。</p><p>第五章《没有唯一灯塔》的救援已开放，可以逐队确认并接引。你可以继续生产与两港补给，离线不会导致剧情失败。</p>${archiveLink}</details>`;
     const phases = [
@@ -653,7 +653,7 @@
       busy = Boolean(state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active);
     const header = `<div class="section-title"><div><small>第五章 · ${state.rescue.protocol ? "已完成" : m ? "当前接引" : "协议核对"}</small><h2>没有唯一灯塔</h2></div><span>安全抵达 ${count} / 3</span></div>`;
     const stages = `<ol class="campaign-stages">${D.RESCUE_MISSIONS.map((item, i) => `<li ${i === count ? 'aria-current="step"' : ""}>${i < count ? "✓" : `0${i + 1}`} ${item.name}</li>`).join("")}</ol>`;
-    const archive = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">重读救援记录与人物来信 →</button>`;
+    const archive = `<button class="outline" ${action("nav", "explore")} data-goal-focus="route-archive">重读救援记录与人物来信</button>`;
     if (!m) {
       const body = `${header}${stages}<article id="keeper-protocol" tabindex="-1"><h3>${state.rescue.protocol ? "新守灯协议 · 已共同签署" : "最后一项：共同核对守灯协议"}</h3><p>先前抵达的船队结束这一班值守，等待名单上的三队全部安全入港。</p><p>${D.KEEPER_PROTOCOL}</p>${sceneRecord(E.storyScene(state, "keeper-signed", { preview: true }), "keeper-scene")}${state.rescue.protocol ? `<p class="protocol-signed">✓ 等待名单已清空，交接记录永久归档。</p><p>第六章《给未来一个地址》已开放。听完居民交接，再公开选择一个未来；所有建港方向均可抵达三种结局。</p>${archive}` : `<p>核对后由两港居民和抵达船长共同签署，不消耗资源。</p><button class="primary" ${action("keeper-protocol")} ${busy ? "disabled" : ""}>共同确认新守灯协议</button>`}</article>`;
       return state.rescue.protocol
@@ -829,7 +829,7 @@
   function readyActions() {
     if(!E.reachable(state,'explore'))return '';
     const groups=E.actionCenter(state);
-    const row=item=>`<article data-center-key="${item.key}"><strong>${escape(item.title)}</strong><p>${escape(item.detail)}</p><button class="outline" ${action(item.command,item.id)} data-goal-focus="${item.focus}" ${item.stage!==undefined?`data-stage="${item.stage}"`:''}>${item.command==='nav'?'查看操作位置':'确认'+escape(item.title)} →</button></article>`;
+    const row=item=>`<article data-center-key="${item.key}"><strong>${escape(item.title)}</strong><p>${escape(item.detail)}</p><button class="outline" ${action(item.command,item.id)} data-goal-focus="${item.focus}" ${item.stage!==undefined?`data-stage="${item.stage}"`:''}>${item.command==='nav'?'查看操作位置':'确认'+escape(item.title)}</button></article>`;
     return `<section id="arrival-actions" class="arrival-actions action-center" aria-label="智能行动中心"><h2>行动中心</h2><div data-center-ready><h3>现在可以完成</h3>${groups.ready.slice(0,3).map(row).join('')||'<p>当前没有需要领取的报告，按上方目标继续即可。</p>'}</div><details data-details-key="action-center-more"><summary>其他安排 · 准备 ${groups.prepare.length} / 进行 ${groups.ongoing.length} / 稍后 ${groups.later.length}${groups.ready.length>3?` / 其他就绪 ${groups.ready.length-3}`:''}</summary>${groups.ready.length>3?groups.ready.slice(3).map(row).join(''):''}${[['prepare','需要准备'],['ongoing','正在进行'],['later','暂时不重要']].map(([key,title])=>`<h3>${title}</h3>${groups[key].map(row).join('')||'<p>暂无其他安排。</p>'}`).join('')}</details></section>`;
   }
 
@@ -994,7 +994,7 @@
     if (!tabs.some(([id]) => id === exploreTab)) exploreTab = tabs[0][0];
     const bar = tabs.length > 1 ? `<div class="explore-tabs" role="tablist" aria-label="探索分区">${tabs.map(([id, name]) => { const badge = exploreBadge(id); return `<button type="button" role="tab" id="explore-tab-${id}" aria-controls="explore-panel-${id}" aria-selected="${id === exploreTab}" ${action("explore-tab", id)} data-explore-tab>${name}${badge ? `<small>${badge}</small>` : ""}</button>`; }).join("")}</div>` : "";
     const mission = state.mission && D.MISSIONS.find((m) => m.id === state.mission.id);
-    return staged("exploration-page", "sector", [["report", "归航回报", "等待清点", 52, 30, true], ["active-mission", "探索中", mission ? mission.name : "", 52, 30], ["mission-list", "派遣航线", "安全与风险探索", 86, 64], ["sector-atlas", "星区图谱", `已调查 ${state.atlas.nodes.length}/9`, 30, 42], ["tab:port", "星港居民", "经营与委托", 82, 24, Boolean(exploreBadge("port"))], ["tab:voyage", "长期远航", "航程与装备", 22, 18], ["tab:archive", "档案", "航线与人物", 22, 78]], `<div class="page-header"><div><h1>有些残骸，仍在等待。</h1><p>安全探索只分流产量。风险探索由你主动选择，结果与回收预期会在派遣前显示。</p></div></div>${bar}
+    return staged("exploration-page", "sector", [["report", "归航回报", "等待清点", 52, 30, true], ["active-mission", "探索中", mission ? mission.name : "", 52, 30], ["mission-list", "派遣航线", "安全与风险探索", 86, 64], ["sector-atlas", "星区图谱", `已调查 ${state.atlas.nodes.length}/9`, 30, 42], ["tab:port", "星港居民", "经营与委托", 82, 24, Boolean(exploreBadge("port"))], ["tab:voyage", "长期远航", "航程与装备", 22, 18], ["tab:archive", "档案", "航线与人物", 22, 78]], `<div class="page-header"><div><h1>深空图谱</h1><p>安全探索只分走一部分产量。风险探索要你自己选，派出前能看到预期回收。</p></div></div>${bar}
       ${tabs.map(([id, name]) => `<div class="explore-panel" id="explore-panel-${id}" data-explore-panel="${id}" ${tabs.length > 1 ? `role="tabpanel" aria-labelledby="explore-tab-${id}"` : ""} ${id === exploreTab ? "" : "hidden"}>${groups[id]}</div>`).join("")}`);
   }
   function workshop() {
@@ -1010,17 +1010,17 @@
     }</details>`;
   }
   function voyage() {
-    return staged("bridge-page", "bridge", [["long-voyages", "长期远航", "航段与补给", 62, 30], ["loadouts", "装备方案", "随舰配置", 18, 62]], `<header class="page-header"><div><h1>把灯火，带向更远处。</h1><p>每一段都由你确认，已出发的航程保留原编成。</p></div></header>${stageMode ? "" : V.media("bridge", state,{eager:true})}${longVoyages()}${loadoutPanel()}`);
+    return staged("bridge-page", "bridge", [["long-voyages", "长期远航", "航段与补给", 62, 30], ["loadouts", "装备方案", "随舰配置", 18, 62]], `<header class="page-header"><div><h1>远航舰桥</h1><p>每一段都等你确认才出发，出发后编成不会变。</p></div></header>${stageMode ? "" : V.media("bridge", state,{eager:true})}${longVoyages()}${loadoutPanel()}`);
   }
   function residents() {
-    return staged("residents-page", "habitat", [["resident-reading", "居民来信", "来自抵达的居民", 18, 64], ["community-life", "居民生活与接班", "值守与协作", 46, 74], ["harbor-management", "星港经营", "需求与设施", 82, 40], ["greenhouse-wing", "生态温室", "永久育种舱", 62, 22]], `<header class="page-header"><div><h1>这里，开始有人生活。</h1><p>来信、餐桌与下一班值守，来自真正抵达的居民。</p></div></header><div class="habitat-layout">${stageMode ? "" : V.media("habitat",state,{eager:true})}<div class="resident-reading" id="resident-reading" tabindex="-1">${residentPanel() || '<h2>第一支船队已安全抵达</h2><p>继续两港交接，居民的下一封信会在主线终章后开放。</p>'}${residentLinks()}</div></div>${state.chapter.includes("nursery")?`<section class="greenhouse-wing" id="greenhouse-wing" tabindex="-1">${V.media("greenhouse",state)}<div><h2>一座温室，留住新的日出。</h2><p>永久育种舱已建成，旧光照记录由新的种植者接续。</p></div></section>`:""}${communityPanel()}${harborPanel()}`);
+    return staged("residents-page", "habitat", [["resident-reading", "居民来信", "来自抵达的居民", 18, 64], ["community-life", "居民生活与接班", "值守与协作", 46, 74], ["harbor-management", "星港经营", "需求与设施", 82, 40], ["greenhouse-wing", "生态温室", "永久育种舱", 62, 22]], `<header class="page-header"><div><h1>居民区</h1><p>居民的来信、委托和值班安排都在这里。</p></div></header><div class="habitat-layout">${stageMode ? "" : V.media("habitat",state,{eager:true})}<div class="resident-reading" id="resident-reading" tabindex="-1">${residentPanel() || '<h2>第一支船队已安全抵达</h2><p>继续两港交接，居民的下一封信会在主线终章后开放。</p>'}${residentLinks()}</div></div>${state.chapter.includes("nursery")?`<section class="greenhouse-wing" id="greenhouse-wing" tabindex="-1">${V.media("greenhouse",state)}<div><h2>一座温室，留住新的日出。</h2><p>永久育种舱已建成，旧光照记录由新的种植者接续。</p></div></section>`:""}${communityPanel()}${harborPanel()}`);
   }
   function archive() {
-    return staged("archive-page", "wreck", [["exhibit-intro", "航行记忆陈列馆", `已归档 ${state.lore.length} 段`, 74, 66], ["route-archive", "航线与人物档案", "重读不会重复结算", 38, 46], ["long-term-honors", "长期荣誉", `${state.continuation.honors.claimed.length}/12`, 88, 18], ["encounter-panel", "航行发现记录", "永久收藏", 22, 82]], `<header class="page-header"><div><h1>每一束信号，都有来处。</h1><p>已确认的故事与收藏，在这里保留原貌。重读不会重复结算。</p></div></header><div class="exhibit-intro" id="exhibit-intro" tabindex="-1">${stageMode ? "" : V.media("wreck",state,{eager:true})}<div><h2>航行记忆陈列馆</h2><p>已归档 ${state.lore.length} 段决定 · 永久荣誉 ${state.continuation.honors.claimed.length}/12</p><button class="outline" ${action("archive-open")}>打开航线与人物档案</button></div></div><div class="archive-wall" aria-label="航行收藏陈列"><figure>${V.prop("resident-letter")}<figcaption><strong>留存的通信</strong><small>${state.lore.length} 段原始决定</small></figcaption></figure>${Object.values(state.modules).some(Boolean)?`<figure>${V.prop("power-module")}<figcaption><strong>随舰的旧设备</strong><small>${Object.values(state.modules).filter(Boolean).length} 种已获得舰装</small></figcaption></figure>`:""}${state.continuation.honors.claimed.length?`<figure>${V.prop("orbit-honor")}<figcaption><strong>星港的纪念</strong><small>${state.continuation.honors.claimed.length}/12 份永久荣誉</small></figcaption></figure>`:'<div class="museum-vacancy"><h3>留给下一段航程</h3><p>达成荣誉后，可在下方亲手陈列。</p></div>'}</div>${routeArchive()}${honorsPanel()}${encounterPanel()}`);
+    return staged("archive-page", "wreck", [["exhibit-intro", "航行记忆陈列馆", `已归档 ${state.lore.length} 段`, 74, 66], ["route-archive", "航线与人物档案", "重读不会重复结算", 38, 46], ["long-term-honors", "长期荣誉", `${state.continuation.honors.claimed.length}/12`, 88, 18], ["encounter-panel", "航行发现记录", "永久收藏", 22, 82]], `<header class="page-header"><div><h1>航线档案</h1><p>看过的故事和收藏都留在这里，重读不会再拿一次奖励。</p></div></header><div class="exhibit-intro" id="exhibit-intro" tabindex="-1">${stageMode ? "" : V.media("wreck",state,{eager:true})}<div><h2>航行记忆陈列馆</h2><p>已归档 ${state.lore.length} 段决定 · 永久荣誉 ${state.continuation.honors.claimed.length}/12</p><button class="outline" ${action("archive-open")}>打开航线与人物档案</button></div></div><div class="archive-wall" aria-label="航行收藏陈列"><figure>${V.prop("resident-letter")}<figcaption><strong>留存的通信</strong><small>${state.lore.length} 段原始决定</small></figcaption></figure>${Object.values(state.modules).some(Boolean)?`<figure>${V.prop("power-module")}<figcaption><strong>随舰的旧设备</strong><small>${Object.values(state.modules).filter(Boolean).length} 种已获得舰装</small></figcaption></figure>`:""}${state.continuation.honors.claimed.length?`<figure>${V.prop("orbit-honor")}<figcaption><strong>星港的纪念</strong><small>${state.continuation.honors.claimed.length}/12 份永久荣誉</small></figcaption></figure>`:'<div class="museum-vacancy"><h3>留给下一段航程</h3><p>达成荣誉后，可在下方亲手陈列。</p></div>'}</div>${routeArchive()}${honorsPanel()}${encounterPanel()}`);
   }
   function jump() {
     const gain = E.prestigeGain(state);
-    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 14, 72]], `<div class="page-header"><div><h1>下一次启航，会有所不同。</h1><p>用这一航次的积累换取星核和永久能力。舰装、故事、样本、修复的星港与远航建设会与你同行。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * 0.25)}。消费星核修复航站也不会减少这项历史加成。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>`);
+    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 14, 72]], `<div class="page-header"><div><h1>星核跃迁</h1><p>用这一航次的积累换星核和永久能力。舰装、故事、样本、修好的星港和远航建设都会保留。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * 0.25)}。消费星核修复航站也不会减少这项历史加成。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>`);
   }
   function updateNumbers() {
     $("#dust-value").textContent = number(state.dust);

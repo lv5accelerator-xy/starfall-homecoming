@@ -1159,7 +1159,7 @@
     if(!q?.available||q.serial!==Number(serial)) return false;
     const {available,reason,...terms}=q,h=s.continuation.community;
     h.serial=terms.serial;h.active=terms;
-    log(s,`居民协作：${byId(D.COMMUNITY_STORIES,id).name}。方向与筹备条件已记录，可以随时改选生产或补给路径。`);return true;
+    log(s,`接下居民协作「${byId(D.COMMUNITY_STORIES,id).name}」。用生产或补给都能完成，中途可以换。`);return true;
   }
   function communityStatus(s) {
     const a=s.continuation.community.active;if(!a) return null;
@@ -1186,7 +1186,7 @@
     if(!a?.available||a.serial!==Number(serial)||h.completed.includes(a.id)||a.serial<=h.settled) return false;
     s.dust-=a.dustLeft;s.samples-=a.samplesLeft;h.completed.push(a.id);h.settled=a.serial;
     h.records.push({id:a.id,serial:a.serial,clock:s.clock,mode:a.mode,path:a.path,dustCost:a.dustCost,samplesCost:a.samplesCost});h.active=null;
-    log(s,`居民来信：${byId(D.COMMUNITY_STORIES,a.id).name}。值班记录与纪念回信已归档，没有新增生产倍率。`);return true;
+    log(s,`居民来信「${byId(D.COMMUNITY_STORIES,a.id).name}」：${byId(D.COMMUNITY_STORIES,a.id).letter.split('。')[0]}。`);return true;
   }
   function creditCommunityTrip(s,id,serial,voyage=false) {
     const a=s.continuation.community.active;if(!a||a.serial!==serial) return;
@@ -1247,7 +1247,7 @@
     const q=linkChoiceOffer(s,id,choice),h=linkState(s),a=h.active;if(!q?.available||h.earned.includes(id))return false;
     s.dust-=q.dustCost;s.samples-=q.costSamples;addDust(s,q.dust);s.samples=bounded(s.samples+q.samples);
     h.earned.push(id);h.records.push({id,choice,clock:s.clock,ending:a.ending});h.active=null;
-    log(s,`居民协作「${byId(D.RESIDENT_LINKS,id).name}」的用途与回信已永久保存。重读不再结算。`);return true;
+    log(s,`居民协作「${byId(D.RESIDENT_LINKS,id).name}」的回信已存进档案。`);return true;
   }
   function cleanLinks(raw,s) {
     const h={earned:[],records:[],active:null};if(!raw||typeof raw!=='object'||!s.epilogue.ending)return h;
@@ -1663,7 +1663,7 @@
     const samples=Math.min(s.samples,Math.max(0,task.samplesCost-plan.packedSamples));
     if(!dust && !samples) return false;
     s.dust-=dust;s.samples-=samples;plan.packedDust+=dust;plan.packedSamples+=samples;
-    log(s,'居民值班组已把实际交付资源预装入库，不再被自动购买使用。');return true;
+    log(s,'值班组把这批物资先收进了库房，自动购买不会动它。');return true;
   }
   function reserveHarborNeed(s) {
     const t=harborStatus(s);
@@ -1711,7 +1711,7 @@
   function acceptHarborNeed(s, id, serial) {
     if (Number(serial) !== s.management.cycle + 1 || !harborOffers(s).some(n => n.id === id)) return false;
     s.management.active = harborTerms(s, id);
-    log(s, `居民需求：${byId(D.HARBOR_NEEDS, id).name}。方案已记录，无期限；探索或港内生产均可推进。`);
+    log(s, `接下居民需求「${byId(D.HARBOR_NEEDS, id).name}」。探索带回或港内生产都能交付，没有期限。`);
     return true;
   }
   function harborStatus(s) {

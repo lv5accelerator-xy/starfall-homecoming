@@ -136,7 +136,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,[role="button"]:focus
 .world-scene--home .scene-picture img { object-position:56% center; }
 .world-scene--home figcaption { position:absolute; bottom:100px; right:16px; padding:5px 8px; background:#07121dcc; border:0; }
 .world-scene--home figcaption strong { display:none; }
-.scene-heading { background:#07121dba; padding:14px 18px; width:fit-content; border-left:2px solid var(--amber); }
+.scene-heading { background:#07121dba; padding:14px 18px; width:fit-content; }
 .scene-heading h1 { font-size:clamp(25px,2.7vw,36px); }
 .scene-heading p { font-size:14px; }
 .living-overlay { position:absolute; inset:0; pointer-events:none; }
