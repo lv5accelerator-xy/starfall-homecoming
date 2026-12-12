@@ -1,0 +1,71 @@
+/* 星骸归航 · 层级
+   三层底色：外框（顶栏、导航、底栏）最深，侧栏略亮，图纸工作面是图纸蓝。
+   区域之间只留一条弱分隔线；强调只用港灯色，不再用纸白粗线和旧主题的锈色线。
+   载入顺序在 blueprint.css 之后，只改颜色和分隔线，不改结构。 */
+
+:root {
+  --chrome: #0b2140;
+  --rail: #11305a;
+  --hair: #3d669073;
+}
+
+/* 外框 */
+.topbar,
+#navigation,
+body > footer { background-color: var(--chrome); background-image: none; }
+.topbar { border-bottom: 1px solid var(--hair); }
+#navigation { border-right: 1px solid var(--hair); }
+body > footer { border-top: 1px solid var(--hair); }
+.topbar .rate-label,
+.topbar #core-resource { border-left-color: var(--hair); }
+
+/* 侧栏比工作面暗一层，比外框亮一层 */
+.home-layout > .home-side,
+.page.has-stage > .page-side { background-color: var(--rail); border-left: 1px solid var(--hair); }
+.home-layout > .scene { border-right: 0; }
+.page.has-stage > .page-stage { background-color: var(--bp-ground); border-right: 0; }
+.home-layout .world-scene--home { border: 0; }
+
+/* 侧栏里的分区：一条弱线分开，不再用整圈框和锈色线 */
+.goal-rail,
+.journal,
+.quick-row,
+.arrival-actions,
+.starport-overview,
+.facility-controls,
+.community-scene,
+.honors-home,
+.story-scene,
+.manufacturing-floor,
+.production-band,
+.route-active,
+.dock-layout,
+.home-side > *,
+.page-side > *,
+.page-side section { border-color: var(--hair); }
+.dock-layout { border-top-width: 1px; }
+.arrival-actions article,
+.story-scene .scene-line,
+.building-row,
+.research-row { border-bottom-color: var(--hair); }
+.port-atlas { background-color: var(--bp-deep); border-color: var(--hair); }
+.chatter-person { border-color: var(--hair); }
+
+/* 侧栏里的卡片不再另铺深色底，靠留白和弱线分组 */
+.home-side > .goal-rail,
+.home-side > .arrival-actions,
+.page-side .dock-layout { background-color: transparent; }
+
+/* 强调统一用港灯色 */
+.current-goal { border-left-color: var(--lamp); }
+.page-side h2,
+.home-side h2 { border-left-color: var(--lamp); }
+
+/* 航站日志只露最新一条，更早的收起 */
+.journal details { margin-top: 6px; }
+.journal summary { cursor: pointer; color: var(--bone-muted); font-size: 13px; }
+.journal summary:hover,
+.journal summary:focus-visible { color: var(--bp-line); }
+
+/* 图纸直接画在图纸蓝上，去掉旧主题留下的近黑底 */
+.world-scene .art-stage { background-color: transparent; }

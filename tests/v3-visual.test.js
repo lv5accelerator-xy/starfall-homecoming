@@ -147,6 +147,22 @@ await check('home','.home-layout > .scene');
 for(const page of ['fleet','explore','voyage','residents','archive','jump']){await p.locator(`#navigation [data-id="${page}"]`).click();const m=await check(page,'.page-stage');const key=m.keys.filter(k=>k.action==='spot-focus').pop();if(key){await p.locator(`.page-stage .stage-legend [data-action="spot-focus"][data-id="${key.id}"]`).click();await p.waitForFunction(id=>{const el=document.getElementById(id),side=document.querySelector('.page-side');if(!el||!side)return false;const a=el.getBoundingClientRect(),b=side.getBoundingClientRect();return a.top>=b.top-2&&a.top<b.bottom-24;},key.id);}}
 await p.locator('#navigation [data-id="home"]').click();await p.locator('.home-layout .stage-legend .stage-key[data-action="spot"][data-id="fleet"]').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('html').getAttribute('data-surface'),'fleet','the legend works from the keyboard');});
 
+await scenario('desktop layers: frame darkest, side rail next, drawing surface lightest, thin dividers, folded journal',F.states[0].state,1280,async(p)=>{
+ const lum=c=>{const [r,g,b]=c.match(/\d+(\.\d+)?/g).map(Number);return .2126*r+.7152*g+.0722*b;};
+ const bg=sel=>p.locator(sel).first().evaluate(e=>getComputedStyle(e).backgroundColor);
+ const frame=[await bg('.topbar'),await bg('#navigation'),await bg('body > footer')];
+ assert.equal(new Set(frame).size,1,'top bar, navigation and footer share one frame colour: '+frame);
+ const rail=await bg('.home-side'),ground=await p.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+ assert.ok(lum(frame[0])<lum(rail)&&lum(rail)<lum(ground),'frame < side rail < drawing surface: '+[frame[0],rail,ground]);
+ const art=await p.locator('.world-scene--home .art-stage').evaluate(e=>getComputedStyle(e).backgroundColor);
+ assert.equal(art,'rgba(0, 0, 0, 0)','the station drawing sits on blueprint blue, not a dark box');
+ const heavy=await p.evaluate(()=>[...document.querySelectorAll('.topbar,#navigation,body > footer,.home-side,.home-side > *')].flatMap(e=>{const st=getComputedStyle(e);return ['Top','Right','Bottom','Left'].filter(k=>parseFloat(st['border'+k+'Width'])>1&&st['border'+k+'Style']!=='none').map(k=>e.className+' '+k);}));
+ assert.deepEqual(heavy,[],'region dividers are one hairline');
+ const journal=await p.locator('.journal').evaluate(j=>({shown:[...j.children].filter(c=>c.tagName==='P').length,folded:j.querySelectorAll('details p').length,open:j.querySelector('details')?.open??null,summary:j.querySelector('summary')?.textContent??''}));
+ assert.equal(journal.shown,1,'only the newest journal line shows');
+ if(journal.folded){assert.equal(journal.open,false,'older lines start folded');assert.equal(journal.summary,`更早 ${journal.folded} 条`);
+  await p.locator('.journal summary').click();assert.equal(await p.locator('.journal details').evaluate(d=>d.open),true,'older lines open on demand');}
+});
 await scenario('phone pages keep the vertical layout without a pinned picture',F.states[0].state,375,async(p)=>{for(const page of ['fleet','explore','voyage','residents','archive','jump']){await p.locator(`#navigation [data-id="${page}"]`).click();assert.equal(await p.locator('.page-stage').count(),0);assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight));}});
 await scenario('phone home keeps the vertical layout without picture spots',F.states[0].state,375,async(p)=>{assert.equal(await p.locator('.stage-spots').evaluate(el=>getComputedStyle(el).display),'none');assert.ok(await p.evaluate(()=>document.documentElement.scrollHeight>innerHeight*2));const t=p.locator('.harbor-terminal');await t.scrollIntoViewIfNeeded();assert.ok(await t.isVisible());});
 await scenario('harbor terminal waits until a second area opens',E.createState(Date.now()),375,async(p)=>{assert.equal(await p.locator('.harbor-terminal').count(),0);});
