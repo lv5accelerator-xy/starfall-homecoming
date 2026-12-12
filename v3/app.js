@@ -314,13 +314,14 @@
     return `<div class="port-chatter" id="port-chatter" tabindex="-1"><h3>在港的人</h3><div class="chatter-people">${people.map((p) => `<button class="chatter-person${p.fresh || p === ready ? " has-news" : ""}" ${action("chat", p.id)} aria-pressed="${p.id === chatWith}" data-resident="${p.id}"><strong>${p.name}</strong><small>${note(p)}</small></button>`).join("")}</div>${open ? `<blockquote class="chatter-line" role="status" data-line="${open.id}-${open.line.id}"><small>${open.name} · ${open.role}</small><p>「${askThanks?.person === open.id ? askThanks.text : open.line.text}」</p></blockquote>${chatterTrust(open)}${chatterAsk(open)}` : ""}</div>`;
   }
   // 信任进度：办完一件请求升一级，并收到一封来信。刚收到的那封自动展开。
+  // 局部更新会保留 details 原有的展开状态，所以新信换一个 class，让它作为新节点插入并展开。
   function chatterTrust(person) {
     const trust = E.residentTrust(state, person.id);
     if (!trust) return "";
     const pips = Array.from({ length: trust.total }, (_, i) => `<span class="trust-pip${i < trust.level ? " is-on" : ""}"></span>`).join("");
     const hint = trust.level < trust.total ? `再办成一件请求，${person.name}会写信给你` : `${person.name}把你当成了自己人`;
     const fresh = askThanks?.person === person.id && askThanks.letter;
-    const letters = trust.letters.length ? `<details class="chatter-letters"${fresh ? " open" : ""}><summary>${person.name}的来信 · ${trust.letters.length} 封</summary>${trust.letters.map((l) => `<article data-letter="${person.id}-${l.level}"><h4>${l.title}</h4><p>${l.text}</p></article>`).join("")}</details>` : "";
+    const letters = trust.letters.length ? `<details class="chatter-letters${fresh ? " is-fresh" : ""}"${fresh ? " open" : ""}><summary>${person.name}的来信 · ${trust.letters.length} 封</summary>${trust.letters.map((l) => `<article data-letter="${person.id}-${l.level}"><h4>${l.title}</h4><p>${l.text}</p></article>`).join("")}</details>` : "";
     return `<div class="chatter-trust" data-trust="${trust.level}"><span>信任</span><span class="trust-pips" role="img" aria-label="信任 ${trust.level} / ${trust.total}">${pips}</span><small>${hint}</small></div>${letters}`;
   }
   // 小请求：接下、看进度、交付或放下，都在对话框下面完成。
