@@ -19,7 +19,9 @@ assert.ok(base.pathname.endsWith("/"), "PUBLIC_GAME_URL must end with /");
 const root = path.resolve(__dirname, "..");
 const output = process.env.PUBLIC_AUDIT_DIR || path.join(root, "public-audit", engineName);
 fs.mkdirSync(output, { recursive: true });
-const files = ["index.html", "styles.css", "game.js", "game-math.js", "v2-systems.js", "legacy-systems.js", "firebase-config.js", "cloud-save.js", ...["index.html", "style.css", "data.js", "engine.js", "storage.js", "app.js"].map(x => "v3/" + x)];
+// Public path -> reviewed source path. The site root is the v3 forwarder; v2 is published as v2.html.
+const sources = { "index.html": "site/index.html", "v2.html": "index.html" };
+const files = ["index.html", "v2.html", "styles.css", "game.js", "game-math.js", "v2-systems.js", "legacy-systems.js", "firebase-config.js", "cloud-save.js", ...["index.html", "style.css", "data.js", "engine.js", "storage.js", "app.js"].map(x => "v3/" + x)];
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const result = { engine: engineName, expectedVersion: D.GAME_VERSION, referenceSha: process.env.RELEASE_SOURCE_SHA || null, publicUrl: base.href, assets: [], flows: [], canonicalSnapshots: 0, notes: [] };
 
@@ -31,7 +33,7 @@ async function run() {
       const response = await client.get(new URL(file, base).href);
       assert.equal(response.status(), 200, file + " HTTP status");
       const bytes = await response.body();
-      const expected = hash(fs.readFileSync(path.join(root, file)));
+      const expected = hash(fs.readFileSync(path.join(root, sources[file] || file)));
       const actual = hash(bytes);
       result.assets.push({ file, status: response.status(), bytes: bytes.length, sha256: actual });
       assert.equal(actual, expected, file + " published bytes must match reviewed source");
@@ -111,7 +113,7 @@ async function run() {
   }
   try {
     for (const width of [1280, 375]) {
-      await flow("v2-fresh-" + width, { width, height: 900 }, base.href, null, async (page, reload) => {
+      await flow("v2-fresh-" + width, { width, height: 900 }, new URL("v2.html", base).href, null, async (page, reload) => {
         await page.waitForFunction(() => Boolean(window.StellarOutpostCloudBridge));
         // Release notes appear first. The timed announcement is above the
         // tutorial (z-index 295 vs 250), so handle it before that lower layer.
