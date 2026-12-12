@@ -6,7 +6,7 @@
 
 > 本作原名《星港拾荒者》，游戏内标题仍在逐步更换为新名。
 
-**[▶ 在线试玩（新版 v3）](https://lv5accelerator-xy.github.io/starfall-homecoming/v3/)** · [旧版 v2](https://lv5accelerator-xy.github.io/starfall-homecoming/)
+**[▶ 在线试玩](https://lv5accelerator-xy.github.io/starfall-homecoming/)** · [旧版 v2（读取旧存档）](https://lv5accelerator-xy.github.io/starfall-homecoming/v2.html)
 
 | 航站 | 远航 | 居民 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 **v3「拾荒航线」3.32.0-preview.1**
 3.29～3.32 视觉重制：七种页面构图复用真实游戏规则，探索聚合入口与旧目标定位保留；原六章、三个结局、经营、远航、备份、存档结构 32 与 v2/v3 存储隔离不变。实测与截图见[视觉重制验收](docs/v329-v332-validation.md)。
 
-旧版主入口保留 **v2.3.0「归航之约」**，首页顶部可前往新版，本机旧记录可在 v3 中继承。
+v3 现为正式主入口：网站根地址直接进入 v3。旧版 **v2.3.0「归航之约」** 停止更新，保留在 `v2.html` 供读取旧存档，本机旧记录可在 v3 设置中继承。
 <!-- CURRENT_VERSION_END -->
 
 完整更新记录见 [Patch Notes](patch-notes/README.md)；v0.25～v2.3 的版本摘要已移至 [版本摘要](docs/VERSION_HISTORY.md)。
@@ -46,7 +46,7 @@ cd starfall-homecoming
 python -m http.server 8000
 ```
 
-随后打开 <http://localhost:8000/>（新版为 `/v3/`）。直接双击 `index.html` 也能运行核心游戏，但浏览器可能限制模块脚本或云端功能。
+随后打开 <http://localhost:8000/v3/>（仓库根目录的 `index.html` 是旧版 v2 源文件，发布时改名为 `v2.html`）。直接双击 `index.html` 也能运行核心游戏，但浏览器可能限制模块脚本或云端功能。
 
 ## 存档
 
@@ -59,7 +59,8 @@ python -m http.server 8000
 
 | 路径 | 内容 |
 | --- | --- |
-| `index.html`、`styles.css`、`game.js` | 旧版 v2 入口、样式与游戏状态/玩法/存档/渲染 |
+| `site/index.html` | 网站根地址，转到 v3 |
+| `index.html`、`styles.css`、`game.js` | 旧版 v2（已停止更新，发布为 `v2.html`）入口、样式与游戏状态/玩法/存档/渲染 |
 | `game-math.js`、`v2-systems.js`、`legacy-systems.js` | 数值安全与格式化、v2 航线/Build/赛季/伴星故事、旧系统适配 |
 | `v3/` | 新版「拾荒航线」入口与模块 |
 | `cloud-save.js`、`firebase-config.js`、`firestore.rules`、`firebase/` | 登录、云存档、排行榜、公告、反馈及可选服务端聚合 |

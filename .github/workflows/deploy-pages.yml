@@ -82,7 +82,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/assets
-          cp index.html styles.css game.js game-math.js v2-systems.js legacy-systems.js _site/
+          # v3 is the main game: the site root forwards to /v3/, v2 stays readable at /v2.html.
+          cp site/index.html _site/index.html
+          cp index.html _site/v2.html
+          cp styles.css game.js game-math.js v2-systems.js legacy-systems.js _site/
           cp -R assets/. _site/assets/
           cp -R v3 _site/v3
 
