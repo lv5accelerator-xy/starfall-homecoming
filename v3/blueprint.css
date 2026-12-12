@@ -550,4 +550,3 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 /* 街区缩略图：线条更细，三期工程的灯位在右下角 */
 .district-blueprint .bp-shape { stroke-width: 2.5; }
 .district-blueprint .bp-dim { stroke-width: 1.5; }
-
