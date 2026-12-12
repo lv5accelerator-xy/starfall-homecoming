@@ -543,3 +543,9 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 /* 街区缩略图：线条更细，三期工程的灯位在右下角 */
 .district-blueprint .bp-shape { stroke-width: 2.5; }
 .district-blueprint .bp-dim { stroke-width: 1.5; }
+
+/* 小道具线稿：拖船、舰装模块、来信、荣誉章与图纸同一套描线，港灯色只点一处 */
+.prop-line { fill: none; stroke: var(--bp-line); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.prop-line .pf { fill: var(--bp-fill); }
+.prop-line .lit { fill: var(--lamp); stroke: var(--lamp); }
+.performing-ship.prop-line { filter: none; }
