@@ -438,3 +438,72 @@ input[type="range"] { accent-color: var(--lamp); }
   .stage-spot.is-hot .spot-card { background: var(--bp-deep); border-color: var(--lamp); color: var(--lamp-soft); }
   .stage-spot.is-hot .spot-card small { color: var(--lamp-soft); }
 }
+
+/* ───────── 第三步：居民页与立绘 ───────── */
+
+/* 来信字体：霞鹜文楷 Regular 的子集，只含居民文案里出现的字，SIL OFL 1.1（见 OFL-LXGWWenKai.txt）。
+   子集外的字回退到系统楷体；重新生成见 scripts/build-letter-font.py。 */
+@font-face {
+  font-family: "LXGW WenKai Letter";
+  src: url("assets/fonts/lxgw-wenkai-letter.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+:root { --font-letter: "LXGW WenKai Letter", "Kaiti SC", "STKaiti", "KaiTi", var(--font-display); }
+
+/* 楷体只用在信和闲谈：居民说出口、写下来的话。 */
+.chatter-line p,
+.chatter-letters article :is(h4, p),
+.chatter-ask > p:not(.ask-terms),
+.resident-request > div > p,
+.resident-request details p,
+.link-markers span,
+.letter-text,
+dialog[data-presentation="letter"] h3 + p {
+  font-family: var(--font-letter);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.75;
+}
+.chatter-line p,
+.letter-text,
+dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-paper); }
+
+/* 立绘：图纸线稿，四角对位标。 */
+.resident-portrait { display: block; width: 100%; height: auto; overflow: visible; }
+.resident-portrait :is(.bp-shape, .bp-dim, .bp-lamp-line) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 航站闲谈：说话的人的立绘放在引语左边。 */
+.chatter-line { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-items: start; background: transparent; border-left: 1px solid var(--bp-dim); }
+.chatter-line .resident-portrait { grid-row: span 2; width: 56px; }
+.chatter-line small { grid-column: 2; }
+.chatter-line p { grid-column: 2; }
+
+/* 居民页人物栏 */
+.resident-roster { margin: 0 0 28px; }
+.resident-roster h2 { margin: 0 0 12px; }
+.roster-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.roster-card { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; align-items: start; padding: 12px 0 12px 14px; border-left: 1px solid var(--bp-dim); }
+.roster-card h3 { margin: 0; font-size: var(--t-md, 1rem); }
+.roster-card > div > small { display: block; color: var(--bp-dim); font-size: var(--t-xs); }
+.roster-card .letter-text { margin: 8px 0 0; font-size: 1em; }
+.roster-trust { margin-top: 2px; }
+.trust-objects { display: flex; gap: 6px; margin-top: 8px; }
+.trust-object { width: 30px; height: 27px; fill: none; stroke: var(--bp-dim); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0.7; }
+.trust-object.is-earned { stroke: var(--lamp); stroke-dasharray: none; opacity: 1; }
+
+/* 生活区剖面：代替原来的居民区插画，和航站首屏同一套线稿。 */
+.world-scene--habitat { background: none; }
+.world-scene--habitat .art-stage { display: grid; place-items: center; }
+.residents-page .habitat-layout > .world-scene--habitat .art-stage { aspect-ratio: 16 / 9; }
+.page-stage .world-scene--habitat { background: var(--bp-deep); }
+.world-scene--habitat figcaption { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.habitat-layout:has(> .world-scene--habitat) { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.habitat-layout > .world-scene--habitat { position: relative; top: auto; }
+.hab-wall { fill: none; }
+.hab-room.is-lit .hab-wall { fill: #ffb85c12; stroke: var(--lamp-soft); }
+.hab-room text { fill: var(--bp-dim); }
+.hab-room.is-lit text { fill: var(--lamp-soft); }
+.bp-person .bp-shape { stroke: var(--lamp-soft); }
+.habitat-blueprint .bp-lit { fill: #ffb85c40; }
