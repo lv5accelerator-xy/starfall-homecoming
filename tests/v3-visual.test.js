@@ -68,26 +68,35 @@ for(const width of [375,320])await scenario('mobile top bar keeps one height as 
   assert.equal(new Set(ticking).size,1,'游戏运行时顶栏高度跳动：'+ticking);
 });
 {
- const manifest=JSON.parse(fs.readFileSync(path.join(root,'v3/assets/manifest.json')));
- test('every scene is drawn as a blueprint and only four small props remain as bounded local WebP files',()=>{
+ const PROP_IDS=['salvage-tug','power-module','resident-letter','orbit-honor'];
+ test('every scene and every small prop is drawn as a blueprint line drawing and no painted art ships',()=>{
   assert.equal(V.ART,undefined,'no painted scene is left to pick');
-  const fresh=E.createState(1000);for(const kind of ['home','dock','production','sector','bridge','wreck','habitat','greenhouse','jump'])assert.doesNotMatch(V.media(kind,fresh),/<picture|scene-picture/,kind+' paints no picture');
-  assert.deepEqual(manifest.map(r=>r.file).sort(),['orbit-honor.webp','power-module.webp','resident-letter.webp','salvage-tug.webp']);
-  for(const row of manifest)assert.ok(fs.existsSync(path.join(root,'v3/assets',row.file)),row.file+' is listed and shipped');
+  const fresh=E.createState(1000);for(const kind of ['home','dock','production','sector','bridge','wreck','habitat','greenhouse','jump'])assert.doesNotMatch(V.media(kind,fresh),/<picture|scene-picture|<img/,kind+' paints no picture');
+  for(const id of PROP_IDS){const html=V.prop(id,'module-thumb');
+   assert.match(html,/^<svg class="illustrated-prop prop-line module-thumb" data-game-art="[a-z-]+" viewBox="0 0 120 100"/,id+' is an inline line drawing');
+   assert.ok(html.includes(`data-game-art="${id}"`),id+' keeps its name');
+   assert.match(html,/aria-hidden="true"/,id+' stays decorative');
+   assert.equal((html.match(/class="lit"/g)||[]).length>=1,true,id+' lights one lamp');
+   assert.doesNotMatch(html,/<img|\.webp|undefined/,id+' loads no picture');
+   assert.ok(!fs.existsSync(path.join(root,'v3/assets',id+'.webp')),id+'.webp is retired with its painting');}
+  assert.ok(!fs.existsSync(path.join(root,'v3/assets/manifest.json')),'no painted asset list is left');
   for(const gone of ['sector-nebula','voyage-bridge','wreck-investigation','starcore-jump','resident-habitat','unrepaired-orbit','orbital-dock','production-line','ecology-greenhouse'])for(const suffix of ['','-mobile','-thumb'])assert.ok(!fs.existsSync(path.join(root,'v3/assets',gone+suffix+'.webp')),gone+suffix+' is retired with its painted scene');
-  for(const row of manifest){const b=fs.readFileSync(path.join(root,'v3/assets',row.file));assert.equal(b.length,row.bytes);assert.equal(b.toString('ascii',0,4),'RIFF');assert.equal(b.toString('ascii',8,12),'WEBP');assert.ok(b.length<250000);}
  });
- for(const width of [1280,375])await scenario('every page draws its scene as a blueprint and its small props decode '+width,F.states[0].state,width,async(p)=>{
-  const shipped=new Set(manifest.map(r=>r.file));
+ for(const width of [1280,375])await scenario('every page draws its scene and small props as line drawings '+width,F.states[0].state,width,async(p)=>{
+  const seen=new Set();
   for(const page of ['home','fleet','explore','voyage','residents','archive','jump']){
    const nav=p.locator(`#navigation [data-id="${page}"]`);if(!await nav.isDisabled())await nav.click();
    assert.equal(await p.locator('#main picture').count(),0,page+' loads no painted scene');
+   assert.equal(await p.locator('#main img').count(),0,page+' loads no picture');
    assert.ok(await p.locator('#main .port-blueprint').count(),page+' draws a blueprint');
-   const props=p.locator('#main img[data-game-art]');
-   await props.evaluateAll(imgs=>imgs.forEach(i=>i.loading='eager'));
-   for(const img of await props.all())await img.evaluate(i=>i.decode());
-   for(const row of await props.evaluateAll(imgs=>imgs.map(i=>({src:i.currentSrc,loaded:i.complete&&i.naturalWidth>0})))){assert.ok(row.loaded,row.src);assert.ok(shipped.has(row.src.split('/').at(-1)),row.src+' is a shipped prop');}
+   for(const row of await p.locator('#main svg[data-game-art]').evaluateAll(svgs=>svgs.filter(s=>!s.closest('.scene-performance')&&s.getClientRects().length&&s.getBoundingClientRect().width).map(s=>{const r=s.getBoundingClientRect(),st=getComputedStyle(s);return {id:s.dataset.gameArt,w:r.width,h:r.height,stroke:st.stroke,shapes:s.querySelectorAll('path,circle,ellipse,rect').length};}))){
+    assert.ok(PROP_IDS.includes(row.id),row.id+' is a known prop');
+    assert.ok(row.w>=40&&row.h>=30,row.id+' is drawn at a readable size on '+page+': '+row.w+'x'+row.h);
+    assert.notEqual(row.stroke,'none',row.id+' is drawn with lines');
+    assert.ok(row.shapes>=4,row.id+' has a real drawing');
+    seen.add(row.id);}
   }
+  assert.ok(seen.size>=2,'the completed save shows several small props: '+[...seen]);
  });
  await scenario('unavailable artwork keeps real scan and build usable',E.createState(Date.now()),320,async(p)=>{
   await p.route('**/assets/*.webp',route=>route.abort());await p.reload();await p.locator('#scan-control').click();assert.ok(parseFloat(await p.locator('#dust-value').innerText())>0);await p.locator('#next-goal-title').waitFor();assert.equal(await p.locator('#dialog[open]').count(),0);

@@ -20,9 +20,16 @@
     if (page === 'archive') return s.lore.length > 0;
     return E.reachable(s, page);
   }
-  // 所有场景都是图纸线稿；只剩四件小道具和背景星轨仍是图片。
+  // 所有场景和小道具都是图纸线稿，不再加载任何插画图片。
+  // 小道具同样是图纸线稿：浅蓝白描线，港灯色只点亮一处。
+  const PROPS = {
+    'salvage-tug': '<path class="pf" d="M20 60 31 46h46l15 8v10l-12 7H27z"/><path d="M40 46V34h22v12M45 39h12M31 60h55M50 46v25M68 46v25"/><path d="M8 52h12v14H8zM4 55v8"/><path d="M92 58l12-9 7 6M104 49l6-7"/><circle class="lit" cx="86" cy="54" r="2.6"/>',
+    'power-module': '<path class="pf" d="M34 24v50a26 8 0 0 0 52 0V24"/><ellipse class="pf" cx="60" cy="24" rx="26" ry="8"/><path d="M34 40a26 8 0 0 0 52 0M34 58a26 8 0 0 0 52 0M50 16v-8h20v8M44 86v6M76 86v6"/><rect class="lit" x="54" y="44" width="12" height="18" rx="2"/>',
+    'resident-letter': '<path class="pf" d="M28 12h64v38H28z"/><path d="M36 22h48M36 30h40M36 38h30"/><path class="pf" d="M14 32h92v56H14z"/><path d="M14 32l46 32 46-32M14 88l34-28M106 88 72 60"/><circle class="lit" cx="60" cy="64" r="6"/>',
+    'orbit-honor': '<path d="M46 6l10 30M74 6 64 36M46 6h28"/><circle class="pf" cx="60" cy="62" r="25"/><circle cx="60" cy="62" r="18"/><ellipse cx="60" cy="62" rx="36" ry="10" transform="rotate(-18 60 62)"/><path class="lit" d="M60 51l3.2 6.6 7.2 1-5.2 5 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5 7.2-1z"/><circle class="lit" cx="93" cy="51" r="2.4"/>'
+  };
   function prop(id, css = '') {
-    return `<img class="illustrated-prop ${css}" data-game-art src="assets/${id}.webp" width="120" height="100" alt="" loading="lazy" decoding="async">`;
+    return `<svg class="illustrated-prop prop-line ${css}" data-game-art="${id}" viewBox="0 0 120 100" width="120" height="100" aria-hidden="true" focusable="false">${PROPS[id]}</svg>`;
   }
   // 街区缩略图：每个已建成的长期设施一张小图纸，三期工程按真实建成期数点灯。
   const DISTRICT = {
