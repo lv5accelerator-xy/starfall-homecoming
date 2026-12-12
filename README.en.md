@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.32.0-preview.1**
-3.29–3.32 visual remake: seven page layouts reuse the real game rules, and the combined exploration entry and the old goal locator are kept; the original six chapters, three endings, management, voyages, backups, save structure 32 and the separation of v2/v3 storage are unchanged. For measurements and screenshots, see the [visual remake acceptance](docs/v329-v332-validation.md).
+**v3 "Scavenger Route" (拾荒航线) 3.33.0 "Blueprints by Lamplight" (灯下图纸)**
+Starport cross-section blueprints replace all scene illustrations; harbor repairs and voyage projects light up as they progress; residents in port now chat, ask small favours, build trust and send letters; desktop and phone share the new look; background music now crossfades. The six chapters, three endings, save structure 32 and the separation of v2/v3 storage are unchanged. See the [3.33.0 patch notes](patch-notes/v3-3.33.0.md) (Chinese).
 
 v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
 

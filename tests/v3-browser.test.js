@@ -518,6 +518,20 @@ async function run() {
       assert.ok(await page.locator('[data-details-key="home-awakening"] .scene-transcript').isVisible());
       assert.deepEqual(await read(page), before);
     });
+    await scenario("settings shows this version's update notes, folded, as plain text", { [S.KEY]: JSON.stringify(ready()) }, async (page) => {
+      const before = await read(page);
+      await page.locator("#settings-button").click();
+      const notes = page.locator("#dialog details.release-notes");
+      assert.equal(await notes.count(), 1);
+      assert.equal(await notes.evaluate((el) => el.open), false, "folded until opened");
+      const summary = notes.locator("summary");
+      assert.match(await summary.innerText(), new RegExp(`^${D.GAME_VERSION.replace(/\./g, "\\.")} 更新内容`));
+      await summary.click();
+      const items = await notes.locator("li").allInnerTexts();
+      assert.deepEqual(items, [...D.RELEASE_NOTES.items]);
+      assert.equal(await notes.locator("li *").count(), 0, "notes are text, not markup");
+      assert.deepEqual(await read(page), before, "reading the notes never touches the save");
+    });
     await scenario(
       "new save: readable goal, three initial controls, 1280/375 layout, scans and passive production",
       null,
