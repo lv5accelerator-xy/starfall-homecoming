@@ -86,6 +86,7 @@
     projectBuilt = null,
     chatWith = null,
     heard = null,
+    askThanks = null,
     portLit = null,
     lastReturnReport = loaded.report?.seconds >= 60 ? loaded.report : null,
     absence = null,
@@ -308,7 +309,26 @@
     const people = chatterPeople();
     if (!people.length) return "";
     const open = people.find((p) => p.id === chatWith);
-    return `<div class="port-chatter" id="port-chatter" tabindex="-1"><h3>在港的人</h3><div class="chatter-people">${people.map((p) => `<button class="chatter-person${p.fresh ? " has-news" : ""}" ${action("chat", p.id)} aria-pressed="${p.id === chatWith}" data-resident="${p.id}"><strong>${p.name}</strong><small>${p.fresh ? "有新话" : p.role}</small></button>`).join("")}</div>${open ? `<blockquote class="chatter-line" role="status" data-line="${open.id}-${open.line.id}"><small>${open.name} · ${open.role}</small><p>「${open.line.text}」</p></blockquote>` : ""}</div>`;
+    const ready = people.find((p) => E.residentAsk(state, p.id)?.state === "ready");
+    const note = (p) => p === ready ? "请求已办成" : p.fresh ? "有新话" : p.role;
+    return `<div class="port-chatter" id="port-chatter" tabindex="-1"><h3>在港的人</h3><div class="chatter-people">${people.map((p) => `<button class="chatter-person${p.fresh || p === ready ? " has-news" : ""}" ${action("chat", p.id)} aria-pressed="${p.id === chatWith}" data-resident="${p.id}"><strong>${p.name}</strong><small>${note(p)}</small></button>`).join("")}</div>${open ? `<blockquote class="chatter-line" role="status" data-line="${open.id}-${open.line.id}"><small>${open.name} · ${open.role}</small><p>「${askThanks?.person === open.id ? askThanks.text : open.line.text}」</p></blockquote>${chatterAsk(open)}` : ""}</div>`;
+  }
+  // 小请求：接下、看进度、交付或放下，都在对话框下面完成。
+  function chatterAsk(person) {
+    const ask = E.residentAsk(state, person.id);
+    if (!ask) return "";
+    const count = `<small>${person.name}的请求 · ${Math.min(ask.done + 1, ask.total)} / ${ask.total}</small>`;
+    if (ask.state === "done") return `<div class="chatter-ask is-done" data-ask-state="done"><small>${person.name}的请求 · ${ask.total} / ${ask.total}</small><p>${person.name}托的事都办完了。</p></div>`;
+    const body = `${count}<p>${ask.text}</p>`;
+    const reward = `回礼 ${ask.reward} 份样本`;
+    if (ask.state === "offer") return `<div class="chatter-ask" data-ask-state="offer">${body}<p class="ask-terms">需要${ask.label} ${ask.need} 次，从接下以后算起 · ${reward}</p><button class="primary" ${action("ask-accept", person.id)}>接下</button></div>`;
+    if (ask.state === "busy") {
+      const other = E.portChatter(state).find((p) => p.id === ask.busyWith);
+      return `<div class="chatter-ask" data-ask-state="busy">${body}<p class="ask-terms">一次只接一件。先办完${other ? other.name : "手上"}托的事，或者把它放下。</p></div>`;
+    }
+    const progress = meter(ask.label, ask.progress, ask.need, ask.kind === "jump" ? "去跃迁页完成一次跃迁" : "去探索页领取成功的探索报告");
+    if (ask.state === "ready") return `<div class="chatter-ask is-ready" data-ask-state="ready">${body}${progress}<button class="primary" ${action("ask-claim", person.id)}>交给${person.name} · 收下 ${ask.reward} 份样本</button></div>`;
+    return `<div class="chatter-ask" data-ask-state="active">${body}${progress}<button ${action("ask-drop", person.id)}>放下这件事</button></div>`;
   }
   function starportOverview() {
     if (!state.starport) return "";
@@ -1294,6 +1314,8 @@
       projectBuilt,
       chatWith,
       E.portChatter(state).map((p) => p.line.id),
+      E.portChatter(state).map((p) => E.residentAsk(state, p.id)),
+      askThanks,
       state.chapter,
       state.campaign,
       state.council,
@@ -1585,7 +1607,14 @@
       render(); save(); return;
     }
     if (kind === "port-region") { showPortRegion(id); return; }
-    if (kind === "chat") { chatWith = chatWith === id ? null : id; signature = ""; render(); return; }
+    if (kind === "chat") { chatWith = chatWith === id ? null : id; askThanks = null; signature = ""; render(); return; }
+    if (kind === "ask-accept") { if (E.acceptAsk(state, id)) { save(); toast("请求已接下，之后的进度会记在对话里。"); } signature = ""; render(); return; }
+    if (kind === "ask-drop") { if (E.dropAsk(state)) { save(); toast("已放下。之后还能再接，进度会重新计算。"); } signature = ""; render(); return; }
+    if (kind === "ask-claim") {
+      const ask = E.residentAsk(state, id), reward = E.claimAsk(state);
+      if (reward) { askThanks = { person: id, text: ask.thanks }; save(); toast(`收下 ${reward} 份样本。`); }
+      signature = ""; render(); return;
+    }
     if (kind === "region-go" || kind === "region-next") {
       const goal = E.nextGoal(state);
       closeDialog(); navigate(kind === "region-next" ? goal.action : "explore", kind === "region-next" ? goal.focus : id);
