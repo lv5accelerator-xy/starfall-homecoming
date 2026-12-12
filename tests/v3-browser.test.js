@@ -3117,6 +3117,29 @@ async function run() {
       assert.equal(await page.locator('#port-panel .port-built').count(),0);
       await page.setViewportSize({width:375,height:900});await noOverflow(page);
     });
+    const stockedChapter=ready();stockedChapter.starport=3;stockedChapter.rebirths=4;stockedChapter.cores=100;stockedChapter.totalCores=100;stockedChapter.samples=100;
+    stockedChapter.lore=[{story:"hospital",choice:"repair"},{story:"garden",choice:"scrap"},{story:"relay",choice:"public"}];
+    await scenario("chapter projects show stock, completion record and light their starport node once",{[S.KEY]:JSON.stringify(stockedChapter)},async(page)=>{
+      await page.locator('#navigation [data-id="explore"]').click();
+      const build=await revealSection(page.locator('[data-action="project"][data-id="relay"]'));
+      assert.equal(await page.locator('#project-relay .port-meter').count(),2);
+      assert.equal(await page.locator('#project-relay .port-meter.is-ready').count(),2);
+      assert.match(await page.locator('#project-relay .port-unlock').innerText(),/产量/);
+      assert.match(await build.innerText(),/动工 · 共鸣中继/);
+      assert.match(await page.locator('#project-nursery .project-reason').textContent(),/首次探索/);
+      assert.equal(await page.locator('[data-action="project"][data-id="nursery"]').isDisabled(),true);
+      await build.click();
+      assert.deepEqual((await read(page)).chapter,["relay"]);
+      const done=page.locator('.chapter-map .port-built');
+      assert.match(await done.innerText(),/永久建设 1 \/ 3/);
+      assert.match(await done.innerText(),/共鸣中继接通/);
+      await done.locator('[data-action="nav"]').click();
+      assert.equal(await page.locator('[data-port-node="relay"].is-new').count(),1);
+      assert.equal(await page.locator('[data-port-node="relay"]').getAttribute("data-built"),"true");
+      await page.locator('#navigation [data-id="explore"]').click();
+      assert.equal(await page.locator('.chapter-map .port-built').count(),0);
+      await page.setViewportSize({width:375,height:900});await noOverflow(page);
+    });
     const readingSave=finishedStory();
     await scenario("v3.10 reading: persisted sizes, archive anchor/offset, current chapter and independent save", {[S.KEY]:JSON.stringify(readingSave)}, async(page)=>{
       const before=await read(page);

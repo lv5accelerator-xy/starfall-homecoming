@@ -83,6 +83,7 @@
     rebuilding = false,
     recentStory = null,
     portBuilt = null,
+    projectBuilt = null,
     portLit = null,
     lastReturnReport = loaded.report?.seconds >= 60 ? loaded.report : null,
     absence = null,
@@ -263,7 +264,7 @@
     if (target === "explore" && ["voyage", "residents", "archive"].includes(page) &&
       focusId && $("#main").contains(document.getElementById(focusId))) target = page;
     if (!V.reachable(state, target)) return;
-    if (target !== "explore") portBuilt = null;
+    if (target !== "explore") portBuilt = projectBuilt = null;
     page = target;
     stageMode = desktopStage;
     exploreFocus = target === "explore" ? focusId || null : null;
@@ -294,7 +295,7 @@
     // The region a repair just lit plays its light-up once, the next time this map is drawn.
     if (portLit && portLit.drawnAt && Date.now() - portLit.drawnAt > 6000) portLit = null;
     if (portLit) portLit.drawnAt ||= Date.now();
-    const lit = portLit ? ["atlas", "docking", "hub"][portLit.stage] : null;
+    const lit = portLit ? portLit.id : null;
     const fresh = (id) => (id === lit ? " is-new" : "");
     return `<section class="starport-overview" id="starport-overview" tabindex="-1" aria-label="星港总览"><div class="section-title"><h2>归航星港</h2><span>${state.epilogue.ending ? "居民开始新的日常" : `已接回 ${state.rescue.completed.length} / 3 支救援船队`}</span></div><div class="port-atlas${fresh("atlas")}" data-port-focus="${focus?.id || "none"}"><svg viewBox="0 0 600 ${state.epilogue.ending ? 420 : 310}" role="group" aria-label="星港建设示意图，亮起的节点表示已完成建设"><path class="atlas-orbit" d="M110 68 300 160 490 68M110 250 300 160 490 250"/>${nodes.map((n) => `<g transform="translate(${n.x} ${n.y})" class="atlas-node ${n.live ? "is-built" : ""}${fresh(n.id)}" data-port-node="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="42"/><path d="${n.shape}"/></g>`).join("")}${facilities.filter(n => n.kind !== "core").map(n => `<g class="atlas-extension ${n.live ? "is-built" : ""}${fresh(n.id)}" transform="translate(${n.x} ${n.y})" data-facility="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="22"/><path d="${n.shape}"/>${n.kind === "longterm" ? `<text y="36" text-anchor="middle" class="atlas-level">${n.level}/3</text>` : ""}</g>`).join("")}${activity.firstConvoy ? '<g class="atlas-regular-arrival" aria-label="第三章第一支船队已抵达"><path d="M239 235l8-12 8 12-8-3z"/></g>' : ""}${activity.residents ? '<g class="atlas-residents" aria-label="已抵达居民的共同值班"><circle cx="280" cy="191" r="3"/><circle cx="290" cy="195" r="3"/><path d="M280 196v7M290 200v7"/></g>' : ""}<g class="atlas-arrivals" aria-hidden="true">${state.rescue.completed.map((_, i) => `<path d="M${268 + i * 32} 235l8-12 8 12-8-3z"/>`).join("")}</g></svg><div class="atlas-caption"><strong>${focus ? focus.name : "第一束光已接通"}</strong><p>${focus ? focus.id === "reception" ? "轮班接待区与候泊联络围绕中枢展开。" : focus.id === "ecology" ? "两港种植记录在育种舱汇合，灯光按植物需要轮换。" : "每一段航路与交接记录都能找到来源。" : "每一次修复和建设，都会在这张图上留下变化。"}</p></div></div><div class="atlas-legend">${nodes.map((n) => `<button class="text-button" ${action("nav", "explore")} data-goal-focus="${n.live || n.id === "hub" ? n.target : "route-archive"}"><span class="atlas-dot ${n.live ? "is-built" : ""}"></span>${n.name}<small>${n.status || (n.live ? "已建成" : "待建设")}</small></button>`).join("")}</div><div class="facility-controls">${facilities.map(n => `<button class="text-button" ${action("port-region", n.id)}>查看${n.name}状态</button>`).join("")}</div><p class="port-activity">${activity.transport} · 已到港船队 ${Number(activity.firstConvoy) + activity.rescued} 支</p>${state.epilogue.ending ? `<button class="outline" ${action("nav", "explore")} data-goal-focus="resident-requests">看看居民的新委托</button>` : ""}</section>`;
   }
@@ -560,6 +561,15 @@
     return `<section class="report" id="report" tabindex="-1" aria-label="归航报告">${story?V.media(r.story==="garden"?"greenhouse":"wreck",state):V.prop("salvage-tug","report-prop")}<h2>${story ? story.title : D.MISSIONS.find((m) => m.id === r.id).name + " · 归航报告"}</h2><p class="report-summary">${escape(summary)}</p><p class="report-reward">回收 ${number(r.dust)} 星尘 · ${r.samples} 份样本${r.module ? ` · 舰装「${D.MODULES.find((m) => m.id === r.module).name}」` : ""}</p><p class="report-next">${story ? "下一步：阅读发现并选择回应，领取后永久记录。" : state.afterword.active && r.id === "supply-run" ? "下一步：领取补给，再回居民委托留下回信。" : "下一步：领取回收物，继续当前航线。"}</p>${story ? `<details class="report-discovery" data-details-key="report-discovery-${r.story}"><summary>阅读完整发现</summary><p>${escape(text)}</p></details>` : ""}
       ${story ? sceneRecord(E.storyScene(state, r.story), `report-scene-${r.story}`) : ""}${story ? story.choices.map((c) => `<button class="story-choice" ${action("claim", c.id)}><strong>${c.name}</strong><small>${c.detail}</small></button>`).join("") : `<button class="primary" ${action("claim")}>收取回收物</button>`}</section>`;
   }
+  function projectStock(p, offer, known) {
+    const reason = !known ? "先完成这个星域的首次探索，听完它的故事。" : !offer.unlocked ? "先建成上一处工程。" : "";
+    return `<div class="port-meters">${meter("星核", state.cores, p.cores, "跃迁获得")}${meter("样本", state.samples, p.samples, "探索带回")}</div><p class="port-unlock"><span>建成后</span>${p.detail}</p>${reason ? `<small class="project-reason">${reason}</small>` : ""}<button class="${offer.available ? "primary" : "outline"}" ${action("project", p.id)} ${offer.available ? "" : "disabled"}>${offer.available ? `动工 · ${p.name}` : reason ? "还不能动工" : "材料还不够"}</button>`;
+  }
+  function projectDone() {
+    const p = projectBuilt && D.PROJECTS.find((item) => item.id === projectBuilt);
+    if (!p || !state.chapter.includes(p.id)) return "";
+    return `<div class="port-built" role="status"><span class="port-progress">完工 · 永久建设 ${state.chapter.indexOf(p.id) + 1} / ${D.PROJECTS.length}</span><h3>${p.name}</h3><p>${p.text}</p><p class="port-unlock">已生效：${p.detail}</p><button class="text-button" ${action("nav", "home")} data-goal-focus="starport-overview">去航站看星港</button></div>`;
+  }
   function chapterMap() {
     if (state.starport < D.PORT.length) return "";
     const complete = state.chapter.length === D.PROJECTS.length;
@@ -570,11 +580,11 @@
       const preview = E.missionPreview(state, m.id),
         offer = E.projectOffer(state, p.id);
       const known = state.lore.some((r) => r.story === p.story);
-      return `<article class="sector ${offer.built ? "connected" : "current-sector"}" id="mission-${m.id}" tabindex="-1"><span class="sector-status">0${i + 1} · ${offer.built ? "已连通" : lock ? "等待航路条件" : known ? "故事已记录" : "信号已定位"}</span><h3>${m.name}</h3><p>${m.detail}</p><p class="sector-metrics">${duration(preview.seconds)} · 分流 ${Math.round(preview.diversion * 100)}%<br>安全回收 ${number(preview.dust)} 星尘 · ${preview.samples} 份样本</p>${lock ? `<p class="blueprint-lock">${lock}</p>${prerequisiteButton(m.id)}` : ""}${voyageComparison(m.id)}<button class="outline" ${action("mission", m.id)} ${lock || state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active || state.run.dust < 600 ? "disabled" : ""}>${known ? "再次安全探索" : "安全派遣"}</button><div class="sector-project" id="project-${p.id}" tabindex="-1"><h4>${p.name}${offer.built ? " · 已建成" : ""}</h4><p>${p.detail}</p>${offer.built ? "<small>永久效果已生效 · 跃迁保留</small>" : `<p>${p.cores} 星核 + ${p.samples} 样本<br>当前 ${number(state.cores)} 星核 · ${number(state.samples)} 样本</p>${known ? "" : "<small>先处理这个星域的首次故事。</small>"}<button ${action("project", p.id)} ${offer.available ? "" : "disabled"}>建设${p.name}</button>`}</div></article>`;
+      return `<article class="sector ${offer.built ? "connected" : "current-sector"}" id="mission-${m.id}" tabindex="-1"><span class="sector-status">0${i + 1} · ${offer.built ? "已连通" : lock ? "等待航路条件" : known ? "故事已记录" : "信号已定位"}</span><h3>${m.name}</h3><p>${m.detail}</p><p class="sector-metrics">${duration(preview.seconds)} · 分流 ${Math.round(preview.diversion * 100)}%<br>安全回收 ${number(preview.dust)} 星尘 · ${preview.samples} 份样本</p>${lock ? `<p class="blueprint-lock">${lock}</p>${prerequisiteButton(m.id)}` : ""}${voyageComparison(m.id)}<button class="outline" ${action("mission", m.id)} ${lock || state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active || state.run.dust < 600 ? "disabled" : ""}>${known ? "再次安全探索" : "安全派遣"}</button><div class="sector-project${offer.available ? " is-ready" : ""}" id="project-${p.id}" tabindex="-1"><h4>${p.name}${offer.built ? " · 已建成" : ""}</h4>${offer.built ? `<p>${p.detail}</p><small>永久效果已生效 · 跃迁保留</small>` : projectStock(p, offer, known)}</div></article>`;
     };
     const remaining = D.PROJECTS.filter((p) => !state.chapter.includes(p.id));
     const completed = D.PROJECTS.filter((p) => state.chapter.includes(p.id));
-    return `<section class="chapter-map" aria-label="远航星图"><div class="section-title"><div><small>第二章${complete ? " · 已完成" : " · 当前航段"}</small><h2>远航星图</h2></div><span>永久建设 ${state.chapter.length} / ${D.PROJECTS.length}</span></div>
+    return `<section class="chapter-map" aria-label="远航星图"><div class="section-title"><div><small>第二章${complete ? " · 已完成" : " · 当前航段"}</small><h2>远航星图</h2></div><span>永久建设 ${state.chapter.length} / ${D.PROJECTS.length}</span></div>${projectDone()}
       ${remaining.length ? `<p>先接续当前星域。所有旧选择都能继续这条航线。</p>${sector(remaining[0])}` : ""}
       ${remaining
         .slice(1)
@@ -1259,6 +1269,7 @@
       state.rebirths,
       state.starport,
       portBuilt,
+      projectBuilt,
       state.chapter,
       state.campaign,
       state.council,
@@ -1710,9 +1721,11 @@
           `${D.MODULES.find((m) => m.id === id).name}已升至 ${state.modules[id]} 级。${state.equipped.includes(id) ? "舰装效果已生效。" : "可在随舰装备中替换装备。"}`,
         );
     } else if (kind === "port") {
-      const stage = state.starport; if (E.repairPort(state)) {portBuilt = stage; portLit = { stage, drawnAt: 0 }; toast(`${D.PORT[stage].name}完工。`);M.notice("lights","星港供电已接通",true);}
+      const stage = state.starport; if (E.repairPort(state)) {portBuilt = stage; portLit = { id: ["atlas", "docking", "hub"][stage], drawnAt: 0 }; toast(`${D.PORT[stage].name}完工。`);M.notice("lights","星港供电已接通",true);}
     } else if (kind === "project") {
       if (E.buildProject(state, id)) {
+        projectBuilt = id;
+        portLit = { id, drawnAt: 0 };
         toast(`${D.PROJECTS.find((p) => p.id === id).name}已建成，永久效果已生效。`);
         M.notice("build","永久工程已经接通",true);
       }
