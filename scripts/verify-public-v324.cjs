@@ -71,8 +71,16 @@ async function run() {
     const sceneReady = async () => {
       if (!new URL(target).pathname.endsWith("/v3/")) return;
       await page.locator(".scene").waitFor();
-      // Since v3.29 the scene is a <picture> (the CSS background is none), so check the image
+      // Since the blueprint art direction the home scene is an inline SVG cross-section with no
+      // image request; check that it is drawn. Older builds still show a <picture>: check the image
       // the browser actually chose — desktop or mobile source — instead of salvage-orbit.webp.
+      const blueprint = page.locator(".scene .port-blueprint").first();
+      if (await blueprint.count()) {
+        await blueprint.waitFor();
+        const box = await blueprint.boundingBox();
+        assert.ok(box && box.width > 0 && box.height > 0, "home blueprint is drawn");
+        return;
+      }
       const img = page.locator(".scene .scene-picture img").first();
       await img.waitFor();
       await page.waitForFunction(el => el.complete && el.naturalWidth > 0, await img.elementHandle());

@@ -1,0 +1,254 @@
+/* 星骸归航 · 方向「灯下图纸」
+   整个星港是一张蓝图：底是图纸蓝，线是浅蓝白；只有真实建成、能点、属于你的东西才亮港灯。
+   载入顺序在 theme.css 之后，只覆盖视觉层，不改结构与规则；删掉这一个文件即回到旧样式。 */
+
+/* 数字字体：Saira Semi Condensed 600 的拉丁子集，SIL OFL 1.1（见 OFL-SairaSemiCondensed.txt） */
+@font-face {
+  font-family: "Saira Semi Condensed";
+  src: url("assets/fonts/saira-semi-condensed-600-latin.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* 色板：图纸底 / 深底 / 舱段填色 / 线 / 弱线 / 纸白 / 港灯 / 珊瑚警示 */
+  --bp-ground: #163a66;
+  --bp-deep: #0f2a4c;
+  --bp-fill: #1d4777;
+  --bp-line: #cfe3f2;
+  --bp-dim: #8fb0cc;
+  --bp-paper: #f3f1ea;
+  --bp-grid: #cfe3f20f;
+  --bp-grid-major: #cfe3f21c;
+
+  --hull: var(--bp-ground);
+  --bulkhead: var(--bp-deep);
+  --bulkhead-raised: #12325a;
+  --seam: #3d6690;
+  --lamp: #ffb85c;
+  --lamp-soft: #ffd08f;
+  --rust: #ff7a66;
+  --verdigris: #9fd4e6;
+  --bone: var(--bp-paper);
+  --bone-muted: #a9c3da;
+
+  /* 标题与正文同一套黑体，最重只到 700；数字单独一套窄体 */
+  --font-display: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", sans-serif;
+  --font-num: "Saira Semi Condensed", "Roboto Condensed", "Arial Narrow", var(--font-display);
+}
+
+/* 图纸网格：细格 24px，粗格 120px */
+body {
+  background:
+    linear-gradient(var(--bp-grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(90deg, var(--bp-grid-major) 1px, transparent 1px) 0 0 / 120px 120px,
+    linear-gradient(var(--bp-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--bp-ground);
+}
+
+/* ---------- 字：不再用 900 粗黑和发光投影 ---------- */
+h1,
+.page-header h1,
+.scene-heading h1,
+.brand-name,
+.brand .brand-name,
+h2,
+.section-title h2,
+.current-goal strong,
+#next-goal-title,
+.terminal-title strong,
+.spot-card strong,
+.world-scene figcaption strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-shadow: none;
+}
+.page-header h1,
+.scene-heading h1 { letter-spacing: 0.04em; }
+.brand > div > span[lang] { color: var(--bp-dim); }
+
+/* 数字：窄体、等宽数位 */
+#dust-value,
+.resources strong,
+.terminal-metric,
+.goal-meter strong,
+.building-stats strong,
+.dial-core b,
+.port-meter strong {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- 大面：顶栏、导航、侧栏都是深一档的图纸 ---------- */
+.topbar {
+  background: var(--bp-deep);
+  border-bottom: 1px solid var(--seam);
+  box-shadow: none;
+}
+#navigation { background: var(--bp-deep); }
+#navigation button.active { background: #ffb85c14; }
+
+/* 主面板：平的图纸卡片，去掉铆钉和光带 */
+.current-goal,
+.goal-rail,
+.harbor-active,
+#dialog {
+  background: var(--bp-deep);
+  border: 1px solid var(--seam);
+  box-shadow: none;
+}
+#dialog { border-color: var(--bp-dim); }
+.world-scene { box-shadow: none; }
+.world-scene figcaption { background: var(--bp-deep); border-bottom: 1px solid var(--seam); }
+.section-title h2,
+.chapter-map .section-title h2 { border-left: 2px solid var(--bp-dim); }
+
+/* ---------- 按钮：直角、无阴影；港灯色只给主操作 ---------- */
+button { border-radius: 2px; }
+.primary,
+.scan-button { box-shadow: none; color: #2a1a06; }
+.outline { background: transparent; border-color: var(--bp-dim); }
+.outline:hover:not(:disabled) { background: #cfe3f210; border-color: var(--bp-line); color: var(--bp-line); }
+:root[data-motion="on"] .outline:active:not(:disabled) { background: #ffb85c22; }
+:root[data-motion="on"] .primary:active:not(:disabled),
+:root[data-motion="on"] .scan-button:active:not(:disabled) { box-shadow: 0 0 0 2px var(--bp-line); }
+:root[data-motion="on"][data-surface="home"] .scan-button::after { box-shadow: 0 0 0 2px var(--lamp); border-radius: 2px; }
+.scan-area p { color: var(--bp-dim); text-shadow: none; }
+
+/* 进度条：港灯实色，不发光 */
+.goal-meter .progress > span,
+.progress > span { background: var(--lamp); box-shadow: none; }
+
+/* 标签页与小部件 */
+.explore-tabs { background: var(--bp-ground); }
+.explore-tabs button[aria-selected="true"] { background: var(--bp-deep); }
+.explore-tabs small { background: #9fd4e622; }
+#toast { background: var(--bp-deep); border-radius: 2px; }
+.terminal-badge { background: var(--bp-deep); }
+
+/* ---------- 港务终端（手机首页）：同一张图纸 ---------- */
+.harbor-terminal {
+  --t-line: var(--seam);
+  --t-plate: var(--bp-deep);
+  background:
+    linear-gradient(var(--bp-grid) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, var(--bp-grid) 1px, transparent 1px) 0 0 / 24px 100%,
+    var(--bp-ground);
+}
+.terminal-dial {
+  background: var(--bp-deep);
+  box-shadow: 0 0 0 1px var(--seam);
+}
+.dial-track { stroke: #3d669080; }
+.dial-core { background: var(--bp-paper); color: var(--bp-deep); box-shadow: inset 0 0 0 2px var(--bp-dim); }
+.terminal-card { background: var(--bp-deep); box-shadow: none; }
+.terminal-card:hover:not(:disabled) { background: #12325a; }
+.terminal-title strong { text-shadow: none; }
+.terminal-feature { background: var(--bp-deep); box-shadow: inset 0 0 0 1px #ffb85c40; }
+.terminal-strip { background: var(--bp-deep); }
+.terminal-atlas i { background: #3d669060; }
+.terminal-bars span { background: var(--lamp); }
+.terminal-radar { background-color: var(--bp-deep); }
+
+/* ---------- 航站首屏：剖面图铺满画面 ---------- */
+.scene { background-color: transparent; }
+.scene-heading { background: #0f2a4cd9; border-left: 2px solid var(--lamp); }
+.scene-heading h1,
+.scene-heading p { text-shadow: none; }
+.world-scene--home { background: none; }
+.world-scene--home .art-stage { display: grid; place-items: center; }
+.world-scene--home figcaption { background: #0f2a4cd9; }
+.port-blueprint { display: block; width: 100%; height: 100%; overflow: visible; }
+.port-blueprint text { fill: var(--bp-dim); font: 600 15px var(--font-display); letter-spacing: 0.06em; }
+.bp-shape,
+.bp-dim,
+.bp-ship,
+.bp-beam,
+.bp-lamp-line { fill: none; stroke-linecap: square; stroke-linejoin: miter; }
+.bp-shape { stroke: var(--bp-line); stroke-width: 2; }
+.bp-dim { stroke: var(--bp-dim); stroke-width: 1; opacity: 0.7; }
+.bp-hull { fill: var(--bp-fill); }
+.bp-window { fill: none; stroke: var(--bp-dim); stroke-width: 1; }
+.bp-deck.is-lit .bp-window { fill: var(--lamp); stroke: var(--lamp); }
+.bp-ship { stroke: var(--lamp); stroke-width: 2; fill: var(--bp-ground); }
+.bp-lamp { fill: var(--lamp); }
+.bp-lamp-line { stroke: var(--lamp); stroke-width: 2; }
+.bp-beam { stroke: var(--lamp); stroke-width: 1.5; stroke-dasharray: 2 8; }
+.bp-lit { fill: none; stroke: var(--lamp); }
+/* 没建成的部分：虚线、不亮灯 */
+.bp-module[data-built="false"] .bp-shape { stroke: var(--bp-dim); stroke-dasharray: 7 6; opacity: 0.75; }
+.bp-module[data-built="false"] .bp-hull { fill: none; }
+.bp-module[data-built="false"] :is(.bp-lamp, .bp-lamp-line, .bp-beam) { display: none; }
+.world-scene--home figcaption { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* 修好一段港区时，这一层的舷窗逐个亮起 */
+.world-scene[data-cue="lights"] .bp-deck.is-lit .bp-window { animation: bp-window-on 1.2s both; }
+.world-scene[data-cue="lights"] .bp-deck.is-lit .bp-window:nth-child(3) { animation-delay: .12s; }
+.world-scene[data-cue="lights"] .bp-deck.is-lit .bp-window:nth-child(4) { animation-delay: .24s; }
+.world-scene[data-cue="lights"] .bp-deck.is-lit .bp-window:nth-child(5) { animation-delay: .36s; }
+.world-scene[data-cue="lights"] .bp-deck.is-lit .bp-window:nth-child(6) { animation-delay: .48s; }
+@keyframes bp-window-on { 0% { opacity: 0; } 40% { opacity: 1; } 55% { opacity: .4; } 100% { opacity: 1; } }
+:root[data-motion="on"] .world-scene[data-in-view="true"] .bp-beam { animation: bp-beam 6s ease-in-out infinite; }
+@keyframes bp-beam { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* 剖面图是 16:9 的图纸，整张放进画面（不裁切），入口热点按 contain 对齐 */
+@media (min-width: 1101px) and (min-height: 640px) {
+  .home-side { background: var(--bp-deep); }
+  .page-side { background: var(--bp-deep); }
+  .page-stage { background: var(--bp-deep); }
+  .page-stage .world-scene figcaption { background: #0f2a4cd9; }
+  .home-layout > .scene .stage-spots[data-art="blueprint"] {
+    --W: min(100cqw, calc(100cqh * var(--ratio)));
+    --H: min(100cqh, calc(100cqw / var(--ratio)));
+    --L: calc((100cqw - var(--W)) * .5);
+    --T: calc((100cqh - var(--H)) * .5);
+  }
+
+  /* 入口热点：图纸上的引线标注。圆点落在舱段上，标注卡是一块白边小标签 */
+  .spot-pin {
+    width: 14px;
+    height: 14px;
+    border-radius: 0;
+    background: var(--bp-ground);
+    border: 2px solid var(--bp-line);
+    box-shadow: none;
+    transform: rotate(45deg);
+  }
+  .spot-pin::after { border-radius: 0; border-color: var(--lamp); }
+  .stage-spot { gap: 0; transform: translate(-7px, -50%); }
+  .stage-spot.is-left { transform: translate(calc(-100% + 7px), -50%); }
+  .stage-spot::before {
+    content: "";
+    order: 1;
+    flex: none;
+    width: 22px;
+    height: 0;
+    border-top: 1px solid var(--bp-line);
+  }
+  .stage-spot .spot-card { order: 2; }
+  .stage-spot.is-left::before { order: 1; }
+  .spot-card {
+    padding: 5px 10px;
+    background: var(--bp-deep);
+    border: 1px solid var(--bp-line);
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .stage-spot.is-left .spot-card { border: 1px solid var(--bp-line); }
+  .spot-card strong { font-size: 14px; letter-spacing: 0.08em; }
+  .spot-card small { color: var(--bp-dim); }
+  .stage-spot:hover .spot-card,
+  .stage-spot:focus-visible .spot-card { background: #12325a; border-color: var(--lamp); }
+  .stage-spot:hover .spot-pin,
+  .stage-spot:focus-visible .spot-pin { border-color: var(--lamp); }
+  .stage-spot:hover .spot-card small { color: var(--lamp-soft); }
+  /* 需要你处理的入口：港灯色标签 */
+  .stage-spot.is-hot .spot-pin { background: var(--lamp); border-color: var(--lamp); }
+  .stage-spot.is-hot::before { border-top-color: var(--lamp); }
+  .stage-spot.is-hot .spot-card { background: var(--lamp); border-color: var(--lamp); color: #2a1a06; }
+  .stage-spot.is-hot .spot-card small { color: #5a3a10; }
+  :root[data-motion="on"] .stage-spot:hover .spot-pin { box-shadow: none; }
+}
