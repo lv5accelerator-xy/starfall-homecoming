@@ -3141,7 +3141,8 @@ async function run() {
       await page.setViewportSize({width:375,height:900});await noOverflow(page);
     });
     await scenario("port chatter: residents on the starport map speak and flag new lines once",{[S.KEY]:JSON.stringify(stockedChapter)},async(page)=>{
-      await page.locator('#navigation [data-id="home"]').click();
+      // The game opens on the home page, where the starport overview lives.
+      assert.equal(await page.locator('#navigation [data-id="home"]').getAttribute("aria-current"),"page");
       assert.equal(await page.locator('#port-chatter [data-resident]').count(),1);
       assert.equal(await page.locator('#port-chatter .has-news').count(),0);
       await page.locator('#port-chatter [data-resident="home"]').click();
