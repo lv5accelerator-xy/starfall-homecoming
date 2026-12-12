@@ -4,12 +4,12 @@
   const KEY = 'stellarOutpostIdle_v3_music';
   const LEGACY_SAVE = 'stellarOutpostIdleSave_v1';
   const PLAYLIST = 'playlist';
-  // Same tracks and loop points as the v2 player; files are shared at ../assets/.
+  // Same files and loop points as the v2 player (shared at ../assets/); ids stay so saved choices carry over.
   const TRACKS = Object.freeze([
-    Object.freeze({ id: 'outpost-beyond-orion', title: '猎户座外的前哨', src: '../assets/outpost-beyond-orion.mp3?v=2.0.0', loopStart: 0.2, endTrim: 3.7 }),
-    Object.freeze({ id: 'outpost-beyond-orion-2', title: '猎户座外·静默航线', src: '../assets/outpost-beyond-orion-2.mp3?v=2.0.0', loopStart: 0.1, endTrim: 2.6 }),
-    Object.freeze({ id: 'signal-at-kestrel-nine', title: '红隼九号信号', src: '../assets/signal-at-kestrel-nine.mp3?v=2.0.0', loopStart: 0.7, endTrim: 0 }),
-    Object.freeze({ id: 'signal-at-kestrel-nine-2', title: '红隼九号·深空回声', src: '../assets/signal-at-kestrel-nine-2.mp3?v=2.0.0', loopStart: 0.7, endTrim: 2 }),
+    Object.freeze({ id: 'outpost-beyond-orion', title: '残骸带上的星港', src: '../assets/outpost-beyond-orion.mp3?v=2.0.0', loopStart: 0.2, endTrim: 3.7 }),
+    Object.freeze({ id: 'outpost-beyond-orion-2', title: '残骸带·静默航线', src: '../assets/outpost-beyond-orion-2.mp3?v=2.0.0', loopStart: 0.1, endTrim: 2.6 }),
+    Object.freeze({ id: 'signal-at-kestrel-nine', title: '灯塔九号的信号', src: '../assets/signal-at-kestrel-nine.mp3?v=2.0.0', loopStart: 0.7, endTrim: 0 }),
+    Object.freeze({ id: 'signal-at-kestrel-nine-2', title: '灯塔九号·深空回声', src: '../assets/signal-at-kestrel-nine-2.mp3?v=2.0.0', loopStart: 0.7, endTrim: 2 }),
   ]);
   const DEFAULTS = Object.freeze({ enabled: true, track: PLAYLIST, volume: 0.22, sfx: true });
 
@@ -39,17 +39,70 @@
     try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch (_) { /* Preference stays in memory. */ }
   }
 
-  const audio = new Audio();
-  audio.preload = 'none';
-  audio.setAttribute('playsinline', '');
+  // Two players so a song can fade out while the next fades in, like a music app's crossfade.
+  // The active one always carries id="music-audio"; the other is idle or fading out.
+  function player() {
+    const el = new Audio();
+    el.preload = 'none';
+    el.setAttribute('playsinline', '');
+    el.hidden = true;
+    document.body.append(el);
+    return el;
+  }
+  let audio = player();
+  let spare = player();
   audio.id = 'music-audio';
-  audio.hidden = true;
-  document.body.append(audio);
+  spare.id = 'music-audio-next';
+  // iOS fixes media volume at 1. There both songs would overlap at full level, so switch directly.
+  const canFade = (() => { try { spare.volume = 0.5; const ok = Math.abs(spare.volume - 0.5) < 0.01; spare.volume = 1; return ok; } catch (_) { return false; } })();
+  const CROSSFADE_MS = 4000; // song to song in the playlist, or a repeated song looping
+  const PICK_FADE_MS = 1500; // a track picked in settings
   let index = prefs.track === PLAYLIST ? 0 : TRACKS.findIndex(t => t.id === prefs.track);
   let switching = false;
   let unlocked = false;
+  let fade = null; // { out, started, ms, timer }
   const current = () => TRACKS[index] || TRACKS[0];
 
+  function stopFade() {
+    if (!fade) return;
+    clearInterval(fade.timer);
+    fade.out.pause();
+    fade.out.removeAttribute('src');
+    fade.out.load();
+    fade = null;
+    audio.volume = prefs.volume;
+  }
+  // Time-based, so a background tab (timers slowed to once a second) still finishes on time.
+  function stepFade() {
+    if (!fade) return;
+    const t = Math.min(1, (performance.now() - fade.started) / fade.ms);
+    fade.out.volume = prefs.volume * (1 - t);
+    audio.volume = prefs.volume * (fade.fadeIn ? t : 1);
+    if (t >= 1) stopFade();
+  }
+  function startFade(out, ms, fadeIn) {
+    stopFade();
+    if (!canFade || ms <= 0) { out.pause(); out.removeAttribute('src'); out.load(); return; }
+    fade = { out, started: performance.now(), ms, fadeIn, timer: setInterval(stepFade, 50) };
+    audio.volume = fadeIn ? 0 : prefs.volume;
+  }
+  // Hand the active role to the spare player and fade the old song out over ms.
+  function crossfade(nextIndex, ms) {
+    index = ((Math.trunc(nextIndex) % TRACKS.length) + TRACKS.length) % TRACKS.length;
+    const track = current();
+    const out = audio;
+    stopFade();
+    [audio, spare] = [spare, out];
+    out.id = 'music-audio-next';
+    audio.id = 'music-audio';
+    switching = true;
+    audio.dataset.trackId = track.id;
+    audio.src = track.src;
+    audio.load();
+    const playing = !out.paused && !out.ended;
+    if (playing) startFade(out, ms, true);
+    else { out.pause(); out.removeAttribute('src'); out.load(); audio.volume = prefs.volume; }
+  }
   function load(nextIndex, { restart = false } = {}) {
     index = ((Math.trunc(nextIndex) % TRACKS.length) + TRACKS.length) % TRACKS.length;
     const track = current();
@@ -66,27 +119,35 @@
   function play() {
     if (!prefs.enabled || !unlocked) return;
     if (!audio.dataset.trackId) load(index);
-    audio.volume = prefs.volume;
+    if (!fade) audio.volume = prefs.volume;
     if (audio.readyState >= 1 && audio.currentTime < current().loopStart) audio.currentTime = current().loopStart;
     if (audio.paused) audio.play().catch(() => { /* Playback can still be blocked; the next gesture retries. */ });
   }
+  const nextIndex = () => (prefs.track === PLAYLIST ? index + 1 : TRACKS.findIndex(t => t.id === prefs.track));
   function advance() {
     if (switching) return;
-    load(prefs.track === PLAYLIST ? index + 1 : TRACKS.findIndex(t => t.id === prefs.track), { restart: true });
+    crossfade(nextIndex(), CROSSFADE_MS);
     play();
   }
-  audio.addEventListener('loadedmetadata', () => {
-    switching = false;
-    if (audio.currentTime < current().loopStart) audio.currentTime = current().loopStart;
-    if (prefs.enabled && unlocked) play();
-  });
-  audio.addEventListener('timeupdate', () => {
-    const duration = Number(audio.duration);
-    const trim = current().endTrim;
-    if (Number.isFinite(duration) && duration > 0 && trim > 0 && audio.currentTime >= duration - trim) advance();
-  });
-  audio.addEventListener('ended', advance);
-  audio.addEventListener('error', () => { switching = false; });
+  // Events from the player that is fading out are ignored; only the active song drives the playlist.
+  const active = handler => event => { if (event.target === audio) handler(event); };
+  for (const el of [audio, spare]) {
+    el.addEventListener('loadedmetadata', active(() => {
+      switching = false;
+      if (audio.currentTime < current().loopStart) audio.currentTime = current().loopStart;
+      if (prefs.enabled && unlocked) play();
+    }));
+    // Start the crossfade early enough that it ends where the song's trimmed ending begins.
+    el.addEventListener('timeupdate', active(() => {
+      const duration = Number(audio.duration);
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      const lead = canFade && duration > (CROSSFADE_MS / 1000) * 3 ? CROSSFADE_MS / 1000 : 0;
+      const trim = current().endTrim;
+      if ((trim > 0 || lead > 0) && audio.currentTime >= duration - trim - lead) advance();
+    }));
+    el.addEventListener('ended', active(advance));
+    el.addEventListener('error', active(() => { switching = false; }));
+  }
 
   function render() {
     const track = current();
@@ -114,21 +175,21 @@
     prefs.enabled = !prefs.enabled;
     unlocked = true;
     reveal();
-    if (prefs.enabled) play(); else audio.pause();
+    if (prefs.enabled) play(); else { stopFade(); audio.pause(); }
     persist(); render();
   }
   function select(value) {
     const requested = String(value || '');
     if (requested !== PLAYLIST && !TRACKS.some(t => t.id === requested)) return;
     prefs.track = requested;
-    if (requested !== PLAYLIST) load(TRACKS.findIndex(t => t.id === requested), { restart: true });
+    if (requested !== PLAYLIST && TRACKS[index]?.id !== requested) crossfade(TRACKS.findIndex(t => t.id === requested), PICK_FADE_MS);
     play(); persist(); render();
   }
   function setVolume(percent, save) {
     const value = Number(percent);
     if (!Number.isFinite(value)) return;
     prefs.volume = Math.min(1, Math.max(0, value / 100));
-    audio.volume = prefs.volume;
+    if (fade) stepFade(); else audio.volume = prefs.volume;
     if (save) persist();
     render();
   }
@@ -206,6 +267,6 @@
   window.SalvageMusic = Object.freeze({
     panel, render, toggle, select, tone,
     tracks: TRACKS, prefs: () => ({ ...prefs }),
-    state: () => ({ trackId: audio.dataset.trackId || null, paused: audio.paused, volume: audio.volume, src: audio.getAttribute('src') }),
+    state: () => ({ trackId: audio.dataset.trackId || null, paused: audio.paused, volume: audio.volume, src: audio.getAttribute('src'), fading: Boolean(fade) }),
   });
 })();

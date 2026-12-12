@@ -80,7 +80,7 @@ async function main() {
     const button = page.locator("#music-button");
     assert.equal(await button.isHidden(), true, "first screen keeps its three controls");
     assert.equal(await button.getAttribute("aria-pressed"), "true");
-    assert.match(await button.getAttribute("aria-label"), /暂停背景音乐：猎户座外的前哨/);
+    assert.match(await button.getAttribute("aria-label"), /暂停背景音乐：残骸带上的星港/);
     await page.locator("#main").click({ position: { x: 5, y: 5 } });
     assert.equal(await button.isVisible(), true, "toggle appears once music can play");
     await page.waitForFunction(() => SalvageMusic.state().trackId === "outpost-beyond-orion");
@@ -120,10 +120,12 @@ async function main() {
     const dialog = page.locator("#dialog");
     assert.equal(await dialog.locator("#music-track").inputValue(), "playlist");
     assert.equal(await dialog.locator("[data-music='volume-value']").innerText(), "22%");
-    assert.match(await dialog.locator("[data-music='now']").innerText(), /正在播放：猎户座外的前哨/);
+    assert.match(await dialog.locator("[data-music='now']").innerText(), /正在播放：残骸带上的星港/);
     await dialog.locator("#music-track").selectOption("signal-at-kestrel-nine");
     await page.waitForFunction(() => SalvageMusic.state().trackId === "signal-at-kestrel-nine");
     await dialog.locator("#music-volume").fill("40");
+    // A picked song fades in (see the crossfade scenario); the slider sets where it lands.
+    await page.waitForFunction(() => !SalvageMusic.state().fading, null, { timeout: 4000 });
     m = await music(page);
     assert.deepEqual(m.prefs, { enabled: true, track: "signal-at-kestrel-nine", volume: 0.4, sfx: true });
     assert.equal(m.audio.volume, 0.4);
@@ -159,6 +161,52 @@ async function main() {
     await ended("signal-at-kestrel-nine-2");
     await ended("signal-at-kestrel-nine-2");
     assert.equal(await page.evaluate(() => document.getElementById("music-audio").hidden), true);
+  });
+
+  await scenario("crossfade: the next song fades in while the last one fades out, then the old player is released", null, async (page) => {
+    await page.locator("#main").click({ position: { x: 5, y: 5 } });
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "outpost-beyond-orion" && document.getElementById("music-audio").readyState >= 1);
+    await page.waitForFunction(() => !document.getElementById("music-audio").paused);
+    // Seek to just before the fade point (4 s before the trimmed ending); seeking fires timeupdate.
+    await page.evaluate(() => {
+      const a = document.getElementById("music-audio");
+      a.currentTime = a.duration - SalvageMusic.tracks[0].endTrim - 4 - 0.05;
+    });
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "outpost-beyond-orion-2");
+    let m = await music(page);
+    assert.equal(m.audio.fading, true, "the change is a crossfade, not a cut");
+    const mid = await page.evaluate(() => new Promise((resolve) => setTimeout(() => {
+      const out = document.getElementById("music-audio-next"), inn = document.getElementById("music-audio");
+      resolve({ out: out.volume, outSrc: out.getAttribute("src"), outPaused: out.paused, in: inn.volume });
+    }, 1500)));
+    assert.match(mid.outSrc, /outpost-beyond-orion\.mp3/, "old song is still the fading player");
+    assert.equal(mid.outPaused, false, "old song keeps playing while it fades");
+    assert.ok(mid.out > 0.02 && mid.out < 0.2, `old song is fading out: ${mid.out}`);
+    assert.ok(mid.in > 0.02 && mid.in < 0.2, `new song is fading in: ${mid.in}`);
+    await page.waitForFunction(() => !SalvageMusic.state().fading, null, { timeout: 8000 });
+    const done = await page.evaluate(() => {
+      const out = document.getElementById("music-audio-next");
+      return { outSrc: out.getAttribute("src"), outPaused: out.paused, players: document.querySelectorAll("audio").length };
+    });
+    assert.equal(done.outSrc, null, "old player is released after the fade");
+    assert.equal(done.outPaused, true);
+    assert.equal(done.players, 2, "two players at most, reused for every change");
+    assert.equal((await music(page)).audio.volume, 0.22, "new song ends at the chosen volume");
+
+    // A song picked in settings fades in over a shorter time; the volume slider works mid-fade.
+    await page.locator("#settings-button").click();
+    await page.locator("#music-track").selectOption("signal-at-kestrel-nine");
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "signal-at-kestrel-nine");
+    await page.waitForFunction(() => !document.getElementById("music-audio").paused);
+    await page.locator("#music-volume").fill("40");
+    await page.waitForFunction(() => !SalvageMusic.state().fading, null, { timeout: 4000 });
+    assert.equal((await music(page)).audio.volume, 0.4);
+    // Turning music off mid-fade silences both players at once.
+    await page.locator("#music-track").selectOption("signal-at-kestrel-nine-2");
+    await page.locator("#dialog [data-music='toggle']").click();
+    const off = await page.evaluate(() => [...document.querySelectorAll("audio")].map((a) => a.paused));
+    assert.deepEqual(off, [true, true], "both players stop when music is turned off");
+    assert.equal((await music(page)).audio.fading, false);
   });
 
   await scenario("phone: compact music button fits the topbar without horizontal overflow", null, async (page) => {
