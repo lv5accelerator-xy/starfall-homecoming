@@ -1,4 +1,4 @@
-# Publishes only the current game runtime; repository archives stay out of the public site.
+# Publishes only the current game runtime. Version ZIPs live in GitHub Releases, not in the repository.
 name: Deploy clean GitHub Pages site
 
 on:
@@ -18,32 +18,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  archive:
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Preserve a missing release snapshot
-        shell: bash
-        run: |
-          set -euo pipefail
-          version="$(sed -n 's/.*stellar-game-version" content="\([^"]*\)".*/\1/p' index.html | head -n 1)"
-          archive="历史版本/星港拾荒者-v${version}.zip"
-          if [[ -z "$version" || -f "$archive" ]]; then
-            echo "Archive already present or no release version found."
-            exit 0
-          fi
-          git archive --format=zip --output="$RUNNER_TEMP/release.zip" HEAD -- . ':(exclude)历史版本'
-          mv "$RUNNER_TEMP/release.zip" "$archive"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add "$archive"
-          git commit -m "archive: add v${version} release snapshot"
-          git push
-
   test:
     runs-on: ubuntu-24.04
     steps:

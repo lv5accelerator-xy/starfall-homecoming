@@ -67,7 +67,7 @@ python -m http.server 8000
 | `assets/` | 压缩后的游戏贴图与原创背景音乐 |
 | `tests/`、`scripts/` | 数值、浏览器与移动端回归，统一检查脚本 |
 | `docs/` | 云端、运营、维护与验收文档，[文档索引](docs/README.md) |
-| `patch-notes/`、`历史版本/` | 逐版更新记录与正式版本 ZIP 快照 |
+| `patch-notes/` | 逐版更新记录（版本 ZIP 在 [GitHub Releases](https://github.com/lv5accelerator-xy/starfall-homecoming/releases)） |
 | `.github/` | Pages 部署与 PR 检查工作流 |
 
 ## 开发与测试
@@ -93,7 +93,7 @@ node tests/browser-smoke.test.js     # 浏览器测试示例，需要 Playwright
 
 - [文档索引](docs/README.md) · [新电脑维护交接](docs/MAINTENANCE.md) · [正式版发布检查清单](docs/RELEASE-CHECKLIST.md)
 - [Firebase、账号与云存档](docs/FIREBASE-SETUP.txt) · [公告与玩家反馈](docs/COMMUNICATIONS-GUIDE.txt) · [赛季、Analytics 与安全聚合](docs/FIREBASE-SEASONS-ANALYTICS.md)
-- [更新记录](patch-notes/README.md) · [版本摘要](docs/VERSION_HISTORY.md) · [历史版本归档规则](历史版本/README.md)
+- [更新记录](patch-notes/README.md) · [版本摘要](docs/VERSION_HISTORY.md) · [历史版本下载](历史版本/README.md)
 
 ## 授权
 

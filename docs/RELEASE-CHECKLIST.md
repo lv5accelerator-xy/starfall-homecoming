@@ -39,7 +39,7 @@ node tests/mobile-performance.test.js
 ```
 
 - `git diff --check` 无空白错误。
-- 已生成 `历史版本/星港拾荒者-v版本号.zip`，ZIP 可读取且包含 `index.html`。
+- 需要留档时，已生成版本 ZIP 并上传到该版本的 GitHub Release（不提交进仓库）。
 - 提交和推送前再次执行 `git status`，避免遗漏 Patch Notes、测试、文档或历史包。
 
 ## 上线后

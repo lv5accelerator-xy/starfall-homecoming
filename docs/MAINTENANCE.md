@@ -88,7 +88,7 @@ v2.0.0 继续收束复杂度，把既有系统组织成“看见当前航程 →
 | `docs/` | Firebase、公告反馈和换机维护文档 |
 | `patch-notes/` | 当前累计版本更新记录 |
 | `tests/` | 数值、浏览器与手机性能回归测试 |
-| `历史版本/` | 每个正式版本的独立 ZIP |
+| `历史版本/` | 只有说明文件；版本 ZIP 在 GitHub Releases |
 
 ## 旧版v2存档与版本
 
@@ -202,7 +202,7 @@ v2.0.0 继续收束复杂度，把既有系统组织成“看见当前航程 →
 3. 更新 `index.html`、脚本、样式、音频的缓存查询版本。
 4. 更新游戏内 Patch Notes、累计 Patch Notes TXT、README 与本交接文档。
 5. 运行全部测试。
-6. 本地优先生成并验证 `历史版本/星港拾荒者-v版本号.zip`，同时更新索引；若推送提交缺少该包，GitHub Actions 会从同一源码提交自动补齐一次，且不会嵌套旧版 ZIP。
+6. 需要留档时，本地生成版本 ZIP 并验证，再在 GitHub 上为该版本建 Release 上传；ZIP 不提交进仓库。
 7. 通过隔离分支完整验证与审阅；得到合并/发布授权后更新main，GitHub Actions会自动发布Pages。
 8. 打开在线游戏，确认页脚版本、新页面、手机布局和云存档状态。
 
@@ -272,7 +272,7 @@ v1.1.0 重点检查：
 
 ## 紧急恢复
 
-- 线上故障时，从 `历史版本/` 取最近稳定 ZIP 对照或恢复。
+- 线上故障时，从 GitHub Releases 或 git 历史取最近稳定版本对照或恢复。
 - 不使用 `git reset --hard` 覆盖未知修改。
 - 云存档异常时先让玩家导出本地 JSON，再检查 Authentication、Firestore 规则和浏览器控制台错误。
 - GitHub Pages 未刷新时查看仓库 Actions 中的 `Deploy clean GitHub Pages site` 工作流。
