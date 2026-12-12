@@ -2642,4 +2642,61 @@ test("port chatter: residents appear with progress and say the line that fits th
     assert.ok(D.PORT_REGIONS.some((r) => r.id === c.node), `${c.id} stands on a real node`);
   }
 });
+
+test("resident asks: one at a time, counted from acceptance, rewarded once and kept in the save", () => {
+  const s = ready();
+  s.starport = 0;
+  assert.equal(E.residentAsk(s, "home"), null, "no ask before the resident is in port");
+  s.starport = 3; s.chapter = ["relay"]; s.discoveries = 7; s.rebirths = 2;
+  const first = E.residentAsk(s, "home");
+  assert.equal(first.state, "offer"); assert.equal(first.id, "readings"); assert.equal(first.kind, "explore");
+  assert.equal(E.claimAsk(s), 0); assert.equal(E.dropAsk(s), false);
+  const save = JSON.stringify(s);
+  E.residentAsk(s, "home"); E.residentAsk(s, "ayao");
+  assert.equal(JSON.stringify(s), save, "reading an ask never changes the save");
+  assert.ok(E.acceptAsk(s, "home"));
+  assert.deepEqual(s.continuation.asks.active, { person: "home", id: "readings", base: 7, need: 2 });
+  assert.equal(E.acceptAsk(s, "home"), false, "an accepted ask is not accepted twice");
+  assert.equal(E.residentAsk(s, "ayao").state, "busy");
+  assert.equal(E.acceptAsk(s, "ayao"), false, "only one ask at a time");
+  assert.equal(E.residentAsk(s, "home").progress, 0, "earlier discoveries do not count");
+  s.discoveries = 8;
+  assert.equal(E.residentAsk(s, "home").state, "active");
+  assert.equal(E.claimAsk(s), 0, "unfinished asks pay nothing");
+  s.discoveries = 12;
+  const done = E.residentAsk(s, "home");
+  assert.equal(done.state, "ready"); assert.equal(done.progress, 2, "progress stops at the need");
+  const samples = s.samples;
+  assert.equal(E.claimAsk(s), done.reward);
+  assert.equal(s.samples, samples + done.reward);
+  assert.equal(E.claimAsk(s), 0, "a claimed ask pays once");
+  assert.deepEqual(s.continuation.asks, { active: null, done: ["home:readings"] });
+  const next = E.residentAsk(s, "home");
+  assert.equal(next.id, "echo"); assert.equal(next.kind, "jump"); assert.equal(next.done, 1);
+  assert.ok(E.acceptAsk(s, "home")); assert.equal(s.continuation.asks.active.base, 2);
+  s.discoveries = 20; assert.equal(E.residentAsk(s, "home").state, "active", "jump asks ignore exploration");
+  assert.ok(E.dropAsk(s)); assert.equal(s.continuation.asks.active, null);
+  assert.deepEqual(s.continuation.asks.done, ["home:readings"], "dropping keeps finished asks");
+  assert.ok(E.acceptAsk(s, "ayao"));
+  s.rebirths = 3;
+  const restored = E.sanitize(s, s.lastAt);
+  assert.deepEqual(restored.continuation.asks, s.continuation.asks, "active asks survive a reload");
+  assert.deepEqual(E.sanitize(restored, restored.lastAt), restored);
+  const forged = JSON.parse(JSON.stringify(s));
+  forged.continuation.asks = { active: { person: "ayao", id: "static", base: 999, need: 0 }, done: ["home:readings", "home:readings", "home:nope", "toString:x", 4] };
+  const cleaned = E.sanitize(forged, forged.lastAt).continuation.asks;
+  assert.deepEqual(cleaned, { active: null, done: ["home:readings"] }, "future baselines, duplicates and unknown asks are dropped");
+  forged.continuation.asks = { active: { person: "home", id: "readings", base: 1, need: 0 }, done: ["home:readings"] };
+  assert.equal(E.sanitize(forged, forged.lastAt).continuation.asks.active, null, "a finished ask cannot be active again");
+  const fresh = ready();
+  assert.equal(Object.hasOwn(E.sanitize(fresh, fresh.lastAt).continuation, "asks"), false, "saves without asks keep their old shape");
+  for (const [person, list] of Object.entries(D.RESIDENT_ASKS)) {
+    assert.ok(D.PORT_CHATTER.some((c) => c.id === person), `${person} is a port resident`);
+    assert.equal(list.length, 3);
+    for (const a of list) {
+      assert.ok(["explore", "jump"].includes(a.kind)); assert.ok(a.need >= 1); assert.ok(a.reward >= 3 && a.reward <= 6);
+      assert.ok(a.text && a.thanks);
+    }
+  }
+});
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);

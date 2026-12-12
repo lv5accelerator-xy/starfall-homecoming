@@ -3162,6 +3162,34 @@ async function run() {
       assert.equal(await page.locator('[data-resident-figure="ayao"].has-news').count(),0);
       await page.setViewportSize({width:375,height:900});await noOverflow(page);
     });
+    const askingPort=JSON.parse(JSON.stringify(stockedChapter));askingPort.discoveries=5;
+    askingPort.continuation.asks={active:{person:"home",id:"readings",base:3,need:2},done:[]};
+    await scenario("resident asks: a finished ask is flagged, delivered from the chat and the next one can be taken or put down",{[S.KEY]:JSON.stringify(askingPort)},async(page)=>{
+      const home=page.locator('#port-chatter [data-resident="home"]');
+      assert.match(await home.innerText(),/请求已办成/);
+      await home.click();
+      const ask=page.locator('#port-chatter .chatter-ask');
+      assert.equal(await ask.getAttribute("data-ask-state"),"ready");
+      assert.match(await ask.innerText(),/成功探索\s*2 \/ 2/);
+      const before=(await read(page)).samples;
+      await ask.locator('[data-action="ask-claim"]').click();
+      assert.match(await page.locator('#port-chatter .chatter-line').innerText(),/各起了个名字/);
+      let saved=await read(page);
+      assert.equal(saved.samples,before+3);
+      assert.deepEqual(saved.continuation.asks,{active:null,done:["home:readings"]});
+      assert.equal(await ask.getAttribute("data-ask-state"),"offer");
+      assert.match(await ask.innerText(),/旧航段的回声/);
+      assert.doesNotMatch(await home.innerText(),/请求已办成/);
+      await ask.locator('[data-action="ask-accept"]').click();
+      assert.equal(await ask.getAttribute("data-ask-state"),"active");
+      assert.match(await ask.innerText(),/跃迁\s*0 \/ 1/);
+      saved=await read(page);
+      assert.deepEqual(saved.continuation.asks.active,{person:"home",id:"echo",base:4,need:1});
+      await page.setViewportSize({width:375,height:900});await noOverflow(page);
+      await ask.locator('[data-action="ask-drop"]').click();
+      assert.equal(await ask.getAttribute("data-ask-state"),"offer");
+      assert.equal((await read(page)).continuation.asks.active,null);
+    });
     const readingSave=finishedStory();
     await scenario("v3.10 reading: persisted sizes, archive anchor/offset, current chapter and independent save", {[S.KEY]:JSON.stringify(readingSave)}, async(page)=>{
       const before=await read(page);

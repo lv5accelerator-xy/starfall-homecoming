@@ -1424,6 +1424,7 @@
     h.community = cleanCommunity(raw.community,s);
     h.honors = cleanHonors(raw.honors,{...s,continuation:h});
     if(Object.hasOwn(raw,"links"))h.links=cleanLinks(raw.links,{...s,continuation:h});
+    if(Object.hasOwn(raw,"asks"))h.asks=cleanAsks(raw.asks,s);
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&
       [...a.legs, ...(a.leg ? [a.leg] : [])].every(l => l.choice === steps[l.stage].choice && sameEquipment(l.equipment, steps[l.stage].equipment)))
@@ -2655,6 +2656,60 @@
       return { id: c.id, name: c.name, role: c.role, node: c.node, line: { id: line.id, text: line.text } };
     });
   }
+  // 小请求：在港的人一次托你一件小事。进度用接下时的计数做基线，只看之后的成功探索或跃迁。
+  function askCounter(s, kind) { return kind === "jump" ? s.rebirths : s.discoveries; }
+  function askBook(s) { return s.continuation.asks || { active: null, done: [] }; }
+  function askView(person, def) {
+    return { person, id: def.id, kind: def.kind, label: def.kind === "jump" ? "跃迁" : "成功探索", text: def.text, thanks: def.thanks, reward: def.reward, need: def.need };
+  }
+  function residentAsk(s, person) {
+    if (!Object.hasOwn(D.RESIDENT_ASKS, person) || !portChatter(s).some((p) => p.id === person)) return null;
+    const list = D.RESIDENT_ASKS[person], book = askBook(s), a = book.active;
+    if (a && a.person === person) {
+      const def = list.find((x) => x.id === a.id), progress = Math.max(0, Math.min(a.need, askCounter(s, def.kind) - a.base));
+      return { ...askView(person, def), state: progress >= a.need ? "ready" : "active", progress, done: book.done.filter((k) => k.startsWith(person + ":")).length, total: list.length };
+    }
+    const def = list.find((x) => !book.done.includes(`${person}:${x.id}`));
+    const done = book.done.filter((k) => k.startsWith(person + ":")).length;
+    if (!def) return { person, state: "done", done, total: list.length };
+    return { ...askView(person, def), state: a ? "busy" : "offer", progress: 0, busyWith: a ? a.person : null, done, total: list.length };
+  }
+  function acceptAsk(s, person) {
+    const v = residentAsk(s, person);
+    if (!v || v.state !== "offer") return false;
+    const book = askBook(s);
+    s.continuation.asks = { active: { person, id: v.id, base: askCounter(s, v.kind), need: v.need }, done: [...book.done] };
+    log(s, `接下${byId(D.PORT_CHATTER, person).name}的请求：${v.label} ${v.need} 次。`);
+    return true;
+  }
+  function claimAsk(s) {
+    const a = s.continuation.asks?.active, v = a && residentAsk(s, a.person);
+    if (!v || v.state !== "ready") return 0;
+    s.samples = bounded(s.samples + v.reward);
+    s.continuation.asks.done.push(`${a.person}:${a.id}`);
+    s.continuation.asks.active = null;
+    log(s, `${byId(D.PORT_CHATTER, a.person).name}的请求已完成，收下 ${v.reward} 份样本。`);
+    return v.reward;
+  }
+  function dropAsk(s) {
+    if (!s.continuation.asks?.active) return false;
+    s.continuation.asks.active = null;
+    return true;
+  }
+  function cleanAsks(raw, s) {
+    const h = { active: null, done: [] };
+    if (!raw || typeof raw !== "object") return h;
+    const known = (person, id) => Object.hasOwn(D.RESIDENT_ASKS, person) ? D.RESIDENT_ASKS[person].find((x) => x.id === id) : null;
+    for (const key of Array.isArray(raw.done) ? raw.done : []) {
+      if (typeof key !== "string" || h.done.includes(key)) continue;
+      const at = key.indexOf(":");
+      if (at > 0 && known(key.slice(0, at), key.slice(at + 1))) h.done.push(key);
+    }
+    const a = raw.active, def = a && typeof a === "object" ? known(a.person, a.id) : null;
+    if (def && !h.done.includes(`${a.person}:${a.id}`) && Number.isInteger(a.base) && a.base >= 0 && a.base <= askCounter(s, def.kind))
+      h.active = { person: a.person, id: a.id, base: a.base, need: def.need };
+    return h;
+  }
   function portActivity(s) {
     const firstConvoy = s.campaign.completed.length === D.MISSIONS.filter(m => m.campaign).length;
     return { firstConvoy, rescued: s.rescue.completed.length,
@@ -3424,6 +3479,10 @@
     portFacilities,
     portActivity,
     portChatter,
+    residentAsk,
+    acceptAsk,
+    claimAsk,
+    dropAsk,
     honorProgress,honorOffer,claimHonor,voyageLedger,longVoyageComparison,recentHarborChanges,
     communityTerms,communityOffer,acceptCommunity,communityStatus,setCommunityPath,packCommunity,deliverCommunity,communityGoal,
     reviewPreview, startReview, claimReview, reviewGoal, reviewDone, selectVoyageSupport,
