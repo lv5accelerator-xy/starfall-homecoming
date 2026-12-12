@@ -593,8 +593,17 @@ footer span + span:before {
 .workshop > p {
   margin-top: 14px;
 }
-.timing-panel {
+.timing-panel,
+.release-notes {
   margin: 24px 0;
+}
+.release-notes ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+}
+.release-notes li + li {
+  margin-top: 6px;
 }
 .timing-panel table {
   width: 100%;
