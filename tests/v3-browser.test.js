@@ -588,6 +588,8 @@ async function run() {
         await page.locator("#settings-button").click();
         assert.ok(await page.locator("#dialog").isVisible());
         await page.keyboard.press("Escape");
+        // WebKit can finish closing the native dialog a frame after Escape; wait for it, then check.
+        await page.locator("#dialog").waitFor({ state: "hidden", timeout: 3000 }).catch(() => {});
         assert.equal(await page.locator("#dialog").isVisible(), false);
         assert.equal(await focusAfterClose(page, "settings-button"), "settings-button");
       },
