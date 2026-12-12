@@ -1125,6 +1125,16 @@ h2,
 .chatter-ask button { justify-self: start; min-height: 44px; }
 .chatter-ask.is-ready { border-color: var(--lamp); }
 .chatter-ask.is-done p { color: var(--bone-muted); }
+.chatter-trust { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--bone-muted); font-size: var(--t-sm); }
+.chatter-trust small { font-size: var(--t-xs); }
+.trust-pips { display: inline-flex; gap: 4px; }
+.trust-pip { width: 10px; height: 10px; border: 1px solid var(--bone-muted); border-radius: 50%; }
+.trust-pip.is-on { border-color: var(--verdigris); background: var(--verdigris); }
+.chatter-letters { margin: 8px 0 0; padding: 8px 16px; border: 1px solid var(--seam); border-radius: 6px; }
+.chatter-letters summary { min-height: 32px; color: var(--bone); cursor: pointer; }
+.chatter-letters article { padding: 8px 0; border-top: 1px solid var(--seam); }
+.chatter-letters h4 { margin: 0 0 4px; color: var(--bone); font-size: var(--t-sm); }
+.chatter-letters p { margin: 0; color: var(--bone-muted); }
 .atlas-resident { pointer-events: none; }
 .atlas-resident circle { fill: var(--hull); stroke: var(--bone-muted); stroke-width: 2; }
 .atlas-resident path { fill: none; stroke: var(--bone-muted); stroke-width: 2; }

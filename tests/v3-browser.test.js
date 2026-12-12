@@ -3190,6 +3190,26 @@ async function run() {
       assert.equal(await ask.getAttribute("data-ask-state"),"offer");
       assert.equal((await read(page)).continuation.asks.active,null);
     });
+    const trustingPort=JSON.parse(JSON.stringify(stockedChapter));trustingPort.discoveries=9;
+    trustingPort.continuation.asks={active:{person:"home",id:"ledger",base:5,need:4},done:["home:readings","home:echo"]};
+    await scenario("resident trust: the last ask opens the third letter and the resident gets a new line",{[S.KEY]:JSON.stringify(trustingPort)},async(page)=>{
+      const home=page.locator('#port-chatter [data-resident="home"]');
+      await home.click();
+      assert.equal(await page.locator('#port-chatter .chatter-trust').getAttribute("data-trust"),"2");
+      assert.equal(await page.locator('#port-chatter .chatter-letters').evaluate(n=>n.open),false);
+      await page.locator('#port-chatter [data-action="ask-claim"]').click();
+      assert.equal(await page.locator('#port-chatter .chatter-trust').getAttribute("data-trust"),"3");
+      assert.equal(await page.locator('#port-chatter .trust-pip.is-on').count(),3);
+      const letters=page.locator('#port-chatter .chatter-letters');
+      assert.equal(await letters.evaluate(n=>n.open),true,"the new letter opens by itself");
+      assert.equal(await letters.locator('article').count(),3);
+      assert.match(await letters.innerText(),/新的认证/);
+      assert.equal(await page.locator('#port-chatter .chatter-ask').getAttribute("data-ask-state"),"done");
+      await home.click();await home.click();
+      assert.match(await page.locator('#port-chatter .chatter-line').innerText(),/常客不用登记/);
+      assert.equal(await page.locator('#port-chatter .chatter-letters').evaluate(n=>n.open),false);
+      await page.setViewportSize({width:375,height:900});await noOverflow(page);
+    });
     const readingSave=finishedStory();
     await scenario("v3.10 reading: persisted sizes, archive anchor/offset, current chapter and independent save", {[S.KEY]:JSON.stringify(readingSave)}, async(page)=>{
       const before=await read(page);

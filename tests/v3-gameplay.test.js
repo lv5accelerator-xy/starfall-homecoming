@@ -2699,4 +2699,38 @@ test("resident asks: one at a time, counted from acceptance, rewarded once and k
     }
   }
 });
+test("resident trust: each finished ask raises trust, opens a letter and finally a new line, without new save fields", () => {
+  const s = ready();
+  s.starport = 3; s.chapter = ["relay"]; s.discoveries = 0; s.rebirths = 0;
+  assert.deepEqual(E.residentTrust(s, "home"), { person: "home", level: 0, total: 3, letters: [] });
+  assert.equal(E.residentTrust(s, "nobody"), null);
+  const finish = (person) => {
+    const ask = E.residentAsk(s, person);
+    assert.ok(E.acceptAsk(s, person));
+    if (ask.kind === "jump") s.rebirths += ask.need; else s.discoveries += ask.need;
+    assert.ok(E.claimAsk(s));
+  };
+  finish("home");
+  let trust = E.residentTrust(s, "home");
+  assert.equal(trust.level, 1); assert.deepEqual(trust.letters.map((l) => l.level), [1]);
+  assert.equal(E.residentTrust(s, "ayao").level, 0, "trust belongs to one person");
+  assert.match(s.journal[0].text, /来信/);
+  finish("home"); finish("home");
+  trust = E.residentTrust(s, "home");
+  assert.equal(trust.level, 3); assert.equal(trust.letters.length, 3);
+  assert.equal(E.residentAsk(s, "home").state, "done");
+  assert.equal(E.portChatter(s).find((p) => p.id === "home").line.id, "trusted");
+  s.mission = { id: "wreck" };
+  assert.equal(E.portChatter(s).find((p) => p.id === "home").line.id, "mission", "the moment still comes first");
+  s.mission = null;
+  const save = JSON.stringify(s);
+  E.residentTrust(s, "home");
+  assert.equal(JSON.stringify(s), save, "reading trust never changes the save");
+  assert.deepEqual(Object.keys(s.continuation.asks).sort(), ["active", "done"], "trust is derived from finished asks");
+  assert.deepEqual(E.residentTrust(E.sanitize(s, s.lastAt), "home"), trust);
+  for (const [person, letters] of Object.entries(D.RESIDENT_TRUST)) {
+    assert.equal(letters.length, D.RESIDENT_ASKS[person].length, `${person} has one letter per ask`);
+    assert.ok(D.PORT_CHATTER.find((c) => c.id === person).lines.some((l) => l.when === `trust:${person}/3`), `${person} has a trusted line`);
+  }
+});
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);

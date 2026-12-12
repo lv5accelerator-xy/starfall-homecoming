@@ -2647,6 +2647,7 @@
     if (kind === "port") return s.starport >= Number(value);
     if (kind === "chapter") return Boolean(s.chapter?.includes(value));
     if (kind === "lore") return s.lore.some((r) => r.story === value);
+    if (kind === "trust") { const [person, level] = value.split("/"); return (residentTrust(s, person)?.level || 0) >= Number(level); }
     return false;
   }
   // 星港闲谈：在港的人物，以及每人此刻会说的那一句。只读，不改存档。
@@ -2674,6 +2675,14 @@
     if (!def) return { person, state: "done", done, total: list.length };
     return { ...askView(person, def), state: a ? "busy" : "offer", progress: 0, busyWith: a ? a.person : null, done, total: list.length };
   }
+  // 信任进度：由已办完的请求推出来，不另存字段。
+  function residentTrust(s, person) {
+    if (!Object.hasOwn(D.RESIDENT_TRUST, person)) return null;
+    const level = askBook(s).done.filter((k) => k.startsWith(person + ":")).length;
+    const letters = D.RESIDENT_TRUST[person];
+    return { person, level: Math.min(level, letters.length), total: letters.length,
+      letters: letters.filter((l) => l.level <= level).map((l) => ({ ...l })) };
+  }
   function acceptAsk(s, person) {
     const v = residentAsk(s, person);
     if (!v || v.state !== "offer") return false;
@@ -2689,6 +2698,8 @@
     s.continuation.asks.done.push(`${a.person}:${a.id}`);
     s.continuation.asks.active = null;
     log(s, `${byId(D.PORT_CHATTER, a.person).name}的请求已完成，收下 ${v.reward} 份样本。`);
+    const letter = D.RESIDENT_TRUST[a.person]?.find((l) => l.level === residentTrust(s, a.person).level);
+    if (letter) log(s, `${byId(D.PORT_CHATTER, a.person).name}的来信：${letter.title}。`);
     return v.reward;
   }
   function dropAsk(s) {
@@ -3480,6 +3491,7 @@
     portActivity,
     portChatter,
     residentAsk,
+    residentTrust,
     acceptAsk,
     claimAsk,
     dropAsk,
