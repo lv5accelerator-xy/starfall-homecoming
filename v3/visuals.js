@@ -1,9 +1,10 @@
 /* Presentation only: read existing engine state; never write progress or game time. */
 (function (root, factory) {
-  const api = factory(typeof module === 'object' && module.exports ? require('./engine.js') : root.SalvageEngine);
+  const isNode = typeof module === 'object' && module.exports;
+  const api = factory(isNode ? require('./engine.js') : root.SalvageEngine, isNode ? require('./data.js') : root.SalvageData);
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.SalvageVisuals = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (E) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (E, D) {
   'use strict';
   const labels = { home: '归航航站', dock: '轨道舰队船坞', production: '自动化生产线', sector: '深空星区探索', bridge: '远航舰桥', wreck: '星际残骸调查', habitat: '星港居民生活区', greenhouse: '生态温室', jump: '星核跃迁' };
   function model(s) {
@@ -19,8 +20,8 @@
     if (page === 'archive') return s.lore.length > 0;
     return E.reachable(s, page);
   }
-  // 航站首屏和居民区改为图纸线稿（blueprint / habitat），不再用插画。
-  const ART = { dock:'orbital-dock', production:'production-line', sector:'sector-nebula', bridge:'voyage-bridge', wreck:'wreck-investigation', greenhouse:'ecology-greenhouse', jump:'starcore-jump' };
+  // 航站、居民区、探索、远航、跃迁、档案都改为图纸线稿；船坞、产线、温室保留插画。
+  const ART = { dock:'orbital-dock', production:'production-line', greenhouse:'ecology-greenhouse' };
   function picture(id, eager = false, alt = '', css = '') {
     return `<picture class="scene-picture ${css}"><source media="(max-width:600px)" srcset="assets/${id}-mobile.webp"><img data-game-art src="assets/${id}.webp" width="1280" height="720" alt="${alt}" loading="${eager?'eager':'lazy'}" decoding="async" fetchpriority="${eager?'high':'low'}"></picture>`;
   }
@@ -126,9 +127,82 @@
       + `<g class="bp-titleblock"><path class="bp-dim" d="M1040 640h220v60h-220zM1040 668h220M1160 640v60"/><text x="1052" y="660">居民生活区 · 剖面</text><text x="1052" y="690">在岗 ${Object.keys(people).length} 人</text><text x="1172" y="660">来信</text><text x="1172" y="690">${letters}</text></g>`
       + `</svg>`;
   }
+  // 第四步：探索、远航、跃迁、档案四页也改成图纸。全部只读真实状态：
+  // 调查过的坐标、走过的航段、留下的航次记录、归档的残骸记忆才会描实线、点港灯。
+  const sheet = (cls, aria, body, name, k1, v1, k2, v2) => `<svg class="port-blueprint ${cls}" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${aria}">${body}`
+    + `<g class="bp-titleblock"><path class="bp-dim" d="M1040 640h220v60h-220zM1040 668h220M1160 640v60"/><text x="1052" y="660">${name}</text><text x="1052" y="690">${k1} ${v1}</text><text x="1172" y="660">${k2}</text><text x="1172" y="690">${v2}</text></g></svg>`;
+  const node = (key, built, body) => `<g class="bp-module" ${key} data-built="${built}">${body}</g>`;
+  const graticule = (cx, cy) => [120, 240, 360, 480].map(r => `<ellipse class="bp-dim map-ring" cx="${cx}" cy="${cy}" rx="${r}" ry="${r * 0.75}"/>`).join('')
+    + `<path class="bp-dim map-ring" d="${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `M${cx + Math.round(Math.cos(a) * 60)} ${cy + Math.round(Math.sin(a) * 45)}L${cx + Math.round(Math.cos(a) * 520)} ${cy + Math.round(Math.sin(a) * 390)}`; }).join('')}"/>`;
+  const homePort = (x, y) => `<path class="bp-shape bp-hull" d="M${x + 18} ${y}l-9 15h-18l-9-15 9-15h18z"/><circle class="bp-lamp" cx="${x}" cy="${y}" r="4"/>`;
+  // 探索：星区航图。三条调查航线从航站出发，各三处坐标。
+  const CHAIN_ANGLE = { freight: 205, science: 335, quiet: 90 };
+  function starmap(s, plain = false) {
+    const cx = 640, cy = 360;
+    if (plain) return `<svg class="port-blueprint starmap-blueprint is-plain" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${graticule(cx, cy)}</svg>`;
+    const active = s.atlas.active;
+    let total = 0, routes = 0;
+    const chains = D.SECTORS.map(c => {
+      const n = E.surveyCount(s, c.id), a = (CHAIN_ANGLE[c.id] ?? 0) * Math.PI / 180;
+      total += n; if (n === 3) routes += 1;
+      const pts = [130, 260, 390].map(r => [Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r * 0.7)]);
+      const legs = pts.map(([x, y], i) => { const [px, py] = i ? pts[i - 1] : [cx, cy]; return node(`data-leg="${c.id}-${i + 1}"`, i < n, `<path class="bp-shape" d="M${px} ${py}L${x} ${y}"/>`); }).join('');
+      const marks = pts.map(([x, y], i) => node(`data-node="${c.id}-${i + 1}" data-surveyed="${i < n}"`, i < n, `<circle class="bp-shape${i < n ? ' bp-lit' : ''}" cx="${x}" cy="${y}" r="14"/><circle class="bp-lamp" cx="${x}" cy="${y}" r="5"/>${i < n ? `<text class="map-node-name" x="${x}" y="${y - 24}" text-anchor="middle">${c.nodes[i]}</text>` : ''}`)
+        + (active && active.chain === c.id && i === n ? `<circle class="bp-lamp-line map-target" cx="${x}" cy="${y}" r="24"/>` : '')).join('');
+      const [lx, ly] = pts[2], right = Math.cos(a) >= 0;
+      return `<g class="map-chain" data-chain="${c.id}" data-surveyed="${n}">${legs}${marks}<text class="map-label" x="${lx + (right ? 28 : -28)}" y="${ly + 6}" text-anchor="${right ? 'start' : 'end'}">${c.name} ${n}/3</text></g>`;
+    }).join('');
+    return sheet('starmap-blueprint', `星区航图：已调查 ${total}/9 处坐标`, graticule(cx, cy) + chains + homePort(cx, cy), '星区航图', '已调查', `${total}/9`, '航线', `${routes}/3`);
+  }
+  // 远航：航线图。从航站到远方的四个阶段；船在路上时画出船的位置。
+  function routemap(s) {
+    const ex = s.expeditions, active = ex.active, def = active ? D.VOYAGES.find(v => v.id === active.id) : null;
+    const stage = active ? Math.max(0, Math.min(4, active.stage || 0)) : 0;
+    const q = t => [Math.round((1 - t) ** 2 * 200 + 2 * (1 - t) * t * 640 + t * t * 1080), Math.round((1 - t) ** 2 * 330 + 2 * (1 - t) * t * 90 + t * t * 330)];
+    const stops = [0.2, 0.4, 0.6, 0.8].map(q), end = q(1);
+    const waypoints = stops.map(([x, y], i) => node(`data-stage="${i + 1}" data-done="${Boolean(active) && i < stage}"`, Boolean(active) && i <= stage, `<rect class="bp-shape${active && i < stage ? ' bp-lit' : ''}" x="${x - 12}" y="${y - 12}" width="24" height="24" transform="rotate(45 ${x} ${y})"/><circle class="bp-lamp" cx="${x}" cy="${y}" r="4"/><text x="${x}" y="${y + 44}" text-anchor="middle">${def ? def.stages[i] : `阶段 ${i + 1}`}</text>`)).join('');
+    const [sx, sy] = active?.leg ? stops[Math.min(3, stage)] : [0, 0];
+    const ship = active?.leg ? `<path class="bp-ship map-ship" transform="translate(${sx} ${sy - 34})" d="M-24 0l10-9h28l10 9-10 9h-28zM-14-9v18M4-4h8"/>` : '';
+    const lanes = D.VOYAGES.map((v, i) => { const n = Math.max(0, ex.completed?.[v.id] || 0), y = 476 + i * 34; return `<g class="map-lane" data-voyage="${v.id}" data-completed="${n}"><text x="200" y="${y + 6}">${v.name}</text><path class="bp-dim" d="M420 ${y}H760"/>${Array.from({ length: 5 }, (_, k) => `<rect class="bp-shape${k < n ? ' bp-lit' : ''}" x="${430 + k * 64}" y="${y - 8}" width="40" height="16"/>`).join('')}</g>`; }).join('');
+    const done = D.VOYAGES.reduce((a, v) => a + Math.max(0, ex.completed?.[v.id] || 0), 0);
+    return sheet('routemap-blueprint', active ? `远航航线图：${def ? def.name : '远航'}，阶段 ${Math.min(4, stage + 1)}/4` : `远航航线图：港内整备，已完成 ${done} 次远航`,
+      `<path class="bp-dim" d="M200 330Q640 90 1080 330"/>${node('data-module="route"', Boolean(active), `<path class="bp-shape map-route" d="M200 330Q640 90 1080 330"/>`)}`
+      + homePort(200, 330) + `<text x="200" y="380" text-anchor="middle">归航星港</text>`
+      + node('data-module="destination"', Boolean(active) && stage >= 4, `<circle class="bp-shape" cx="${end[0]}" cy="${end[1]}" r="18"/><circle class="bp-lamp" cx="${end[0]}" cy="${end[1]}" r="6"/>`)
+      + `<text x="${end[0]}" y="${end[1] + 50}" text-anchor="middle">${def ? def.name : '远方航线'}</text>`
+      + waypoints + ship + `<path class="bp-dim" d="M200 440H1080"/>` + lanes,
+      '远航航线图', '阶段', active ? `${Math.min(4, stage + 1)}/4` : '整备', '完成', done);
+  }
+  // 跃迁：轨道图。中间是星核；外圈是本航次积累到跃迁门槛的进度；最近的航次记录排在轨道上。
+  function orbitmap(s) {
+    const cx = 640, cy = 360, fill = Math.max(0, Math.min(1, (s.run?.dust || 0) / D.PRESTIGE_DUST)), r = 92;
+    const end = -Math.PI / 2 + fill * Math.PI * 2, ex = cx + Math.cos(end) * r, ey = cy + Math.sin(end) * r;
+    const arc = fill >= 1 ? `<circle class="bp-lamp-line map-charge" cx="${cx}" cy="${cy}" r="${r}"/>` : fill > 0 ? `<path class="bp-lamp-line map-charge" d="M${cx} ${cy - r}A${r} ${r} 0 ${fill > 0.5 ? 1 : 0} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}"/>` : '';
+    const orbits = [170, 260, 350, 440].map(rx => `<ellipse class="bp-dim" cx="${cx}" cy="${cy}" rx="${rx}" ry="${Math.round(rx * 0.42)}"/>`).join('');
+    const records = (s.records || []).slice(0, 5).map((rec, i) => { const rx = [170, 260, 350, 440, 440][i], a = Math.PI * (0.15 + i * 0.37) + (i === 4 ? Math.PI : 0), x = Math.round(cx + Math.cos(a) * rx), y = Math.round(cy + Math.sin(a) * rx * 0.42); return `<g class="map-record" data-record="${i + 1}"><circle class="bp-shape bp-lit" cx="${x}" cy="${y}" r="9"/><text x="${x + 16}" y="${y + 5}">+${rec.gain}</text></g>`; }).join('');
+    const rebirths = Math.max(0, s.rebirths || 0);
+    return sheet('orbitmap-blueprint', `星核跃迁轨道图：本航次 ${Math.round(fill * 100)}%，已跃迁 ${rebirths} 次`,
+      orbits + `<path class="bp-dim" d="M${cx - 470} ${cy}H${cx + 470}M${cx} ${cy - 210}V${cy + 210}"/><circle class="bp-dim" cx="${cx}" cy="${cy}" r="${r}"/>${arc}`
+      + node('data-module="core"', rebirths > 0 || fill >= 1, `<circle class="bp-shape bp-hull" cx="${cx}" cy="${cy}" r="40"/><circle class="bp-shape" cx="${cx}" cy="${cy}" r="22"/><circle class="bp-lamp" cx="${cx}" cy="${cy}" r="8"/>`) + records,
+      '星核跃迁 · 轨道', '跃迁', `${rebirths} 次`, '本航次', `${Math.round(fill * 100)}%`);
+  }
+  // 档案：残骸调查图。一艘断成两截的旧船，每段归档的记忆都是一枚调查标签；下方是十二枚长期荣誉。
+  function wreckmap(s) {
+    const stories = Object.keys(D.STORIES).length, lore = Math.min(stories, (s.lore || []).length);
+    const honors = Math.min(D.HONORS.length, s.continuation?.honors?.claimed?.length || 0);
+    const TAG_X = [[300, 400, 500, 600, 700, 890, 980], [350, 450, 550, 650, 730, 910, 990]];
+    const tags = Array.from({ length: stories }, (_, i) => { const top = i % 2 === 0, x = TAG_X[top ? 0 : 1][Math.floor(i / 2) % 7] + (i >= 14 ? 20 : 0), y = top ? 210 : 470, hy = top ? 290 : 414; return node(`data-tag="${i + 1}"`, i < lore, `<path class="bp-dim" d="M${x} ${hy}V${top ? y + 12 : y - 12}"/><rect class="bp-shape${i < lore ? ' bp-lit' : ''}" x="${x - 14}" y="${y - 12}" width="28" height="24"/><circle class="bp-lamp" cx="${x}" cy="${y}" r="3"/>`); }).join('');
+    const medals = D.HONORS.map((h, i) => node(`data-honor="${h.id}"`, i < honors, `<circle class="bp-shape${i < honors ? ' bp-lit' : ''}" cx="${230 + i * 56}" cy="620" r="14"/><path class="bp-lamp-line" d="M${224 + i * 56} 620l5 5 8-10"/>`)).join('');
+    return sheet('wreckmap-blueprint', `残骸调查图：已归档 ${lore}/${stories} 段记忆，长期荣誉 ${honors}/${D.HONORS.length}`,
+      `<path class="bp-shape bp-hull" d="M240 352L300 290H760L790 320L770 352L800 384L760 414H300Z"/><path class="bp-dim" d="M300 290V414M400 290V414M520 290V414M640 290V414M300 352H760"/>`
+      + node('data-module="stern"', lore >= stories, `<path class="bp-shape bp-hull" d="M840 320L870 290H1010L1060 352L1010 414H870L850 384L830 352Z"/><path class="bp-dim" d="M900 290V414M960 290V414"/>`)
+      + `<path class="bp-dim" d="M805 260V444M825 260V444"/>` + tags + `<text x="200" y="580">长期荣誉</text>` + medals,
+      '残骸调查 · 陈列', '归档', `${lore}/${stories}`, '荣誉', `${honors}/${D.HONORS.length}`);
+  }
+  const DRAWN = { home: (s, m) => blueprint(s, m), habitat: (s, m) => habitat(s, m), sector: (s, m, o) => starmap(s, o.plain), bridge: s => routemap(s), jump: s => orbitmap(s), wreck: s => wreckmap(s) };
   function media(kind, s, options = {}) {
     const m = model(s), title = labels[kind], id = ART[kind];
-    return `<figure class="world-scene world-scene--${kind}" data-scene="${kind}" data-repair="${m.repair}" data-residents="${m.residents}"><div class="art-stage">${kind==='home'?blueprint(s,m):kind==='habitat'?habitat(s,m):picture(id,Boolean(options.eager),title)+overlay(m,kind)}<div class="scene-performance" aria-hidden="true">${prop("salvage-tug","performing-ship")}<span class="energy-release"></span></div>${kind==="production"?'<svg class="machine-rotor" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30"/><path d="M50 10v80M10 50h80M22 22l56 56M22 78l56-56"/></svg>':kind==="sector"?'<span class="scan-ripple" aria-hidden="true"></span>':kind==="jump"?'<span class="jump-field" aria-hidden="true"></span>':""}</div><figcaption><strong>${title}</strong><span>${kind==='home'||kind==='dock'||kind==='production'?`舰队 ${m.fleet.toLocaleString('zh-CN')} 艘 · 修复 ${m.repair}/3`:kind==='sector'?`已归档 ${m.nodes}/9 处坐标`:kind==='habitat'?m.residents?'居民已抵达':'等待船队抵达':kind==='bridge'?m.stage===null?'港内整备':`阶段 ${Math.min(4,m.stage+1)}/4`:kind==='jump'?'永久记录将随你启航':'已确认的航行记录'}</span></figcaption></figure>`;
+    return `<figure class="world-scene world-scene--${kind}${DRAWN[kind]&&kind!=='home'?' world-scene--drawn':''}" data-scene="${kind}" data-repair="${m.repair}" data-residents="${m.residents}"><div class="art-stage">${DRAWN[kind]?DRAWN[kind](s,m,options):picture(id,Boolean(options.eager),title)+overlay(m,kind)}<div class="scene-performance" aria-hidden="true">${prop("salvage-tug","performing-ship")}<span class="energy-release"></span></div>${kind==="production"?'<svg class="machine-rotor" aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30"/><path d="M50 10v80M10 50h80M22 22l56 56M22 78l56-56"/></svg>':""}</div><figcaption><strong>${title}</strong><span>${kind==='home'||kind==='dock'||kind==='production'?`舰队 ${m.fleet.toLocaleString('zh-CN')} 艘 · 修复 ${m.repair}/3`:kind==='sector'?`已归档 ${m.nodes}/9 处坐标`:kind==='habitat'?m.residents?'居民已抵达':'等待船队抵达':kind==='bridge'?m.stage===null?'港内整备':`阶段 ${Math.min(4,m.stage+1)}/4`:kind==='jump'?'永久记录将随你启航':'已确认的航行记录'}</span></figcaption></figure>`;
   }
-  return { model, reachable, media, picture, prop, ART, districts, blueprint, habitat, portrait, trustObjects };
+  return { model, reachable, media, picture, prop, ART, districts, blueprint, habitat, starmap, routemap, orbitmap, wreckmap, portrait, trustObjects };
 });

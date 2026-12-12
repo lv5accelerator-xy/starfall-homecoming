@@ -507,3 +507,25 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .hab-room.is-lit text { fill: var(--lamp-soft); }
 .bp-person .bp-shape { stroke: var(--lamp-soft); }
 .habitat-blueprint .bp-lit { fill: #ffb85c40; }
+
+/* ---------- 第四步：探索、远航、跃迁、档案改为星图、航线图、轨道图和残骸调查图 ---------- */
+.world-scene--drawn { background: none; }
+.world-scene--drawn .art-stage { display: grid; place-items: center; background: var(--bp-deep); }
+.world-scene--drawn figcaption { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.page-stage .world-scene--drawn { background: var(--bp-deep); }
+.port-blueprint .map-ring { opacity: 0.35; }
+.port-blueprint :is(.map-label, .map-node-name) { font-size: 13px; }
+.starmap-blueprint .bp-lit,
+.routemap-blueprint .bp-lit,
+.orbitmap-blueprint .bp-lit,
+.wreckmap-blueprint .bp-lit { fill: #ffb85c40; }
+.map-chain[data-surveyed="3"] .map-label { fill: var(--lamp-soft); }
+/* 探索页侧栏里的调查航线自带节点，底下只铺一层经纬网 */
+.atlas-space .world-scene--drawn .art-stage { background: transparent; }
+.starmap-blueprint.is-plain .map-ring { opacity: 0.5; }
+/* 正在调查、正在航行时，目标处的港灯圈慢慢呼吸 */
+:root[data-motion="on"] .world-scene[data-in-view="true"] :is(.map-target, .map-ship) { animation: bp-beam 3s ease-in-out infinite; }
+/* 跃迁确认框里的轨道图 */
+.confirmation-core { background: var(--bp-deep); }
+.confirmation-core .port-blueprint { height: 100%; }
+.confirmation-core .bp-titleblock { display: none; }
