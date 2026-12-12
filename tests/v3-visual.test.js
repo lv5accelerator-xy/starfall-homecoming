@@ -102,6 +102,18 @@ for(const width of [375,320])await scenario('mobile top bar keeps one height as 
   await p.route('**/assets/*.webp',route=>route.abort());await p.reload();await p.locator('#scan-control').click();assert.ok(parseFloat(await p.locator('#dust-value').innerText())>0);await p.locator('#next-goal-title').waitFor();assert.equal(await p.locator('#dialog[open]').count(),0);
  });
 }
+// 信任满了的人，星港图上岗位旁亮一盏港灯；没满的只留细线。由已办完的请求推出，不另存档。
+{
+ const lampSave=structuredClone(F.states[0].state);lampSave.continuation={...(lampSave.continuation||{}),asks:{active:null,done:['home:readings','home:echo','home:ledger','ayao:static']}};
+ for(const width of [1280,375])await scenario('a full trust track lights one harbor lamp on the port map at '+width,lampSave,width,async(p)=>{
+  const lamps=await p.locator('#main [data-trust-lamp]').evaluateAll(a=>Object.fromEntries(a.map(x=>[x.dataset.trustLamp,x.dataset.lit])));
+  assert.equal(lamps.home,'true','归航 has three letters');assert.equal(lamps.ayao,'false','阿遥 has one letter');
+  const lit=p.locator('#main [data-trust-lamp="home"]');await lit.scrollIntoViewIfNeeded();const box=await lit.boundingBox();assert.ok(box&&box.width>=6&&box.height>=12,'the lamp is drawn at a visible size: '+JSON.stringify(box));
+  assert.notEqual(await lit.locator('circle').evaluate(el=>getComputedStyle(el).fill),'none','a lit lamp is filled');
+  assert.equal(await p.locator('#main [data-trust-lamp="ayao"] circle').evaluate(el=>getComputedStyle(el).fill),'none','an unlit lamp is only an outline');
+  await p.locator('#navigation [data-id="residents"]').click();assert.match(await p.locator('[data-resident-card="home"] .roster-trust').innerText(),/港灯已亮/);assert.doesNotMatch(await p.locator('[data-resident-card="ayao"] .roster-trust').innerText(),/港灯/);
+ });
+}
 if(fs.existsSync(path.join(root,'v3/motion.js'))) {
  await scenario('motion: real clicks, native focus, skipping, off, reduced and hidden work',F.states[0].state,375,async(p)=>{
   await p.locator('#settings-button').click();const storedBefore=await p.evaluate(()=>localStorage.getItem(SalvageStorage.KEY));

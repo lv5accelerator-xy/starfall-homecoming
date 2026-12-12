@@ -868,6 +868,8 @@ small { font-size: max(12px, 0.86em); }
   .home-side .finished-districts .district-blueprint { height: 92px; }
   .home-side .quick-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; }
   .home-side .quick-row button { grid-column: 1 / -1; }
+  /* 星港图在右栏里占满宽度，说明文字放到图下，人物和港灯才看得清 */
+  .home-side .port-atlas { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 14px; }
 
   /* ---------- 画面热点 ---------- */
   .stage-spots {
@@ -1141,6 +1143,12 @@ h2,
 .atlas-resident.has-news circle, .atlas-resident.has-news path { stroke: var(--lamp); }
 .atlas-resident.has-news circle { animation: chatter-news 2.4s ease-in-out infinite; }
 .atlas-resident.is-open circle, .atlas-resident.is-open path { stroke: var(--verdigris); }
+/* 港灯：信任满了才亮；没亮时只留一道细线，提示这里会有一盏灯 */
+.atlas-trust-lamp { pointer-events: none; }
+.atlas-trust-lamp path,
+.atlas-trust-lamp circle { fill: none; stroke: #5a83ad; stroke-width: 1.5; }
+.atlas-trust-lamp.is-lit path { stroke: var(--lamp); }
+.atlas-trust-lamp.is-lit circle { fill: var(--lamp); stroke: var(--lamp); filter: drop-shadow(0 0 6px #ffb85c99); }
 @keyframes chatter-news { 50% { fill: #f2b86640; } }
 @media (prefers-reduced-motion: reduce) {
   .atlas-resident.has-news circle { animation: none; }

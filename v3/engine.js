@@ -2683,6 +2683,11 @@
     return { person, level: Math.min(level, letters.length), total: letters.length,
       letters: letters.filter((l) => l.level <= level).map((l) => ({ ...l })) };
   }
+  // 港灯：信任满了以后在星港图上点亮的一盏灯。由信任推出来，不存档，不加数值。
+  function trustLamp(s, person) {
+    const t = residentTrust(s, person);
+    return Boolean(t && t.total && t.level >= t.total);
+  }
   function acceptAsk(s, person) {
     const v = residentAsk(s, person);
     if (!v || v.state !== "offer") return false;
@@ -2700,6 +2705,7 @@
     log(s, `${byId(D.PORT_CHATTER, a.person).name}的请求已完成，收下 ${v.reward} 份样本。`);
     const letter = D.RESIDENT_TRUST[a.person]?.find((l) => l.level === residentTrust(s, a.person).level);
     if (letter) log(s, `${byId(D.PORT_CHATTER, a.person).name}的来信：${letter.title}。`);
+    if (letter && trustLamp(s, a.person)) log(s, `${byId(D.PORT_CHATTER, a.person).name}的岗位旁，港灯亮了。`);
     return v.reward;
   }
   function dropAsk(s) {
@@ -3492,6 +3498,7 @@
     portChatter,
     residentAsk,
     residentTrust,
+    trustLamp,
     acceptAsk,
     claimAsk,
     dropAsk,
