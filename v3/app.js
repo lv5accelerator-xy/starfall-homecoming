@@ -466,13 +466,13 @@
     M.flag(el, "data-spot-flash", "true", 1600);
   }
   // 航站画面上的热点：把可点的入口放在图片里对应的位置（电脑端显示，手机端由港务终端承担）。
+  // 航站首屏的入口热点：落在星港剖面图（16:9，整张放进画面）对应的舱段上。
   const STAGE_SPOTS = {
-    "orbital-dock": { ar: "16 / 9", ratio: 16 / 9, spots: { fleet: [45, 45], explore: [58, 25], voyage: [86, 50], residents: [21, 56], works: [86, 22], archive: [57, 73], jump: [76, 36] } },
-    "unrepaired-orbit": { ar: "1280 / 853", ratio: 1280 / 853, spots: { fleet: [28, 52], explore: [24, 76], voyage: [86, 22], residents: [72, 30], works: [68, 46], archive: [55, 66], jump: [22, 36] } },
+    blueprint: { ar: "16 / 9", ratio: 16 / 9, spots: { fleet: [20, 40], explore: [66, 36], voyage: [84, 19], residents: [55, 76], works: [46, 63], archive: [30, 80], jump: [18, 21] } },
   };
   function stageSpots() {
     const can = (p) => V.reachable(state, p);
-    const art = STAGE_SPOTS[V.model(state).repair === 3 ? "orbital-dock" : "unrepaired-orbit"];
+    const art = STAGE_SPOTS.blueprint;
     const mission = state.mission && D.MISSIONS.find((m) => m.id === state.mission.id);
     const requests = can("residents") ? (E.residentRequests(state) || []).length : 0;
     const gain = can("jump") ? E.prestigeGain(state) : 0;
@@ -488,7 +488,7 @@
     ].filter(Boolean);
     // 与港务终端一致：新档只保留最少的入口，至少解锁两个区域后才在画面上放热点。
     if (list.length < 2) return "";
-    return `<div class="stage-spots" style="--ar:${art.ar};--ratio:${art.ratio}" role="group" aria-label="星港入口">${list.map(([key, page, focus, title, status, hot]) => { const [x, y] = art.spots[key]; return `<button type="button" class="stage-spot${hot ? " is-hot" : ""}${x > 66 ? " is-left" : ""}" style="--x:${x};--y:${y}" ${action("spot", page)}${focus ? ` data-terminal-focus="${focus}"` : ""}><span class="spot-pin" aria-hidden="true"></span><span class="spot-card"><strong>${title}</strong><small>${status}</small></span></button>`; }).join("")}</div>`;
+    return `<div class="stage-spots" data-art="blueprint" style="--ar:${art.ar};--ratio:${art.ratio}" role="group" aria-label="星港入口">${list.map(([key, page, focus, title, status, hot]) => { const [x, y] = art.spots[key]; return `<button type="button" class="stage-spot${hot ? " is-hot" : ""}${x > 66 ? " is-left" : ""}" style="--x:${x};--y:${y}" ${action("spot", page)}${focus ? ` data-terminal-focus="${focus}"` : ""}><span class="spot-pin" aria-hidden="true"></span><span class="spot-card"><strong>${title}</strong><small>${status}</small></span></button>`; }).join("")}</div>`;
   }
   // 港务终端：航站首页的总览台。只读状态、只负责跳转，不改规则。
   function harborTerminal() {
