@@ -69,3 +69,51 @@ body > footer { border-top: 1px solid var(--hair); }
 
 /* 图纸直接画在图纸蓝上，去掉旧主题留下的近黑底 */
 .world-scene .art-stage { background-color: transparent; }
+
+/* 居民工作牌：未建成的牌子用图纸深蓝，不再是近黑方块 */
+.community-scene rect:not(.is-built) { fill: var(--bp-deep); stroke: #5a83ad; }
+
+/* ======================================================================
+   手机与窄屏：与电脑端同一套层次
+   - 首页侧栏在窄屏退化为 display: contents，子区块直接贴着屏幕边缘，
+     这里给它们和画面相同的 16px 左右留白。
+   - “查看××状态”一排文字链改成两列清单，用弱线分隔。
+   - 主卡的金色粗边框收成细线，与电脑端一致。
+   ====================================================================== */
+@media not all and (min-width: 1101px) and (min-height: 640px) {
+  .home-side > p,
+  .home-side > :is(.starport-overview, .arrival-actions, .finished-districts, .community-scene, .honors-home, .story-scene, .quick-row) {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .home-side > :is(.starport-overview, .arrival-actions, .finished-districts, .community-scene, .honors-home, .story-scene, .quick-row) {
+    border-top: 1px solid var(--hair);
+  }
+
+  .facility-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    margin-top: 12px;
+    border-top: 1px solid var(--hair);
+  }
+  .facility-controls button {
+    justify-content: flex-start;
+    padding-left: 0;
+    padding-right: 0;
+    font-size: 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--hair);
+    border-radius: 0;
+    color: var(--bone-muted);
+  }
+  .facility-controls button:hover,
+  .facility-controls button:focus-visible { color: var(--bp-line); }
+
+  .port-activity { margin: 14px 0 10px; }
+
+  .terminal-feature {
+    border: 1px solid #ffb85c80;
+    box-shadow: none;
+  }
+}

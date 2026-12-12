@@ -102,6 +102,19 @@ for(const width of [375,320])await scenario('mobile top bar keeps one height as 
   await p.route('**/assets/*.webp',route=>route.abort());await p.reload();await p.locator('#scan-control').click();assert.ok(parseFloat(await p.locator('#dust-value').innerText())>0);await p.locator('#next-goal-title').waitFor();assert.equal(await p.locator('#dialog[open]').count(),0);
  });
 }
+// 手机上首页侧栏退化为 display: contents，子区块曾直接贴着屏幕左右边缘；文字和按钮都要留出边距。
+// 横向滑动的卡片轮播、只给读屏器的隐藏文字除外。
+for(const width of [375,320])await scenario('mobile text keeps an edge margin on every page at '+width,F.states[0].state,width,async(p)=>{
+ for(const page of ['home','fleet','explore','voyage','residents','archive','jump']){
+  const nav=p.locator(`#navigation [data-id="${page}"]`);if(!await nav.isDisabled())await nav.click();
+  const flush=await p.evaluate((w)=>{const out=[];const hidden=e=>{for(let n=e;n&&n!==document.body;n=n.parentElement){const st=getComputedStyle(n);if(st.display==='none'||st.visibility==='hidden'||(st.clipPath&&st.clipPath!=='none'))return true;}return false;};const scroller=e=>{for(let n=e.parentElement;n&&n!==document.body;n=n.parentElement){const ox=getComputedStyle(n).overflowX;if((ox==='auto'||ox==='scroll')&&n.scrollWidth>n.clientWidth+1)return true;}return false;};
+   for(const e of document.querySelectorAll('#main *')){if(e.closest('svg'))continue;const r=e.getBoundingClientRect();if(r.width<20||r.height<8)continue;const text=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||['BUTTON','A','INPUT','SELECT'].includes(e.tagName);if(!text||(r.left>=8&&r.right<=w-8))continue;if(hidden(e)||scroller(e))continue;out.push(`${e.tagName.toLowerCase()}.${[...e.classList].join('.')} ${Math.round(r.left)}..${Math.round(r.right)} "${e.textContent.trim().slice(0,16)}"`);}return out;},width);
+  assert.deepEqual(flush,[],page+' text touches the screen edge at '+width);
+ }
+ await p.locator('#navigation [data-id="home"]').click().catch(()=>{});
+ const grid=await p.locator('#main .facility-controls').evaluate(el=>({display:getComputedStyle(el).display,cols:getComputedStyle(el).gridTemplateColumns.split(' ').length}));
+ assert.deepEqual(grid,{display:'grid',cols:2},'facility links form a two-column list on phones');
+});
 if(fs.existsSync(path.join(root,'v3/motion.js'))) {
  await scenario('motion: real clicks, native focus, skipping, off, reduced and hidden work',F.states[0].state,375,async(p)=>{
   await p.locator('#settings-button').click();const storedBefore=await p.evaluate(()=>localStorage.getItem(SalvageStorage.KEY));
