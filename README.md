@@ -4,7 +4,7 @@
 
 于群星废墟中拾起希望，在漫长航途中重建家园。以深空回收、舰队自动化、星港建设与多层轮回为核心的中文挂机经营游戏。原生 HTML / CSS / JavaScript，无框架、无构建步骤，浏览器本地运行。
 
-> 本作原名《星港拾荒者》，游戏内标题仍在逐步更换为新名。
+> 本作原名《星港拾荒者》。新版 v3 已使用新名；停止更新的旧版 v2 保留原名。
 
 **[▶ 在线试玩（新版 v3）](https://lv5accelerator-xy.github.io/starfall-homecoming/v3/)** · [旧版 v2](https://lv5accelerator-xy.github.io/starfall-homecoming/)
 
@@ -74,7 +74,8 @@ python -m http.server 8000
 维护工具需要 Node.js，不是游玩前提。
 
 ```bash
-node scripts/check.cjs          # 语法、静态检查与 tests/ 全部回归（需设置 CODEX_PLAYWRIGHT_PATH）
+node scripts/check.cjs --quick  # 日常：语法、静态检查、纯 Node 测试与 1/8 的 v3 浏览器流程
+node scripts/check.cjs          # 合并前：语法、静态检查与 tests/ 全部回归（需设置 CODEX_PLAYWRIGHT_PATH）
 node tests/numeric-balance.test.js   # 只需 Node 的数值测试示例
 node tests/browser-smoke.test.js     # 浏览器测试示例，需要 Playwright
 ```

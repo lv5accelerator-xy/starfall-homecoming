@@ -36,7 +36,7 @@
 
    然后打开 `http://localhost:8000/`。
 
-5. 使用Codex继续维护时先读`../AGENTS.md`、`../README.md`、`../CODEX_HANDOFF.md`、本文件、`v3-playable.md`及相关验收。核对最新main/开放PR/工作区并建立完整基线。Firebase文档只适用于旧版相关维护，不要混用两版迁移或云键。
+5. 使用Codex继续维护时先读`../AGENTS.md`、`../README.md`、`../HANDOFF.md`、本文件、`v3-playable.md`及相关验收。核对最新main/开放PR/工作区并建立完整基线。Firebase文档只适用于旧版相关维护，不要混用两版迁移或云键。
 
 ## 旧版v2产品方向与历史
 
