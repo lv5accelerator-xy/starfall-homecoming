@@ -1256,6 +1256,16 @@
           : "";
       }
     }
+    markLamp();
+  }
+  // 一屏只留一个实色港灯按钮：首页是扫描按钮，其他页是第一个看得见、能按的主操作。
+  // 其余主操作在 blueprint.css 里画成港灯线框。
+  function markLamp() {
+    const main = $("#main");
+    if (!main) return;
+    const buttons = Array.from(main.querySelectorAll(".primary"));
+    const lamp = main.querySelector(".scan-button") || buttons.find((b) => !b.disabled && b.getClientRects().length) || null;
+    for (const b of buttons) if ((b === lamp) !== b.hasAttribute("data-lamp")) b.toggleAttribute("data-lamp", b === lamp);
   }
   // Reconcile native DOM locally by stable identity. Unchanged controls remain
   // connected across automation ticks; focused form drafts are not overwritten.

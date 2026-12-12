@@ -252,3 +252,189 @@ button { border-radius: 2px; }
   .stage-spot.is-hot .spot-card small { color: #5a3a10; }
   :root[data-motion="on"] .stage-spot:hover .spot-pin { box-shadow: none; }
 }
+
+/* ======================================================================
+   第二步：组件
+   按钮去掉渐变和发光；卡片不再是黑底方块，改成左边一根细线加文字，像图纸边上的注记；
+   一屏只留一个暖光填色的按钮（app.js 给它标 data-lamp），其余主操作只留港灯线框。
+   ====================================================================== */
+:root {
+  --radius: 2px;
+  --surface: var(--bp-deep);
+  --line: var(--seam);
+  --bp-rule: #3d6690b3;
+}
+
+/* ---------- 按钮 ---------- */
+button,
+.file-label { border-radius: 2px; }
+button:hover:not(:disabled) { background: #cfe3f210; border-color: var(--bp-line); }
+button:focus-visible,
+summary:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[tabindex="-1"]:focus-visible { outline: 2px solid var(--bp-line); outline-offset: 3px; }
+a { color: var(--lamp-soft); }
+
+/* 主操作：只有当前这一个是实色港灯，其余是港灯线框 */
+#main .primary:not([data-lamp]) {
+  background: transparent;
+  border-color: var(--lamp);
+  color: var(--lamp-soft);
+}
+#main .primary:not([data-lamp]):hover:not(:disabled) { background: #ffb85c14; border-color: var(--lamp-soft); color: var(--lamp-soft); }
+.primary[data-lamp],
+dialog .primary { background: var(--lamp); border-color: var(--lamp); color: #2a1a06; }
+.primary[data-lamp]:hover:not(:disabled),
+dialog .primary:hover:not(:disabled) { background: var(--lamp-soft); border-color: var(--lamp-soft); color: #2a1a06; }
+.text-button { color: var(--bp-dim); }
+.text-button:hover:not(:disabled) { background: transparent; color: var(--bp-line); text-decoration: underline; text-underline-offset: 4px; }
+.file-label { color: var(--bp-line); border-color: var(--bp-dim); }
+
+/* 选中的方案按钮：港灯线框，不铺暖底 */
+.harbor-focuses [aria-pressed="true"],
+.harbor-actions [aria-pressed="true"] { border-color: var(--lamp); background: #ffb85c0f; color: var(--lamp-soft); }
+.story-choice { border-color: var(--bp-dim); background: transparent; }
+.story-choice:hover:not(:disabled) { border-color: var(--lamp); }
+
+/* ---------- 卡片：左边一根细线加文字 ---------- */
+.current-goal,
+.campaign-panel,
+.port-panel,
+.harbor-active,
+.voyage-active,
+.chatter-ask,
+.encounter-panel,
+.port-focus-option,
+.loadout-option {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--bp-dim);
+  border-radius: 0;
+  box-shadow: none;
+}
+.current-goal { border-left: 2px solid var(--system-accent); }
+.campaign-panel,
+.port-panel { padding: 4px 0 4px 22px; }
+.harbor-active,
+.voyage-active { padding: 4px 0 4px 18px; }
+.chatter-ask { padding: 8px 0 8px 16px; }
+.encounter-panel { padding: 8px 0 8px 18px; border-left: 2px solid var(--lamp); }
+.port-focus-option,
+.loadout-option { padding: 4px 0 4px 16px; }
+/* 能动手的卡：细线换成港灯 */
+.port-panel.is-ready,
+.chatter-ask.is-ready { border-left: 2px solid var(--lamp); }
+/* 卡片里的小标题像图纸上的编号注记 */
+.campaign-panel .section-title small,
+.port-progress,
+.harbor-active > small:first-child {
+  display: inline-block;
+  color: var(--bp-dim);
+  font-family: var(--font-num), var(--font-display);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 列表行：虚线分隔 ---------- */
+.building-row,
+.research-row,
+.module-row,
+.mission-row,
+.lore-entry,
+.capability-row,
+.history-row,
+.harbor-offers article,
+.harbor-project,
+.sector-chains article,
+.survey-methods article,
+.deep-routes article,
+.deep-methods article,
+.long-voyages details article,
+.backup-list li,
+.restore-preview th,
+.restore-preview td,
+.fleet-page .building-row,
+.fleet-page .research-row { border-color: var(--bp-rule); border-bottom-style: dashed; }
+.backup-list li { border-top-style: dashed; }
+.research-row.is-researched { background: transparent; border-left-color: var(--bp-dim); }
+.fleet-page .building-row h3 { color: var(--bp-paper); }
+.milestone-track span { color: var(--bp-dim); }
+.milestone-track .achieved,
+.capability-row.unlocked span { color: var(--verdigris); }
+.workshop,
+.journal,
+.facility-controls,
+.harbor-home,
+.harbor-management,
+.return-ready,
+.sector-atlas,
+.long-voyages,
+.backup-panel,
+.settings-links { border-color: var(--seam); }
+
+/* ---------- 航站日志：时间线一样的短刻度 ---------- */
+.journal h3 { color: var(--bp-dim); font-size: var(--t-sm); letter-spacing: 0.12em; }
+.journal p { position: relative; padding-left: 18px; color: var(--bp-paper); }
+.journal p:before { content: ""; position: absolute; left: 0; top: 0.85em; width: 10px; padding: 0; border-top: 1px solid var(--bp-dim); }
+.journal p:first-of-type:before { border-top-color: var(--lamp); }
+
+/* ---------- 进度条：深槽加港灯实色 ---------- */
+.progress { height: 6px; background: var(--bp-deep); border: 1px solid var(--seam); border-radius: 0; }
+.progress > span { background: var(--lamp); box-shadow: none; }
+progress,
+.harbor-active progress { accent-color: var(--lamp); }
+
+/* ---------- 对话框、提示、表单 ---------- */
+dialog,
+#dialog { border-radius: 2px; box-shadow: 0 24px 60px -30px #000; }
+dialog::backdrop { background: #0a1a30d9; }
+#toast { background: var(--bp-deep); border-color: var(--seam); border-left-color: var(--verdigris); box-shadow: none; }
+#toast::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%239fd4e6'/%3E%3Cpath d='M5 9.4l2.6 2.6L13 6.6' fill='none' stroke='%230f2a4c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#toast[data-tone="warn"] { border-left-color: var(--rust); }
+#toast[data-tone="warn"]::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Ccircle cx='9' cy='9' r='9' fill='%23ff7a66'/%3E%3Cpath d='M9 4.5v6' stroke='%230f2a4c' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='13.3' r='1.2' fill='%230f2a4c'/%3E%3C/svg%3E"); }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+.backup-create input,
+.music-settings select { background: var(--bp-deep); border: 1px solid var(--seam); border-radius: 2px; color: var(--bp-paper); }
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] { accent-color: var(--lamp); }
+
+/* 警示：缺资源、出错用珊瑚色，不再借用金色 */
+.save-warning,
+.restore-warnings { color: var(--rust); }
+.restore-preview td:last-child { color: var(--verdigris); }
+
+/* ---------- 小部件 ---------- */
+.honor-showcase span { border-color: var(--seam); border-radius: 2px; color: var(--bp-line); }
+.sector-node circle { fill: var(--bp-deep); stroke: var(--lamp); }
+.sector-node text { fill: var(--lamp-soft); }
+.sector-node.is-complete circle { stroke: var(--verdigris); fill: var(--bp-fill); }
+.atlas-level { fill: var(--bp-dim); }
+.voyage-comparison,
+.deep-routes small,
+.deep-methods small { color: var(--bp-dim); }
+.voyage-comparison p,
+.guide-feedback,
+.port-activity,
+.harbor-focus-description { color: var(--verdigris); }
+.voyage-stages [aria-current="step"] { color: var(--lamp-soft); }
+
+/* 需要你处理的卡（手机港务终端、电脑首屏标注）：港灯线框加港灯字，不再整块填色，
+   把唯一的实色留给扫描按钮 */
+.terminal-card.is-hot:not(.terminal-feature) {
+  background: var(--bp-deep);
+  border-color: var(--lamp);
+  color: var(--lamp-soft);
+  box-shadow: inset 0 0 0 1px var(--lamp);
+}
+.terminal-card.is-hot:not(.terminal-feature) .terminal-title small,
+.terminal-card.is-hot:not(.terminal-feature) .terminal-metric,
+.terminal-card.is-hot:not(.terminal-feature) .terminal-metric small { color: var(--lamp-soft); }
+.terminal-card.is-hot:not(.terminal-feature) .terminal-glyph svg { stroke: var(--lamp); }
+.terminal-card.is-hot::after { border-color: #ffb85c80; }
+@media (min-width: 1101px) and (min-height: 640px) {
+  .stage-spot.is-hot .spot-card { background: var(--bp-deep); border-color: var(--lamp); color: var(--lamp-soft); }
+  .stage-spot.is-hot .spot-card small { color: var(--lamp-soft); }
+}
