@@ -3614,6 +3614,7 @@
     { id: "home", name: "归航", role: "星港调度程序", node: "hub", appears: "port:1", lines: [
       { id: "result", when: "result", text: "归航报告备好了。你带回来的东西，我先替你点了一遍。" },
       { id: "mission", when: "mission", text: "航程还没结束。你的泊位我空着，没给别的船。" },
+      { id: "trusted", when: "trust:home/3", text: "你的泊位我不再登记了。常客不用登记。" },
       { id: "ending", when: "ending", text: "值班表上的名字越来越多。我负责记住，你们负责回来。" },
       { id: "beacon", when: "lore:beacon", text: "我关过陌生的入口。现在我会先问一句：你是谁，需要什么。" },
       { id: "hub", when: "port:3", text: "中枢醒了。旧认证还在，可我想先听听新的理由。" },
@@ -3623,6 +3624,7 @@
     { id: "ayao", name: "阿遥", role: "灯塔九号通信员", node: "relay", appears: "chapter:relay", lines: [
       { id: "result", when: "result", text: "信号断了一阵。我数着呢，欢迎回来。" },
       { id: "mission", when: "mission", text: "频道开着。你那边安静，我这边也安静，挺好。" },
+      { id: "trusted", when: "trust:ayao/3", text: "你的呼号我不用抄了。我背得出来。" },
       { id: "ending", when: "ending", text: "母亲的记录我读完了。剩下的话，我想说给还活着的人听。" },
       { id: "rescue", when: "rescue", text: "又一队船靠港了。我把他们的呼号抄了两遍。" },
       { id: "lighthouse", when: "chapter:lighthouse", text: "灯塔那头也有人值班。我们约好，谁先下班谁留言。" },
@@ -3631,11 +3633,13 @@
     { id: "grower", name: "育种舱照料者", role: "接续苇的培育档案", node: "nursery", appears: "chapter:nursery", lines: [
       { id: "ending", when: "ending", text: "第一批分株送出去了。地址写在签上，谁都能来看。" },
       { id: "result", when: "result", text: "你带回的样本我先收进阴凉处。苇的档案说，种子刚到要让它歇一歇。" },
+      { id: "trusted", when: "trust:grower/3", text: "架子上那一盆开花了。我等你回来才剪。" },
       { id: "lighthouse", when: "chapter:lighthouse", text: "灯塔亮了以后，苗都往那边偏。我把架子转了半圈。" },
       { id: "archive", when: "always", text: "苇的档案每一页都写着浇水时间。我照着做，不敢多，也不敢少。" },
     ] },
     { id: "qiyue", name: "祁岳", role: "灯塔九号维护负责人", node: "lighthouse", appears: "lore:observations", lines: [
       { id: "mission", when: "mission", text: "这条航段我核过三遍。你放心飞，我这边盯着。" },
+      { id: "trusted", when: "trust:qiyue/3", text: "你的航迹我不再复核了。不是偷懒，是信你。" },
       { id: "ending", when: "ending", text: "返航图的副本放在接待台了。看得懂的人，都可以改。" },
       { id: "rescue", when: "rescue", text: "接班表上有了别人的笔迹。以前不习惯，现在挺好。" },
       { id: "beacon", when: "lore:beacon", text: "那盏假信标拆下来了。我留了一块外壳，提醒自己。" },
@@ -3664,6 +3668,30 @@
       { id: "recheck", kind: "explore", need: 3, reward: 4, text: "这几段航路我要复核。帮我跑三次，读数交给我。", thanks: "三份读数和旧图对得上。我在旧图上签了名。" },
       { id: "realign", kind: "jump", need: 1, reward: 4, text: "跃迁以后航图要重新对齐。下次跳完，把新航次的起点报给我。", thanks: "起点对上了。新人可以照着你的记录学。" },
       { id: "second-light", kind: "explore", need: 5, reward: 6, text: "我想给新人多标一个灯位。还差五份读数做校准。", thanks: "第二个灯位标上了。以后谁都不用只信一盏灯。" },
+    ],
+  };
+
+  // 信任进度：办完一件请求，信任升一级，并收到一封来信。只记录关系，不加生产倍率。
+  data.RESIDENT_TRUST = {
+    home: [
+      { level: 1, title: "调度日志附页", text: "我把你的航迹标成了常客。系统里没有这一栏，我自己加的。" },
+      { level: 2, title: "关于那盏灯", text: "供电只够一盏灯的时候，我想过要不要关掉航站。现在我很庆幸，那天没有关。" },
+      { level: 3, title: "新的认证", text: "旧认证问的是：你有没有权限。我给自己加了一条新的：你回来了没有。你一直都回来了。" },
+    ],
+    ayao: [
+      { level: 1, title: "频道外的话", text: "值夜班的时候我会念你的呼号练发音。别笑，这是通信员的习惯。" },
+      { level: 2, title: "母亲的频率", text: "她留下的频率我一直没敢调。昨天我调了，只有静电。可我觉得没关系了。" },
+      { level: 3, title: "交班留言", text: "灯塔那头的人问我，最信任的呼号是哪个。我写了你的，后面加了一句：这个呼号总会回来。" },
+    ],
+    grower: [
+      { level: 1, title: "浇水时间表", text: "苇的表我抄了一份新的，旁边多了一列，写着你带回样本的日子。" },
+      { level: 2, title: "没写完的一页", text: "档案最后一页苇没写完，只写了「等下一个人」。我想，我和你都算。" },
+      { level: 3, title: "分株的签", text: "第一批分株的签上要写照料人。我写了两个名字，第二个是你。" },
+    ],
+    qiyue: [
+      { level: 1, title: "复核记录", text: "你的读数我复核过，误差比我的小。这句话我不常说。" },
+      { level: 2, title: "那块外壳", text: "假信标的外壳我还留着。现在我把它放在新人看得见的地方，旁边贴着你的航迹。" },
+      { level: 3, title: "第二个灯位", text: "教新人的时候，我说要多问一个灯位。他们问问谁。我说，问那个总是回来的人。" },
     ],
   };
 
