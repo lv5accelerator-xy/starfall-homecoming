@@ -543,3 +543,141 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 /* 街区缩略图：线条更细，三期工程的灯位在右下角 */
 .district-blueprint .bp-shape { stroke-width: 2.5; }
 .district-blueprint .bp-dim { stroke-width: 1.5; }
+
+/* ======================================================================
+   画面入口：图上只放编号圆点，名称和状态写在图下的图例里（部件表）。
+   图纸整张显示（不裁切），标签不再压住舱段。
+   ====================================================================== */
+.stage-legend { display: none; }
+.scene > .stage-sheet { display: contents; }
+
+@media (min-width: 1101px) and (min-height: 640px) {
+  /* 航站首屏：标题 → 图纸 → 图例 → 扫描，自上而下排列，互不遮挡 */
+  .home-layout > .scene { justify-content: flex-start; gap: 18px; }
+  .home-layout > .scene > .stage-sheet { display: block; position: relative; flex: 1 1 auto; min-height: 0; container-type: size; }
+  .home-layout > .scene .scene-heading { align-self: flex-start; }
+  .home-layout > .scene .scan-area { margin-top: 0; }
+  .home-layout > .scene .scan-area p { margin-top: 10px; }
+
+  /* 其余六页：上方图纸、下方图例 */
+  .page-stage { display: flex; flex-direction: column; justify-content: center; }
+  /* 图纸高度按 16:9 取，空间不够时再收缩；图纸和图例作为一组上下居中 */
+  .page-stage > .stage-sheet { position: relative; flex: 0 1 calc(100cqw * 9 / 16); min-height: 0; container-type: size; }
+  .page-stage > .stage-legend { border-bottom: 1px solid var(--seam); }
+  /* 图纸按 16:9 整张放进可用区域（contain），不再被裁切 */
+  .stage-sheet > .world-scene,
+  .home-layout > .scene > .stage-sheet > .world-scene--home {
+    position: absolute;
+    inset: auto;
+    left: calc((100cqw - min(100cqw, 100cqh * 16 / 9)) * .5);
+    top: calc((100cqh - min(100cqh, 100cqw * 9 / 16)) * .5);
+    width: min(100cqw, 100cqh * 16 / 9);
+    height: min(100cqh, 100cqw * 9 / 16);
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    transform: none;
+    background: none;
+    z-index: 0;
+  }
+  .stage-sheet .art-stage,
+  :is(.page-stage, .scene) > .stage-sheet .world-scene .art-stage { height: 100%; aspect-ratio: auto; background: none; }
+
+  /* 圆点按图纸的 contain 区域对齐 */
+  .stage-sheet .stage-spots,
+  .home-layout > .scene .stage-sheet .stage-spots[data-art="blueprint"] {
+    --W: min(100cqw, calc(100cqh * var(--ratio)));
+    --H: min(100cqh, calc(100cqw / var(--ratio)));
+    --L: calc((100cqw - var(--W)) * .5);
+    --T: calc((100cqh - var(--H)) * .5);
+    display: block;
+  }
+  .stage-sheet .stage-spot,
+  .stage-sheet .stage-spot.is-left {
+    left: calc(var(--W) * var(--x) / 100);
+    top: calc(var(--H) * var(--y) / 100);
+    gap: 0;
+    padding: 6px;
+    transform: translate(-50%, -50%);
+  }
+  .stage-sheet .stage-spot::before { content: none; }
+  .stage-sheet .spot-pin {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    transform: none;
+    background: var(--bp-deep);
+    border: 1.5px solid var(--bp-line);
+    box-shadow: none;
+    color: var(--bp-line);
+    font: 600 12px/1 var(--font-num), var(--font-display);
+    transition: border-color .15s, color .15s, transform .15s;
+  }
+  .stage-sheet .spot-pin::after { border-radius: 50%; }
+  .stage-sheet .stage-spot.is-hot .spot-pin { background: var(--lamp); border-color: var(--lamp); color: #2a1a06; }
+  .stage-sheet .stage-spot:hover .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="1"]:is(:hover, :focus-visible)) .stage-spot[data-i="1"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="2"]:is(:hover, :focus-visible)) .stage-spot[data-i="2"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="3"]:is(:hover, :focus-visible)) .stage-spot[data-i="3"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="4"]:is(:hover, :focus-visible)) .stage-spot[data-i="4"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="5"]:is(:hover, :focus-visible)) .stage-spot[data-i="5"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="6"]:is(:hover, :focus-visible)) .stage-spot[data-i="6"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="7"]:is(:hover, :focus-visible)) .stage-spot[data-i="7"] .spot-pin,
+  :is(.page-stage, .scene):has(.stage-key[data-i="8"]:is(:hover, :focus-visible)) .stage-spot[data-i="8"] .spot-pin { border-color: var(--lamp); color: var(--lamp); transform: scale(1.18); }
+  .stage-sheet .stage-spot.is-hot:hover .spot-pin { color: #2a1a06; }
+
+  /* 图例：像图纸角上的部件表 */
+  .stage-legend {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    column-gap: 18px;
+    flex: none;
+    margin: 0;
+    padding: 10px 20px 14px;
+    list-style: none;
+    border-top: 1px solid var(--seam);
+    background: var(--bp-deep);
+  }
+  .home-layout > .scene > .stage-legend {
+    grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+    padding: 6px 0 0;
+    background: none;
+  }
+  .stage-key {
+    display: grid;
+    grid-template-columns: 24px minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 6px 4px;
+    border: 0;
+    border-bottom: 1px solid #9cc4ee1f;
+    border-radius: 0;
+    background: none;
+    color: var(--bone);
+    text-align: left;
+    cursor: pointer;
+  }
+  .key-no {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid var(--bp-line);
+    color: var(--bp-line);
+    font: 600 11px/1 var(--font-num), var(--font-display);
+  }
+  .stage-key strong { font-size: 14px; font-weight: 600; letter-spacing: .04em; white-space: nowrap; }
+  .stage-key small { justify-self: end; max-width: 100%; overflow: hidden; color: var(--bp-dim); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+  .stage-key:hover,
+  .stage-key:focus-visible { background: #12325a; outline: none; }
+  .stage-key:focus-visible { box-shadow: inset 0 0 0 1px var(--lamp-soft); }
+  .stage-key:hover .key-no,
+  .stage-key:focus-visible .key-no { border-color: var(--lamp); color: var(--lamp); }
+  .stage-key.is-hot .key-no { background: var(--lamp); border-color: var(--lamp); color: #2a1a06; }
+  .stage-key.is-hot small { color: var(--lamp-soft); }
+}

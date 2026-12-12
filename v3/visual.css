@@ -131,7 +131,7 @@ button:focus-visible,summary:focus-visible,a:focus-visible,[role="button"]:focus
 .art-stage { position:relative; aspect-ratio:16/9; background:#0c1b25; overflow:hidden; }
 .scene-picture { display:block; width:100%; height:100%; }
 .scene-picture img { display:block; width:100%; height:100%; object-fit:cover; }
-.scene > .world-scene--home { position:absolute; inset:0; z-index:-1; }
+.scene > .world-scene--home, .scene > .stage-sheet > .world-scene--home { position:absolute; inset:0; z-index:-1; }
 .world-scene--home .art-stage { height:100%; aspect-ratio:auto; }
 .world-scene--home .scene-picture img { object-position:56% center; }
 .world-scene--home figcaption { position:absolute; bottom:100px; right:16px; padding:5px 8px; background:#07121dcc; border:0; }
