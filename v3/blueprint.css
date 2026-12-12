@@ -154,9 +154,16 @@ button { border-radius: 2px; }
 .terminal-bars span { background: var(--lamp); }
 .terminal-radar { background-color: var(--bp-deep); }
 
+/* 小道具线稿：拖船、舰装模块、来信、荣誉章与图纸同一套描线，港灯色只点一处 */
+.prop-line { fill: none; stroke: var(--bp-line); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.prop-line .pf { fill: var(--bp-fill); }
+.prop-line .lit { fill: var(--lamp); stroke: var(--lamp); }
+.performing-ship.prop-line { filter: none; }
+
 /* ---------- 航站首屏：剖面图铺满画面 ---------- */
 .scene { background-color: transparent; }
 .scene-heading { background: #0f2a4cd9; border-left: 2px solid var(--lamp); }
+
 .scene-heading h1,
 .scene-heading p { text-shadow: none; }
 .world-scene--home { background: none; }
@@ -544,8 +551,3 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .district-blueprint .bp-shape { stroke-width: 2.5; }
 .district-blueprint .bp-dim { stroke-width: 1.5; }
 
-/* 小道具线稿：拖船、舰装模块、来信、荣誉章与图纸同一套描线，港灯色只点一处 */
-.prop-line { fill: none; stroke: var(--bp-line); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
-.prop-line .pf { fill: var(--bp-fill); }
-.prop-line .lit { fill: var(--lamp); stroke: var(--lamp); }
-.performing-ship.prop-line { filter: none; }
