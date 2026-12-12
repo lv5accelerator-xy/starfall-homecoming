@@ -1,53 +1,5 @@
 [
   {
-    "file": "orbital-dock.webp",
-    "width": 1280,
-    "height": 720,
-    "bytes": 195144,
-    "source": "exec-34b9d17a-e091-4f3a-8b7b-4e8d11f042d9.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
-    "file": "orbital-dock-mobile.webp",
-    "width": 640,
-    "height": 360,
-    "bytes": 60486,
-    "source": "exec-34b9d17a-e091-4f3a-8b7b-4e8d11f042d9.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
-    "file": "production-line.webp",
-    "width": 1280,
-    "height": 720,
-    "bytes": 228326,
-    "source": "production-line.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
-    "file": "production-line-mobile.webp",
-    "width": 640,
-    "height": 360,
-    "bytes": 69268,
-    "source": "production-line.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
-    "file": "ecology-greenhouse.webp",
-    "width": 1280,
-    "height": 720,
-    "bytes": 223608,
-    "source": "ecology-greenhouse.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
-    "file": "ecology-greenhouse-mobile.webp",
-    "width": 640,
-    "height": 360,
-    "bytes": 73174,
-    "source": "ecology-greenhouse.png",
-    "tool": "OpenAI Image Gen; original scene generated for this task"
-  },
-  {
     "file": "salvage-tug.webp",
     "width": 280,
     "height": 157,
@@ -78,33 +30,5 @@
     "bytes": 12992,
     "tool": "OpenAI Image Gen; original isolated prop sprite",
     "source": "exec-a3f0b7b9-8d28-4872-be97-a221a9d9d147.png"
-  },
-  {
-    "file": "resident-habitat-thumb.webp",
-    "width": 320,
-    "height": 180,
-    "bytes": 16282,
-    "source": "resident-habitat.webp; small completed-district thumbnail"
-  },
-  {
-    "file": "production-line-thumb.webp",
-    "width": 320,
-    "height": 180,
-    "bytes": 17088,
-    "source": "production-line.webp; small completed-district thumbnail"
-  },
-  {
-    "file": "voyage-bridge-thumb.webp",
-    "width": 320,
-    "height": 180,
-    "bytes": 10656,
-    "source": "voyage-bridge.webp; small completed-district thumbnail"
-  },
-  {
-    "file": "orbital-dock-thumb.webp",
-    "width": 320,
-    "height": 180,
-    "bytes": 15080,
-    "source": "orbital-dock.webp; small completed-district thumbnail"
   }
 ]

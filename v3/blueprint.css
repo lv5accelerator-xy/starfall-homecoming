@@ -529,3 +529,17 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .confirmation-core { background: var(--bp-deep); }
 .confirmation-core .port-blueprint { height: 100%; }
 .confirmation-core .bp-titleblock { display: none; }
+
+/* ---------- 收尾：船坞、产线、温室和街区缩略图也改为图纸 ---------- */
+.dockmap-blueprint .bp-lit,
+.productionmap-blueprint .bp-lit,
+.greenhousemap-blueprint .bp-lit,
+.district-blueprint .bp-lit { fill: #ffb85c40; }
+/* 没修好的港灯只留一个虚线灯位 */
+.dockmap-blueprint .port-light:not(.is-lit) .bp-lamp { fill: none; stroke: var(--bp-dim); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.dockmap-blueprint .port-light.is-lit .bp-lamp { filter: drop-shadow(0 0 6px var(--lamp)); }
+.productionmap-blueprint .machine-rotor[data-built="false"] .bp-shape { stroke: var(--bp-dim); stroke-dasharray: 7 6; }
+.map-research[data-done="true"] .bp-shape { stroke: var(--lamp-soft); }
+/* 街区缩略图：线条更细，三期工程的灯位在右下角 */
+.district-blueprint .bp-shape { stroke-width: 2.5; }
+.district-blueprint .bp-dim { stroke-width: 1.5; }
