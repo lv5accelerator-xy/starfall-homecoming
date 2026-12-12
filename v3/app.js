@@ -82,6 +82,8 @@
     signature = "",
     rebuilding = false,
     recentStory = null,
+    portBuilt = null,
+    portLit = null,
     lastReturnReport = loaded.report?.seconds >= 60 ? loaded.report : null,
     absence = null,
     toastTimer,
@@ -261,6 +263,7 @@
     if (target === "explore" && ["voyage", "residents", "archive"].includes(page) &&
       focusId && $("#main").contains(document.getElementById(focusId))) target = page;
     if (!V.reachable(state, target)) return;
+    if (target !== "explore") portBuilt = null;
     page = target;
     stageMode = desktopStage;
     exploreFocus = target === "explore" ? focusId || null : null;
@@ -288,7 +291,12 @@
     if (!state.starport) return "";
     const focus = D.PORT_FOCUSES.find((p) => p.id === state.council.priority);
     const facilities = E.portFacilities(state), nodes = facilities.filter(n => n.kind === "core"), activity = E.portActivity(state);
-    return `<section class="starport-overview" id="starport-overview" aria-label="星港总览"><div class="section-title"><h2>归航星港</h2><span>${state.epilogue.ending ? "居民开始新的日常" : `已接回 ${state.rescue.completed.length} / 3 支救援船队`}</span></div><div class="port-atlas" data-port-focus="${focus?.id || "none"}"><svg viewBox="0 0 600 ${state.epilogue.ending ? 420 : 310}" role="group" aria-label="星港建设示意图，亮起的节点表示已完成建设"><path class="atlas-orbit" d="M110 68 300 160 490 68M110 250 300 160 490 250"/>${nodes.map((n) => `<g transform="translate(${n.x} ${n.y})" class="atlas-node ${n.live ? "is-built" : ""}" data-port-node="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="42"/><path d="${n.shape}"/></g>`).join("")}${facilities.filter(n => n.kind !== "core").map(n => `<g class="atlas-extension ${n.live ? "is-built" : ""}" transform="translate(${n.x} ${n.y})" data-facility="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="22"/><path d="${n.shape}"/>${n.kind === "longterm" ? `<text y="36" text-anchor="middle" class="atlas-level">${n.level}/3</text>` : ""}</g>`).join("")}${activity.firstConvoy ? '<g class="atlas-regular-arrival" aria-label="第三章第一支船队已抵达"><path d="M239 235l8-12 8 12-8-3z"/></g>' : ""}${activity.residents ? '<g class="atlas-residents" aria-label="已抵达居民的共同值班"><circle cx="280" cy="191" r="3"/><circle cx="290" cy="195" r="3"/><path d="M280 196v7M290 200v7"/></g>' : ""}<g class="atlas-arrivals" aria-hidden="true">${state.rescue.completed.map((_, i) => `<path d="M${268 + i * 32} 235l8-12 8 12-8-3z"/>`).join("")}</g></svg><div class="atlas-caption"><strong>${focus ? focus.name : "第一束光已接通"}</strong><p>${focus ? focus.id === "reception" ? "轮班接待区与候泊联络围绕中枢展开。" : focus.id === "ecology" ? "两港种植记录在育种舱汇合，灯光按植物需要轮换。" : "每一段航路与交接记录都能找到来源。" : "每一次修复和建设，都会在这张图上留下变化。"}</p></div></div><div class="atlas-legend">${nodes.map((n) => `<button class="text-button" ${action("nav", "explore")} data-goal-focus="${n.live || n.id === "hub" ? n.target : "route-archive"}"><span class="atlas-dot ${n.live ? "is-built" : ""}"></span>${n.name}<small>${n.status || (n.live ? "已建成" : "待建设")}</small></button>`).join("")}</div><div class="facility-controls">${facilities.map(n => `<button class="text-button" ${action("port-region", n.id)}>查看${n.name}状态</button>`).join("")}</div><p class="port-activity">${activity.transport} · 已到港船队 ${Number(activity.firstConvoy) + activity.rescued} 支</p>${state.epilogue.ending ? `<button class="outline" ${action("nav", "explore")} data-goal-focus="resident-requests">看看居民的新委托</button>` : ""}</section>`;
+    // The region a repair just lit plays its light-up once, the next time this map is drawn.
+    if (portLit && portLit.drawnAt && Date.now() - portLit.drawnAt > 6000) portLit = null;
+    if (portLit) portLit.drawnAt ||= Date.now();
+    const lit = portLit ? ["atlas", "docking", "hub"][portLit.stage] : null;
+    const fresh = (id) => (id === lit ? " is-new" : "");
+    return `<section class="starport-overview" id="starport-overview" tabindex="-1" aria-label="星港总览"><div class="section-title"><h2>归航星港</h2><span>${state.epilogue.ending ? "居民开始新的日常" : `已接回 ${state.rescue.completed.length} / 3 支救援船队`}</span></div><div class="port-atlas${fresh("atlas")}" data-port-focus="${focus?.id || "none"}"><svg viewBox="0 0 600 ${state.epilogue.ending ? 420 : 310}" role="group" aria-label="星港建设示意图，亮起的节点表示已完成建设"><path class="atlas-orbit" d="M110 68 300 160 490 68M110 250 300 160 490 250"/>${nodes.map((n) => `<g transform="translate(${n.x} ${n.y})" class="atlas-node ${n.live ? "is-built" : ""}${fresh(n.id)}" data-port-node="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="42"/><path d="${n.shape}"/></g>`).join("")}${facilities.filter(n => n.kind !== "core").map(n => `<g class="atlas-extension ${n.live ? "is-built" : ""}${fresh(n.id)}" transform="translate(${n.x} ${n.y})" data-facility="${n.id}" data-built="${n.live}" ${action("port-region", n.id)} role="button" tabindex="0" aria-label="${n.name} · ${n.status}"><title>${n.name} · ${n.status}</title><rect class="map-hit-area" x="-56" y="-56" width="112" height="112" rx="56" style="fill:transparent;stroke:none"/><circle r="22"/><path d="${n.shape}"/>${n.kind === "longterm" ? `<text y="36" text-anchor="middle" class="atlas-level">${n.level}/3</text>` : ""}</g>`).join("")}${activity.firstConvoy ? '<g class="atlas-regular-arrival" aria-label="第三章第一支船队已抵达"><path d="M239 235l8-12 8 12-8-3z"/></g>' : ""}${activity.residents ? '<g class="atlas-residents" aria-label="已抵达居民的共同值班"><circle cx="280" cy="191" r="3"/><circle cx="290" cy="195" r="3"/><path d="M280 196v7M290 200v7"/></g>' : ""}<g class="atlas-arrivals" aria-hidden="true">${state.rescue.completed.map((_, i) => `<path d="M${268 + i * 32} 235l8-12 8 12-8-3z"/>`).join("")}</g></svg><div class="atlas-caption"><strong>${focus ? focus.name : "第一束光已接通"}</strong><p>${focus ? focus.id === "reception" ? "轮班接待区与候泊联络围绕中枢展开。" : focus.id === "ecology" ? "两港种植记录在育种舱汇合，灯光按植物需要轮换。" : "每一段航路与交接记录都能找到来源。" : "每一次修复和建设，都会在这张图上留下变化。"}</p></div></div><div class="atlas-legend">${nodes.map((n) => `<button class="text-button" ${action("nav", "explore")} data-goal-focus="${n.live || n.id === "hub" ? n.target : "route-archive"}"><span class="atlas-dot ${n.live ? "is-built" : ""}"></span>${n.name}<small>${n.status || (n.live ? "已建成" : "待建设")}</small></button>`).join("")}</div><div class="facility-controls">${facilities.map(n => `<button class="text-button" ${action("port-region", n.id)}>查看${n.name}状态</button>`).join("")}</div><p class="port-activity">${activity.transport} · 已到港船队 ${Number(activity.firstConvoy) + activity.rescued} 支</p>${state.epilogue.ending ? `<button class="outline" ${action("nav", "explore")} data-goal-focus="resident-requests">看看居民的新委托</button>` : ""}</section>`;
   }
   function showPortRegion(id) {
     const region = E.portFacilities(state).find(n => n.id === id);
@@ -958,6 +966,26 @@
       if (!panel.hidden) M.flag(panel, "data-enter", "true", 400);
     }
   }
+  const PORT_UNLOCKS = [
+    "航站页出现星港总览，开放「失落温室」航线，探索途中会遇到更多事件。",
+    "停泊区亮起，船可以在星港停靠下来。",
+    "归航中枢亮起，开放第二章的三处星域和星港工程。",
+  ];
+  function meter(label, have, need, hint) {
+    const pct = need ? Math.min(100, Math.floor((have / need) * 100)) : 100;
+    const gap = Math.max(0, need - have);
+    return `<div class="port-meter${gap ? "" : " is-ready"}"><div><span>${label}</span><strong>${number(Math.min(have, need))} / ${number(need)}</strong></div><div class="progress" role="progressbar" aria-label="${label}进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div><small>${gap ? `还差 ${number(gap)} · ${hint}` : "已备齐"}</small></div>`;
+  }
+  function portPanel() {
+    const port = D.PORT[state.starport];
+    const done = portBuilt !== null && D.PORT[portBuilt]
+      ? `<div class="port-built" role="status"><span class="port-progress">完工 · 第 ${portBuilt + 1} 期</span><h3>${D.PORT[portBuilt].name}</h3><p>${D.PORT[portBuilt].text}</p><p class="port-unlock">${PORT_UNLOCKS[portBuilt]}</p><button class="text-button" ${action("nav", "home")} data-goal-focus="starport-overview">去航站看星港</button></div>`
+      : "";
+    if (!port)
+      return `<section class="port-panel" id="port-panel" tabindex="-1">${done}<span class="port-progress">星港修复 ${state.starport} / ${D.PORT.length}</span><h2>这里终于可以成为家。</h2><p>归航星港已建成。远航星图已经开放，新的回信正在等待。</p></section>`;
+    const ready = state.cores >= port.cores && state.samples >= port.samples;
+    return `<section class="port-panel${ready ? " is-ready" : ""}" id="port-panel" tabindex="-1">${done}<span class="port-progress">星港修复 ${state.starport} / ${D.PORT.length}</span><h2>${port.name}</h2><div class="port-meters">${meter("星核", state.cores, port.cores, "跃迁获得")}${meter("样本", state.samples, port.samples, "探索带回")}</div><p class="port-unlock"><span>修好后</span>${PORT_UNLOCKS[state.starport]}</p><button class="${ready ? "primary" : "outline"}" ${action("port")} ${ready ? "" : "disabled"}>${ready ? `动工 · ${port.name}` : "材料还不够"}</button></section>`;
+  }
   function explore() {
     const port = D.PORT[state.starport];
     const groups = {
@@ -969,7 +997,7 @@
           return `<div class="mission-row" id="mission-${m.id}" tabindex="-1"><div><h3>${m.name}</h3><p>${m.detail}</p></div><div class="mission-metrics"><small>${duration(p.seconds)} · 分流 ${Math.round(p.diversion * 100)}%</small><p>成功率 ${Math.round(p.chance * 100)}%<br>成功回收 ${number(p.dust)} 星尘<br>${p.samples} 份样本</p></div><div class="row-action">${voyageComparison(m.id)}<button class="${m.chance < 1 ? "" : "outline"}" ${action("mission", m.id)} ${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? "disabled" : ""}>${m.chance < 1 ? "风险派遣" : "安全派遣"}</button></div></div>`;
         })
         .join("")}</section>
-      <section class="port-panel" id="port-panel" tabindex="-1"><span class="port-progress">星港修复 ${state.starport} / ${D.PORT.length}</span><h2>${port ? port.name : "这里终于可以成为家。"}</h2><p>${port ? `需要 ${port.cores} 星核与 ${port.samples} 份样本。你拥有 ${number(state.cores)} 星核与 ${number(state.samples)} 份样本。` : D.PORT.at(-1).text}</p>${port ? `<button class="outline" ${action("port")} ${state.cores >= port.cores && state.samples >= port.samples ? "" : "disabled"}>修复航站</button>` : "<p>归航星港已建成。远航星图已经开放，新的回信正在等待。</p>"}</section>
+      ${portPanel()}
 <section><div class="section-title"><h2>随舰装备</h2><small>${state.equipped.length} / 2 槽位 · 跃迁保留</small></div>${
         D.MODULES.filter((m) => state.modules[m.id])
           .map((m) => {
@@ -1230,6 +1258,7 @@
       state.cores,
       state.rebirths,
       state.starport,
+      portBuilt,
       state.chapter,
       state.campaign,
       state.council,
@@ -1681,7 +1710,7 @@
           `${D.MODULES.find((m) => m.id === id).name}已升至 ${state.modules[id]} 级。${state.equipped.includes(id) ? "舰装效果已生效。" : "可在随舰装备中替换装备。"}`,
         );
     } else if (kind === "port") {
-      if (E.repairPort(state)) {toast("航站的一盏灯，重新亮起了。");M.notice("lights","星港供电已接通",true);}
+      const stage = state.starport; if (E.repairPort(state)) {portBuilt = stage; portLit = { stage, drawnAt: 0 }; toast(`${D.PORT[stage].name}完工。`);M.notice("lights","星港供电已接通",true);}
     } else if (kind === "project") {
       if (E.buildProject(state, id)) {
         toast(`${D.PROJECTS.find((p) => p.id === id).name}已建成，永久效果已生效。`);
