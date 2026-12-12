@@ -62,5 +62,7 @@ assert.match(rules, /match \/seasonContributions\/\{seasonId\}\/players\/\{userI
 assert.match(rules, /allow write: if false;/);
 assert.match(server, /afterScore - beforeScore/);
 assert.match(server, /aggregateSeasonContribution/);
+assert.match(server, /RESERVED_TOTAL_IDS\.has\(event\.params\.seasonId\)\) return/, "season contributions must not aggregate into the long-term beacon document");
+assert.match(rules, /isKnownSeason\(\)/, "season contribution ids must be checked against real seasons");
 
 console.log("season ok: injectable dates, 14+7 phases, catch-up points, cosmetics, recurring fallback and server contract");
