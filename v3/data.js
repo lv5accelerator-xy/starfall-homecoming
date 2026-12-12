@@ -195,7 +195,20 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.32.0-preview.1",
+    GAME_VERSION: "3.33.0",
+    // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
+    RELEASE_NOTES: Object.freeze({
+      version: "3.33.0",
+      title: "灯下图纸",
+      items: Object.freeze([
+        "航站首屏换成星港剖面图纸；探索、远航、跃迁和档案改成星图、航线图和调查图，场景插画全部换成按进度点灯的图纸。",
+        "星港修复和远航工程会显示备料进度和完工记录，建成后星港图上对应的位置亮灯。",
+        "在港的人会随进度说话，也会托你办一件小事；办完提升信任，收到来信。三封信收齐后，这个人岗位旁的港灯会亮起来。",
+        "电脑和手机统一成新样式：图纸完整显示，图上只放编号，名称写在图下；手机上各页两边留出边距。",
+        "背景音乐切歌改为淡出淡入，曲名换成新的名字。",
+        "赛季贡献只计入当季，不再计入长期信标总数。",
+      ]),
+    }),
     PRESTIGE_DUST: 30000000,
     OFFLINE_SECONDS: 8 * 3600,
     MAX_NUMBER: 1e100,

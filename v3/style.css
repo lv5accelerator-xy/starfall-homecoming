@@ -328,7 +328,6 @@ footer span + span:before {
   position: relative;
   min-height: 580px;
   padding: 36px;
-  background-image: url("assets/salvage-orbit.webp");
   background-size: cover;
   background-position: center;
   display: flex;

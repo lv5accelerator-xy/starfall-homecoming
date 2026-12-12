@@ -2762,4 +2762,14 @@ test("resident trust: a full set of letters lights one harbor lamp, derived from
   const total = Object.values(D.RESIDENT_ASKS).flat().reduce((n, a) => n + a.reward, 0);
   assert.equal(total, 68, "all twelve asks together pay 68 samples");
 });
+test("version bump stays in step: update notes and every cache-busting query match GAME_VERSION", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  assert.equal(D.RELEASE_NOTES.version, D.GAME_VERSION);
+  assert.ok(D.RELEASE_NOTES.title && D.RELEASE_NOTES.items.length >= 1);
+  for (const item of D.RELEASE_NOTES.items) assert.ok(typeof item === "string" && item.length <= 120 && !/[<>]/.test(item), item);
+  const html = fs.readFileSync(path.join(__dirname, "../v3/index.html"), "utf8");
+  const versions = [...html.matchAll(/\?v=([^"']+)/g)].map((m) => m[1]);
+  assert.ok(versions.length >= 10, "index.html loads its scripts and styles with ?v=");
+  assert.deepEqual([...new Set(versions)], [D.GAME_VERSION], "browsers fetch this version's files, not a cached older build");
+});
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);

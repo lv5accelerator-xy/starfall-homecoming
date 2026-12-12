@@ -254,6 +254,7 @@
             `<tr><th scope="row">${label}<small data-timing-source="${id}"></small></th><td data-timing-active="${id}"></td><td data-timing-elapsed="${id}"></td></tr>`,
         )
         .join("")}</tbody></table></details>
+      ${D.RELEASE_NOTES ? `<details class="timing-panel release-notes" data-details-key="release-notes"><summary>${escape(D.RELEASE_NOTES.version)} 更新内容 · ${escape(D.RELEASE_NOTES.title)}</summary><ul>${D.RELEASE_NOTES.items.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></details>` : ""}
       <p><small>星骸归航 · 拾荒航线 ${D.GAME_VERSION} · 离线结算最多 ${D.OFFLINE_SECONDS / 3600} 小时。故事选择不会自动代选。</small></p>`,
     );
     updateNumbers();
