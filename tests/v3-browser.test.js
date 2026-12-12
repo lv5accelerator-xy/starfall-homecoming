@@ -588,6 +588,8 @@ async function run() {
         await page.locator("#settings-button").click();
         assert.ok(await page.locator("#dialog").isVisible());
         await page.keyboard.press("Escape");
+        // WebKit can finish closing the native dialog a frame after Escape; wait for it, then check.
+        await page.locator("#dialog").waitFor({ state: "hidden", timeout: 3000 }).catch(() => {});
         assert.equal(await page.locator("#dialog").isVisible(), false);
         assert.equal(await focusAfterClose(page, "settings-button"), "settings-button");
       },
@@ -3175,7 +3177,7 @@ async function run() {
       await ask.locator('[data-action="ask-claim"]').click();
       assert.match(await page.locator('#port-chatter .chatter-line').innerText(),/各起了个名字/);
       let saved=await read(page);
-      assert.equal(saved.samples,before+3);
+      assert.equal(saved.samples,before+D.RESIDENT_ASKS.home.find(a=>a.id==="readings").reward,"the ask pays its own listed reward");
       assert.deepEqual(saved.continuation.asks,{active:null,done:["home:readings"]});
       assert.equal(await ask.getAttribute("data-ask-state"),"offer");
       assert.match(await ask.innerText(),/旧航段的回声/);

@@ -3648,30 +3648,33 @@
   ];
 
   // 小请求：每人三件，按顺序托付。explore 计成功探索报告，jump 计跃迁次数。
+  // 小请求的回礼按同一条规则：探索请求每次约 1 份样本再加 2 份谢礼（need + 2），
+  // 跃迁请求要跑完一整个航次，固定 6 份。
   data.RESIDENT_ASKS = {
     home: [
-      { id: "readings", kind: "explore", need: 2, reward: 3, text: "把附近两段航线跑熟。我想知道新的读数长什么样。", thanks: "两段读数都齐了。我替它们各起了个名字。" },
-      { id: "echo", kind: "jump", need: 1, reward: 4, text: "下一次跃迁时，帮我听听旧航段的回声。", thanks: "回声比我记得的短。也许是我记得太久了。" },
+      { id: "readings", kind: "explore", need: 2, reward: 4, text: "把附近两段航线跑熟。我想知道新的读数长什么样。", thanks: "两段读数都齐了。我替它们各起了个名字。" },
+      { id: "echo", kind: "jump", need: 1, reward: 6, text: "下一次跃迁时，帮我听听旧航段的回声。", thanks: "回声比我记得的短。也许是我记得太久了。" },
       { id: "ledger", kind: "explore", need: 4, reward: 6, text: "泊位登记簿还空着几页。多带几份探索报告回来，我好填上。", thanks: "登记簿满了一页。第一行我留给了你。" },
     ],
     ayao: [
-      { id: "static", kind: "explore", need: 3, reward: 3, text: "频道里有三段杂音，我分不清是信号还是噪声。帮我再跑三次探索，对一对。", thanks: "三段都对上了。其中一段，是很久以前的问候。" },
-      { id: "reset", kind: "jump", need: 1, reward: 4, text: "跃迁之后频道会重置。下次跳的时候，帮我留意第一声回应。", thanks: "第一声是你的呼号。我记下来了。" },
-      { id: "callsigns", kind: "explore", need: 5, reward: 6, text: "我想把附近的呼号抄成一张表。还差五份报告。", thanks: "表抄好了，贴在频道旁边。新来的人不用再问。" },
+      { id: "static", kind: "explore", need: 3, reward: 5, text: "频道里有三段杂音，我分不清是信号还是噪声。帮我再跑三次探索，对一对。", thanks: "三段都对上了。其中一段，是很久以前的问候。" },
+      { id: "reset", kind: "jump", need: 1, reward: 6, text: "跃迁之后频道会重置。下次跳的时候，帮我留意第一声回应。", thanks: "第一声是你的呼号。我记下来了。" },
+      { id: "callsigns", kind: "explore", need: 5, reward: 7, text: "我想把附近的呼号抄成一张表。还差五份报告。", thanks: "表抄好了，贴在频道旁边。新来的人不用再问。" },
     ],
     grower: [
-      { id: "soil", kind: "explore", need: 2, reward: 3, text: "育种舱缺两种土样。下两次探索，帮我留意一下。", thanks: "两种土都收下了。苇的档案写过，它们要分开放。" },
-      { id: "repot", kind: "explore", need: 4, reward: 5, text: "第一批苗要换盆了。再带四份报告回来，我好挑最合适的土。", thanks: "换好了。根比我想的长。" },
-      { id: "season", kind: "jump", need: 1, reward: 5, text: "苗要一整个航次才长得稳。等你下次跃迁回来，我们一起看。", thanks: "长稳了。架子上那一盆，是给你留的。" },
+      { id: "soil", kind: "explore", need: 2, reward: 4, text: "育种舱缺两种土样。下两次探索，帮我留意一下。", thanks: "两种土都收下了。苇的档案写过，它们要分开放。" },
+      { id: "repot", kind: "explore", need: 4, reward: 6, text: "第一批苗要换盆了。再带四份报告回来，我好挑最合适的土。", thanks: "换好了。根比我想的长。" },
+      { id: "season", kind: "jump", need: 1, reward: 6, text: "苗要一整个航次才长得稳。等你下次跃迁回来，我们一起看。", thanks: "长稳了。架子上那一盆，是给你留的。" },
     ],
     qiyue: [
-      { id: "recheck", kind: "explore", need: 3, reward: 4, text: "这几段航路我要复核。帮我跑三次，读数交给我。", thanks: "三份读数和旧图对得上。我在旧图上签了名。" },
-      { id: "realign", kind: "jump", need: 1, reward: 4, text: "跃迁以后航图要重新对齐。下次跳完，把新航次的起点报给我。", thanks: "起点对上了。新人可以照着你的记录学。" },
-      { id: "second-light", kind: "explore", need: 5, reward: 6, text: "我想给新人多标一个灯位。还差五份读数做校准。", thanks: "第二个灯位标上了。以后谁都不用只信一盏灯。" },
+      { id: "recheck", kind: "explore", need: 3, reward: 5, text: "这几段航路我要复核。帮我跑三次，读数交给我。", thanks: "三份读数和旧图对得上。我在旧图上签了名。" },
+      { id: "realign", kind: "jump", need: 1, reward: 6, text: "跃迁以后航图要重新对齐。下次跳完，把新航次的起点报给我。", thanks: "起点对上了。新人可以照着你的记录学。" },
+      { id: "second-light", kind: "explore", need: 5, reward: 7, text: "我想给新人多标一个灯位。还差五份读数做校准。", thanks: "第二个灯位标上了。以后谁都不用只信一盏灯。" },
     ],
   };
 
   // 信任进度：办完一件请求，信任升一级，并收到一封来信。只记录关系，不加生产倍率。
+  // 三封信都收到后，星港图上这个人的岗位旁亮起一盏港灯，只是纪念，不加数值。
   data.RESIDENT_TRUST = {
     home: [
       { level: 1, title: "调度日志附页", text: "我把你的航迹标成了常客。系统里没有这一栏，我自己加的。" },

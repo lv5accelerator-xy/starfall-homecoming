@@ -302,7 +302,9 @@
   function chatterFigures() {
     return chatterPeople().map((p) => {
       const at = D.PORT_REGIONS.find((r) => r.id === p.node);
-      return `<g class="atlas-resident${p.fresh ? " has-news" : ""}${p.id === chatWith ? " is-open" : ""}" transform="translate(${at.x + 34} ${at.y - 30})" data-resident-figure="${p.id}" aria-hidden="true"><circle r="7"/><path d="M-6 15a6 6 0 0 1 12 0"/></g>`;
+      const lit = E.trustLamp(state, p.id);
+      const lamp = E.residentTrust(state, p.id) ? `<g class="atlas-trust-lamp${lit ? " is-lit" : ""}" transform="translate(${at.x + 56} ${at.y - 36}) scale(1.3)" data-trust-lamp="${p.id}" data-lit="${lit}" aria-hidden="true"><path d="M0 20V2M-5 20h10M-4 2h8"/><circle cy="-4" r="5"/></g>` : "";
+      return `<g class="atlas-resident${p.fresh ? " has-news" : ""}${p.id === chatWith ? " is-open" : ""}" transform="translate(${at.x + 34} ${at.y - 30})" data-resident-figure="${p.id}" aria-hidden="true"><circle r="7"/><path d="M-6 15a6 6 0 0 1 12 0"/></g>${lamp}`;
     }).join("");
   }
   function chatterSection() {
@@ -319,7 +321,7 @@
     const trust = E.residentTrust(state, person.id);
     if (!trust) return "";
     const pips = Array.from({ length: trust.total }, (_, i) => `<span class="trust-pip${i < trust.level ? " is-on" : ""}"></span>`).join("");
-    const hint = trust.level < trust.total ? `再办成一件请求，${person.name}会写信给你` : `${person.name}把你当成了自己人`;
+    const hint = trust.level < trust.total ? `再办成一件请求，${person.name}会写信给你` : `${person.name}把你当成了自己人，星港图上的港灯为你亮着`;
     const fresh = askThanks?.person === person.id && askThanks.letter;
     const letters = trust.letters.length ? `<details class="chatter-letters${fresh ? " is-fresh" : ""}"${fresh ? " open" : ""}><summary>${person.name}的来信 · ${trust.letters.length} 封</summary>${trust.letters.map((l) => `<article data-letter="${person.id}-${l.level}"><h4>${l.title}</h4><p>${l.text}</p></article>`).join("")}</details>` : "";
     return `<div class="chatter-trust" data-trust="${trust.level}"><span>信任</span><span class="trust-pips" role="img" aria-label="信任 ${trust.level} / ${trust.total}">${pips}</span><small>${hint}</small></div>${letters}`;
@@ -328,7 +330,7 @@
   function residentRoster() {
     const people = E.portChatter(state);
     if (!people.length) return "";
-    return `<section class="resident-roster" id="resident-roster" tabindex="-1" aria-label="在港的人"><h2>在港的人</h2><div class="roster-cards">${people.map((p) => { const trust = E.residentTrust(state, p.id); return `<article class="roster-card" data-resident-card="${p.id}">${V.portrait(p.id, p.name)}<div><h3>${p.name}</h3><small>${p.role}</small>${trust ? `${V.trustObjects(p.id, trust.letters)}<small class="roster-trust">信任 ${trust.level} / ${trust.total}${trust.level ? ` · 最近的信：${trust.letters[trust.letters.length - 1].title}` : ""}</small>` : ""}<p class="letter-text">「${p.line.text}」</p></div></article>`; }).join("")}</div></section>`;
+    return `<section class="resident-roster" id="resident-roster" tabindex="-1" aria-label="在港的人"><h2>在港的人</h2><div class="roster-cards">${people.map((p) => { const trust = E.residentTrust(state, p.id); return `<article class="roster-card" data-resident-card="${p.id}">${V.portrait(p.id, p.name)}<div><h3>${p.name}</h3><small>${p.role}</small>${trust ? `${V.trustObjects(p.id, trust.letters)}<small class="roster-trust">信任 ${trust.level} / ${trust.total}${trust.level ? ` · 最近的信：${trust.letters[trust.letters.length - 1].title}` : ""}${E.trustLamp(state, p.id) ? " · 港灯已亮" : ""}</small>` : ""}<p class="letter-text">「${p.line.text}」</p></div></article>`; }).join("")}</div></section>`;
   }
   // 小请求：接下、看进度、交付或放下，都在对话框下面完成。
   function chatterAsk(person) {

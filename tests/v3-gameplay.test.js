@@ -2694,7 +2694,8 @@ test("resident asks: one at a time, counted from acceptance, rewarded once and k
     assert.ok(D.PORT_CHATTER.some((c) => c.id === person), `${person} is a port resident`);
     assert.equal(list.length, 3);
     for (const a of list) {
-      assert.ok(["explore", "jump"].includes(a.kind)); assert.ok(a.need >= 1); assert.ok(a.reward >= 3 && a.reward <= 6);
+      assert.ok(["explore", "jump"].includes(a.kind)); assert.ok(a.need >= 1);
+      assert.equal(a.reward, a.kind === "jump" ? 6 : a.need + 2, `${person}:${a.id} follows the reward rule: explore need + 2, jump 6`);
       assert.ok(a.text && a.thanks);
     }
   }
@@ -2732,5 +2733,33 @@ test("resident trust: each finished ask raises trust, opens a letter and finally
     assert.equal(letters.length, D.RESIDENT_ASKS[person].length, `${person} has one letter per ask`);
     assert.ok(D.PORT_CHATTER.find((c) => c.id === person).lines.some((l) => l.when === `trust:${person}/3`), `${person} has a trusted line`);
   }
+});
+test("resident trust: a full set of letters lights one harbor lamp, derived from the save and worth no numbers", () => {
+  const s = ready();
+  s.starport = 3; s.chapter = ["relay"]; s.discoveries = 0; s.rebirths = 0;
+  const finish = (person) => {
+    const ask = E.residentAsk(s, person);
+    assert.ok(E.acceptAsk(s, person));
+    if (ask.kind === "jump") s.rebirths += ask.need; else s.discoveries += ask.need;
+    return E.claimAsk(s);
+  };
+  assert.equal(E.trustLamp(s, "home"), false);
+  assert.equal(E.trustLamp(s, "nobody"), false);
+  const rewards = [finish("home"), finish("home")];
+  assert.equal(E.trustLamp(s, "home"), false, "two letters are not enough");
+  assert.ok(!s.journal.some((l) => /港灯/.test(l.text)));
+  const before = { dust: s.dust, cores: s.cores, buildings: JSON.stringify(s.buildings), modules: JSON.stringify(s.modules) };
+  rewards.push(finish("home"));
+  assert.equal(E.trustLamp(s, "home"), true, "the third letter lights the lamp");
+  assert.equal(E.trustLamp(s, "ayao"), false, "the lamp belongs to one person");
+  assert.match(s.journal[0].text, /归航的岗位旁，港灯亮了/);
+  assert.deepEqual(rewards, D.RESIDENT_ASKS.home.map((a) => a.reward), "only the ask's own samples are paid");
+  assert.deepEqual({ dust: s.dust, cores: s.cores, buildings: JSON.stringify(s.buildings), modules: JSON.stringify(s.modules) }, before, "the lamp adds no dust, cores, ships or modules");
+  const save = JSON.stringify(s);
+  E.trustLamp(s, "home");
+  assert.equal(JSON.stringify(s), save, "reading the lamp never changes the save");
+  assert.equal(E.trustLamp(E.sanitize(JSON.parse(save), s.lastAt), "home"), true, "the lamp survives a reload");
+  const total = Object.values(D.RESIDENT_ASKS).flat().reduce((n, a) => n + a.reward, 0);
+  assert.equal(total, 68, "all twelve asks together pay 68 samples");
 });
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);
