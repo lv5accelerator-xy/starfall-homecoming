@@ -1327,6 +1327,8 @@
     if (rebuilding) return;
     if (!V.reachable(state, page)) page = "home";
     document.documentElement.dataset.surface = page;
+    // Chapter music follows the main story; it only changes song when the chapter does.
+    window.SalvageMusic?.setChapter?.(E.storyChapter(state));
     const goal = E.nextGoal(state);
     const tiers = [40, 120, 150, 600, 1500, 2400, 15000].map(
       (n) => state.run.dust >= n,

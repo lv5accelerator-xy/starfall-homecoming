@@ -676,19 +676,22 @@
       eta: 0,
     };
   }
+  // The main-story chapter the player is in, 1–6. Cheap enough to call on every render.
+  function storyChapter(s) {
+    return s.starport < D.PORT.length
+      ? 1
+      : s.chapter.length < D.PROJECTS.length
+        ? 2
+        : campaignMission(s)
+          ? 3
+          : councilMission(s)
+            ? 4
+            : s.rescue.protocol
+              ? 6
+              : 5;
+  }
   function routeArchive(s) {
-    const chapter =
-      s.starport < D.PORT.length
-        ? 1
-        : s.chapter.length < D.PROJECTS.length
-          ? 2
-          : campaignMission(s)
-            ? 3
-            : councilMission(s)
-              ? 4
-              : s.rescue.protocol
-                ? 6
-                : 5;
+    const chapter = storyChapter(s);
     const archive = {
       chapter,
       title: [
@@ -3472,6 +3475,7 @@
     campaignGoal,
     missionPrerequisite,
     routeArchive,
+    storyChapter,
     encounterCandidates,
     encounterOffer,
     chooseEncounter,

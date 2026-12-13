@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.33.0 "Blueprints by Lamplight" (灯下图纸)**
-Starport cross-section blueprints replace all scene illustrations; harbor repairs and voyage projects light up as they progress; residents in port now chat, ask small favours, build trust and send letters; desktop and phone share the new look; background music now crossfades. The six chapters, three endings, save structure 32 and the separation of v2/v3 storage are unchanged. See the [3.33.0 patch notes](patch-notes/v3-3.33.0.md) (Chinese).
+**v3 "Scavenger Route" (拾荒航线) 3.34.0 "Songs of Six Chapters" (六章航歌)**
+Each of the six main-story chapters now has its own background music, which follows the chapter you are in and crossfades when the chapter changes; the four earlier songs remain available as "Classic rotation" in the settings. The previous release, 3.33.0 "Blueprints by Lamplight" (灯下图纸), brought the starport blueprints and resident interactions. The six chapters, three endings, save structure 32 and the separation of v2/v3 storage are unchanged. See the [3.34.0](patch-notes/v3-3.34.0.md) and [3.33.0](patch-notes/v3-3.33.0.md) patch notes (Chinese).
 
 v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
 
