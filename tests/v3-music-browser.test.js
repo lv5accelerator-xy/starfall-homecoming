@@ -6,6 +6,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const http = require("node:http");
 const path = require("node:path");
+const D = require("../v3/data.js");
+const E = require("../v3/engine.js");
 
 const playwrightPath = process.env.CODEX_PLAYWRIGHT_PATH;
 assert.ok(playwrightPath, "CODEX_PLAYWRIGHT_PATH is required");
@@ -37,6 +39,9 @@ const server = http.createServer((request, response) => {
 
 const MUSIC_KEY = "stellarOutpostIdle_v3_music";
 const V3_KEY = "stellarOutpostIdleSave_v3";
+const CH1 = "chapter-1-harbor-light-unlit";
+// The four earlier songs in turn: the old default, now picked in settings as 旧曲轮播.
+const CLASSIC = { [MUSIC_KEY]: JSON.stringify({ enabled: true, track: "classic-playlist", volume: 0.22, sfx: true }) };
 
 async function main() {
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -72,20 +77,21 @@ async function main() {
   const music = (page) => page.evaluate(() => ({ prefs: SalvageMusic.prefs(), audio: SalvageMusic.state() }));
   const stored = (page, key) => page.evaluate((k) => localStorage.getItem(k), key);
 
-  await scenario("defaults: nothing loads before a gesture, first click starts the playlist from ../assets", null, async (page, { audioRequests }) => {
+  await scenario("defaults: nothing loads before a gesture, first click starts the current chapter's song from ../assets", null, async (page, { audioRequests }) => {
     let m = await music(page);
-    assert.deepEqual(m.prefs, { enabled: true, track: "playlist", volume: 0.22, sfx: true });
+    assert.deepEqual(m.prefs, { enabled: true, track: "chapter", volume: 0.22, sfx: true });
     assert.equal(m.audio.src, null, "no audio source before a gesture");
     assert.equal(audioRequests.length, 0, "no mp3 request on first paint");
     const button = page.locator("#music-button");
     assert.equal(await button.isHidden(), true, "first screen keeps its three controls");
     assert.equal(await button.getAttribute("aria-pressed"), "true");
-    assert.match(await button.getAttribute("aria-label"), /暂停背景音乐：残骸带上的星港/);
+    assert.match(await button.getAttribute("aria-label"), /暂停背景音乐：第一章 · 港灯未熄/);
     await page.locator("#main").click({ position: { x: 5, y: 5 } });
     assert.equal(await button.isVisible(), true, "toggle appears once music can play");
-    await page.waitForFunction(() => SalvageMusic.state().trackId === "outpost-beyond-orion");
+    await page.waitForFunction((id) => SalvageMusic.state().trackId === id, CH1);
     m = await music(page);
-    assert.match(m.audio.src, /^\.\.\/assets\/outpost-beyond-orion\.mp3/);
+    assert.equal(m.audio.chapter, 1, "a new game is in chapter one");
+    assert.match(m.audio.src, /^\.\.\/assets\/chapter-1-harbor-light-unlit\.mp3/);
     assert.equal(m.audio.volume, 0.22);
     assert.equal(await stored(page, MUSIC_KEY), null, "defaults are not written until changed");
   });
@@ -118,9 +124,9 @@ async function main() {
 
     await page.locator("#settings-button").click();
     const dialog = page.locator("#dialog");
-    assert.equal(await dialog.locator("#music-track").inputValue(), "playlist");
+    assert.equal(await dialog.locator("#music-track").inputValue(), "chapter");
     assert.equal(await dialog.locator("[data-music='volume-value']").innerText(), "22%");
-    assert.match(await dialog.locator("[data-music='now']").innerText(), /正在播放：残骸带上的星港/);
+    assert.match(await dialog.locator("[data-music='now']").innerText(), /正在播放：第一章 · 港灯未熄/);
     await dialog.locator("#music-track").selectOption("signal-at-kestrel-nine");
     await page.waitForFunction(() => SalvageMusic.state().trackId === "signal-at-kestrel-nine");
     await dialog.locator("#music-volume").fill("40");
@@ -143,7 +149,7 @@ async function main() {
     assert.deepEqual((await music(page)).prefs, { enabled: true, track: "signal-at-kestrel-nine", volume: 0.4, sfx: true });
   });
 
-  await scenario("playlist advances on track end; single-track selection repeats", null, async (page) => {
+  await scenario("classic rotation advances through the four earlier songs; single-track selection repeats", CLASSIC, async (page) => {
     const ended = async (expected) => {
       // Metadata releases the switch guard, exactly as a real track change does.
       await page.waitForFunction(() => document.getElementById("music-audio").readyState >= 1);
@@ -163,7 +169,7 @@ async function main() {
     assert.equal(await page.evaluate(() => document.getElementById("music-audio").hidden), true);
   });
 
-  await scenario("crossfade: the next song fades in while the last one fades out, then the old player is released", null, async (page) => {
+  await scenario("crossfade: the next song fades in while the last one fades out, then the old player is released", CLASSIC, async (page) => {
     await page.locator("#main").click({ position: { x: 5, y: 5 } });
     await page.waitForFunction(() => SalvageMusic.state().trackId === "outpost-beyond-orion" && document.getElementById("music-audio").readyState >= 1);
     await page.waitForFunction(() => !document.getElementById("music-audio").paused);
@@ -207,6 +213,74 @@ async function main() {
     const off = await page.evaluate(() => [...document.querySelectorAll("audio")].map((a) => a.paused));
     assert.deepEqual(off, [true, true], "both players stop when music is turned off");
     assert.equal((await music(page)).audio.fading, false);
+  });
+
+  await scenario("old default 'playlist' moves to chapter music; a picked song is kept", {
+    [MUSIC_KEY]: JSON.stringify({ enabled: true, track: "playlist", volume: 0.3, sfx: true }),
+  }, async (page) => {
+    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "chapter", volume: 0.3, sfx: true });
+  });
+
+  await scenario("settings list chapter music first, then the classic rotation, six chapter songs and four earlier songs", null, async (page) => {
+    await page.locator("#settings-button").click();
+    const select = page.locator("#dialog #music-track");
+    const top = await select.evaluate((el) => [...el.children].filter((c) => c.tagName === "OPTION").map((o) => [o.value, o.textContent]));
+    assert.deepEqual(top, [["chapter", "跟随章节"], ["classic-playlist", "旧曲轮播"]]);
+    const groups = await select.evaluate((el) => [...el.querySelectorAll("optgroup")].map((g) => [g.label, g.querySelectorAll("option").length]));
+    assert.deepEqual(groups, [["章节曲", 6], ["旧曲", 4]]);
+    assert.deepEqual(await page.evaluate(() => SalvageMusic.tracks.filter((t) => t.chapter).map((t) => t.chapter)), [1, 2, 3, 4, 5, 6]);
+  });
+
+  await scenario("a save in chapter two starts on chapter two's song", {
+    [V3_KEY]: JSON.stringify((() => { const s = E.createState(Date.now()); s.starport = D.PORT.length; return s; })()),
+  }, async (page, { audioRequests }) => {
+    assert.equal((await music(page)).audio.chapter, 2, "the game tells the player its chapter on render");
+    assert.equal(audioRequests.length, 0, "still nothing loads before a gesture");
+    await page.locator("#main").click({ position: { x: 5, y: 5 } });
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "chapter-2-twin-tower-echo");
+  });
+
+  // One repair away from finishing the starport, the end of chapter one.
+  const portReady = (() => {
+    const s = E.createState(Date.now());
+    Object.assign(s, { starport: D.PORT.length - 1, cores: 9, totalCores: 20, samples: 12, rebirths: 3, dust: 10000 });
+    Object.assign(s.run, { dust: 10000, routeChosen: true });
+    s.buildings.drone = 10;
+    return s;
+  })();
+  await scenario("chapter change: finishing the starport crossfades into chapter two; the song repeats within a chapter", { [V3_KEY]: JSON.stringify(portReady) }, async (page) => {
+    await page.locator("#main").click({ position: { x: 5, y: 5 } });
+    await page.waitForFunction((id) => SalvageMusic.state().trackId === id && !document.getElementById("music-audio").paused, CH1);
+    // Every render reports the same chapter again; that changes nothing.
+    await page.evaluate(() => SalvageMusic.setChapter(1));
+    assert.equal((await music(page)).audio.fading, false);
+    await page.locator('#navigation [data-action="nav"][data-id="explore"]').click();
+    await page.locator('#port-panel [data-action="port"]').click();
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "chapter-2-twin-tower-echo");
+    const change = await music(page);
+    assert.equal(change.audio.chapter, 2);
+    assert.equal(change.audio.fading, true, "a chapter change is a crossfade, not a cut");
+    const mid = await page.evaluate(() => new Promise((resolve) => setTimeout(() => {
+      const out = document.getElementById("music-audio-next");
+      resolve({ src: out.getAttribute("src"), volume: out.volume });
+    }, 1500)));
+    assert.match(mid.src, /chapter-1-harbor-light-unlit\.mp3/, "chapter one's song fades out");
+    assert.ok(mid.volume > 0.02 && mid.volume < 0.2, `fading over four seconds, not cut: ${mid.volume}`);
+    await page.waitForFunction(() => !SalvageMusic.state().fading, null, { timeout: 8000 });
+    // Within a chapter the song starts again instead of moving on.
+    await page.waitForFunction(() => document.getElementById("music-audio").readyState >= 1);
+    await page.evaluate(() => document.getElementById("music-audio").dispatchEvent(new Event("ended")));
+    const looped = (await music(page)).audio;
+    assert.equal(looped.trackId, "chapter-2-twin-tower-echo", "the chapter's song starts again");
+    assert.equal(looped.fading, true, "and loops with a crossfade");
+    // A song picked in settings stays put when the chapter changes.
+    await page.locator("#settings-button").click();
+    await page.locator("#music-track").selectOption("signal-at-kestrel-nine");
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "signal-at-kestrel-nine");
+    assert.equal(await page.evaluate(() => { SalvageMusic.setChapter(5); return SalvageMusic.state().trackId; }), "signal-at-kestrel-nine");
+    // Back to 跟随章节: the game's current chapter plays.
+    await page.locator("#music-track").selectOption("chapter");
+    await page.waitForFunction(() => SalvageMusic.state().trackId === "chapter-2-twin-tower-echo" && !SalvageMusic.state().fading, null, { timeout: 8000 });
   });
 
   await scenario("phone: compact music button fits the topbar without horizontal overflow", null, async (page) => {
@@ -289,14 +363,14 @@ async function main() {
     await page.locator("#music-volume").fill("22");
     await page.reload();
     await page.locator("#next-goal-title").waitFor();
-    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "playlist", volume: 0.22, sfx: true });
+    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "chapter", volume: 0.22, sfx: true });
   });
 
   await scenario("corrupt music preference falls back to defaults", { [MUSIC_KEY]: "{bad json" }, async (page) => {
-    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "playlist", volume: 0.22, sfx: true });
+    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "chapter", volume: 0.22, sfx: true });
   });
   await scenario("out-of-range music preference is clamped", { [MUSIC_KEY]: JSON.stringify({ enabled: "yes", track: "<script>", volume: 9 }) }, async (page) => {
-    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "playlist", volume: 1, sfx: true });
+    assert.deepEqual((await music(page)).prefs, { enabled: true, track: "chapter", volume: 1, sfx: true });
   });
 
   console.log(`v3 music browser ok: ${checks} scenarios`);

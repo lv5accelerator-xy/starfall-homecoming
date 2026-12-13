@@ -3,22 +3,36 @@
   'use strict';
   const KEY = 'stellarOutpostIdle_v3_music';
   const LEGACY_SAVE = 'stellarOutpostIdleSave_v1';
-  const PLAYLIST = 'playlist';
+  // Modes: the current chapter's song (default), or the four earlier songs in turn.
+  // 'playlist' was the old default in v2 and v3, so a saved 'playlist' moves to chapter music.
+  const CHAPTER = 'chapter';
+  const PLAYLIST = 'classic-playlist';
   // Same files and loop points as the v2 player (shared at ../assets/); ids stay so saved choices carry over.
-  const TRACKS = Object.freeze([
-    Object.freeze({ id: 'outpost-beyond-orion', title: '残骸带上的星港', src: '../assets/outpost-beyond-orion.mp3?v=2.0.0', loopStart: 0.2, endTrim: 3.7 }),
-    Object.freeze({ id: 'outpost-beyond-orion-2', title: '残骸带·静默航线', src: '../assets/outpost-beyond-orion-2.mp3?v=2.0.0', loopStart: 0.1, endTrim: 2.6 }),
-    Object.freeze({ id: 'signal-at-kestrel-nine', title: '灯塔九号的信号', src: '../assets/signal-at-kestrel-nine.mp3?v=2.0.0', loopStart: 0.7, endTrim: 0 }),
-    Object.freeze({ id: 'signal-at-kestrel-nine-2', title: '灯塔九号·深空回声', src: '../assets/signal-at-kestrel-nine-2.mp3?v=2.0.0', loopStart: 0.7, endTrim: 2 }),
-  ]);
-  const DEFAULTS = Object.freeze({ enabled: true, track: PLAYLIST, volume: 0.22, sfx: true });
+  const CLASSIC = [
+    { id: 'outpost-beyond-orion', title: '残骸带上的星港', src: '../assets/outpost-beyond-orion.mp3?v=2.0.0', loopStart: 0.2, endTrim: 3.7 },
+    { id: 'outpost-beyond-orion-2', title: '残骸带·静默航线', src: '../assets/outpost-beyond-orion-2.mp3?v=2.0.0', loopStart: 0.1, endTrim: 2.6 },
+    { id: 'signal-at-kestrel-nine', title: '灯塔九号的信号', src: '../assets/signal-at-kestrel-nine.mp3?v=2.0.0', loopStart: 0.7, endTrim: 0 },
+    { id: 'signal-at-kestrel-nine-2', title: '灯塔九号·深空回声', src: '../assets/signal-at-kestrel-nine-2.mp3?v=2.0.0', loopStart: 0.7, endTrim: 2 },
+  ];
+  // One song per main-story chapter. endTrim skips the quiet tail each file ends on.
+  const CHAPTERS = [
+    { id: 'chapter-1-harbor-light-unlit', chapter: 1, title: '第一章 · 港灯未熄', loopStart: 0, endTrim: 1 },
+    { id: 'chapter-2-twin-tower-echo', chapter: 2, title: '第二章 · 双塔回声', loopStart: 0, endTrim: 1.4 },
+    { id: 'chapter-3-white-noise-sea', chapter: 3, title: '第三章 · 白噪声海', loopStart: 0.5, endTrim: 0.7 },
+    { id: 'chapter-4-names-on-the-list', chapter: 4, title: '第四章 · 名单上的名字', loopStart: 0, endTrim: 1.9 },
+    { id: 'chapter-5-section-by-section', chapter: 5, title: '第五章 · 逐段确认', loopStart: 0, endTrim: 1 },
+    { id: 'chapter-6-address-for-the-future', chapter: 6, title: '第六章 · 给未来的地址', loopStart: 0, endTrim: 0.6 },
+  ].map(t => ({ ...t, src: `../assets/${t.id}.mp3?v=1` }));
+  const TRACKS = Object.freeze([...CHAPTERS, ...CLASSIC].map(t => Object.freeze(t)));
+  const CLASSIC_IDS = CLASSIC.map(t => t.id);
+  const DEFAULTS = Object.freeze({ enabled: true, track: CHAPTER, volume: 0.22, sfx: true });
 
   function normalize(raw) {
     const track = String(raw?.track ?? '');
     const volume = Number(raw?.volume);
     return {
       enabled: raw?.enabled !== false,
-      track: track === PLAYLIST || TRACKS.some(t => t.id === track) ? track : DEFAULTS.track,
+      track: track === CHAPTER || track === PLAYLIST || TRACKS.some(t => t.id === track) ? track : DEFAULTS.track,
       volume: Number.isFinite(volume) ? Math.min(1, Math.max(0, volume)) : DEFAULTS.volume,
       sfx: raw?.sfx !== false,
     };
@@ -57,7 +71,10 @@
   const canFade = (() => { try { spare.volume = 0.5; const ok = Math.abs(spare.volume - 0.5) < 0.01; spare.volume = 1; return ok; } catch (_) { return false; } })();
   const CROSSFADE_MS = 4000; // song to song in the playlist, or a repeated song looping
   const PICK_FADE_MS = 1500; // a track picked in settings
-  let index = prefs.track === PLAYLIST ? 0 : TRACKS.findIndex(t => t.id === prefs.track);
+  let chapter = 1;
+  const chapterIndex = () => TRACKS.findIndex(t => t.chapter === chapter);
+  const classicIndex = () => TRACKS.findIndex(t => t.id === CLASSIC_IDS[0]);
+  let index = prefs.track === CHAPTER ? chapterIndex() : prefs.track === PLAYLIST ? classicIndex() : TRACKS.findIndex(t => t.id === prefs.track);
   let switching = false;
   let unlocked = false;
   let fade = null; // { out, started, ms, timer }
@@ -123,7 +140,14 @@
     if (audio.readyState >= 1 && audio.currentTime < current().loopStart) audio.currentTime = current().loopStart;
     if (audio.paused) audio.play().catch(() => { /* Playback can still be blocked; the next gesture retries. */ });
   }
-  const nextIndex = () => (prefs.track === PLAYLIST ? index + 1 : TRACKS.findIndex(t => t.id === prefs.track));
+  function nextIndex() {
+    if (prefs.track === CHAPTER) return chapterIndex();
+    if (prefs.track !== PLAYLIST) return TRACKS.findIndex(t => t.id === prefs.track);
+    const at = CLASSIC_IDS.indexOf(current().id);
+    return TRACKS.findIndex(t => t.id === CLASSIC_IDS[(at + 1) % CLASSIC_IDS.length]);
+  }
+  // The index a mode or song choice starts on, without advancing a playlist.
+  const startIndex = () => (prefs.track === PLAYLIST ? (CLASSIC_IDS.includes(current().id) ? index : classicIndex()) : nextIndex());
   function advance() {
     if (switching) return;
     crossfade(nextIndex(), CROSSFADE_MS);
@@ -180,10 +204,25 @@
   }
   function select(value) {
     const requested = String(value || '');
-    if (requested !== PLAYLIST && !TRACKS.some(t => t.id === requested)) return;
+    if (requested !== CHAPTER && requested !== PLAYLIST && !TRACKS.some(t => t.id === requested)) return;
     prefs.track = requested;
-    if (requested !== PLAYLIST && TRACKS[index]?.id !== requested) crossfade(TRACKS.findIndex(t => t.id === requested), PICK_FADE_MS);
+    const target = startIndex();
+    if (target !== index) {
+      if (audio.dataset.trackId) crossfade(target, PICK_FADE_MS); else index = target;
+    }
     play(); persist(); render();
+  }
+  // Called by the game on every render. Only a real chapter change switches the song,
+  // with the same long crossfade as song to song, so small scenes never cut the music.
+  function setChapter(value) {
+    const next = Math.min(6, Math.max(1, Math.trunc(Number(value)) || 1));
+    if (next === chapter) return;
+    chapter = next;
+    if (prefs.track !== CHAPTER || index === chapterIndex()) return;
+    // Before the first gesture nothing has loaded; just aim at the right song.
+    if (!audio.dataset.trackId) { index = chapterIndex(); render(); return; }
+    crossfade(chapterIndex(), CROSSFADE_MS);
+    play(); render();
   }
   function setVolume(percent, save) {
     const value = Number(percent);
@@ -194,8 +233,10 @@
     render();
   }
   function panel() {
-    const options = [[PLAYLIST, '自动轮播'], ...TRACKS.map(t => [t.id, t.title])]
-      .map(([id, title]) => `<option value="${id}">${title}</option>`).join('');
+    const option = ([id, title]) => `<option value="${id}">${title}</option>`;
+    const options = [[CHAPTER, '跟随章节'], [PLAYLIST, '旧曲轮播']].map(option).join('')
+      + `<optgroup label="章节曲">${CHAPTERS.map(t => option([t.id, t.title])).join('')}</optgroup>`
+      + `<optgroup label="旧曲">${CLASSIC.map(t => option([t.id, t.title])).join('')}</optgroup>`;
     return `<fieldset class="reading-settings music-settings"><legend>背景音乐</legend>
       <div><button class="outline" type="button" data-music="toggle" aria-pressed="${prefs.enabled}"><span aria-hidden="true">♫</span> <span data-music-label>${prefs.enabled ? '音乐开' : '音乐关'}</span></button>
         <button class="outline" type="button" data-music="sfx" aria-pressed="${prefs.sfx}">${prefs.sfx ? '按键音效开' : '按键音效关'}</button></div>
@@ -265,8 +306,8 @@
 
   render();
   window.SalvageMusic = Object.freeze({
-    panel, render, toggle, select, tone,
+    panel, render, toggle, select, tone, setChapter,
     tracks: TRACKS, prefs: () => ({ ...prefs }),
-    state: () => ({ trackId: audio.dataset.trackId || null, paused: audio.paused, volume: audio.volume, src: audio.getAttribute('src'), fading: Boolean(fade) }),
+    state: () => ({ trackId: audio.dataset.trackId || null, paused: audio.paused, volume: audio.volume, src: audio.getAttribute('src'), fading: Boolean(fade), chapter }),
   });
 })();

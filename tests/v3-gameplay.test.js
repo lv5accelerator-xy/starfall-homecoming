@@ -2772,4 +2772,13 @@ test("version bump stays in step: update notes and every cache-busting query mat
   assert.ok(versions.length >= 10, "index.html loads its scripts and styles with ?v=");
   assert.deepEqual([...new Set(versions)], [D.GAME_VERSION], "browsers fetch this version's files, not a cached older build");
 });
+test("chapter music: storyChapter names the same chapter as the archive at every stage, without changing the save", () => {
+  const stages = [[E.createState(1000, 42), 1], [chapterReady(), 2], [thirdChapterReady(), 3], [fourthChapterReady(), 4], [fifthChapterReady(), 5], [sixthChapterReady(), 6], [completedMainStory(), 6]];
+  for (const [s, expected] of stages) {
+    const save = JSON.stringify(s);
+    assert.equal(E.storyChapter(s), expected);
+    assert.equal(E.routeArchive(s).chapter, expected, "music and the archive agree on the chapter");
+    assert.equal(JSON.stringify(s), save, "reading the chapter never changes the save");
+  }
+});
 console.log(`v3 gameplay ok: ${checks} behavioral checks`);
