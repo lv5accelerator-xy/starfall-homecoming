@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.34.0 "Songs of Six Chapters" (六章航歌)**
-Each of the six main-story chapters now has its own background music, which follows the chapter you are in and crossfades when the chapter changes; the four earlier songs remain available as "Classic rotation" in the settings. The previous release, 3.33.0 "Blueprints by Lamplight" (灯下图纸), brought the starport blueprints and resident interactions. The six chapters, three endings, save structure 32 and the separation of v2/v3 storage are unchanged. See the [3.34.0](patch-notes/v3-3.34.0.md) and [3.33.0](patch-notes/v3-3.33.0.md) patch notes (Chinese).
+**v3 "Scavenger Route" (拾荒航线) 3.34.1 "Showing the Way" (开局引路)**
+The goal bar guides the first ten minutes better: while the first exploration ship is out it points to a quick expansion or research, after the first story it suggests two more explorations, and expansion goals prefer one you can finish soon. The previous release, 3.34.0 "Songs of Six Chapters" (六章航歌), gave each of the six chapters its own background music. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.34.1 notes](patch-notes/v3-3.34.1.md) and [3.34.0 notes](patch-notes/v3-3.34.0.md).
 
 v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
 

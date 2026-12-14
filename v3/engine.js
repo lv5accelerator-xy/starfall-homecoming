@@ -2743,6 +2743,81 @@
     return { completed: steps.filter(Boolean).length, total: 5,
       feedback: !steps[0] ? "扫描信标开始回收" : !steps[1] ? "扫描已收到 · 下一步建造无人机" : !steps[2] ? "无人机已生产 · 下一步选择航线" : !steps[3] ? "航线已确认 · 扩建并完成首次探索" : "首次归航已记录 · 积累能量，准备首次跃迁" };
   }
+  // Short-horizon helpers for the opening: prefer a step that finishes soon over a
+  // better-payback step that leaves the player waiting for minutes.
+  const QUICK_GOAL_SECONDS = 90;
+  function roughTime(seconds) {
+    const n = Math.max(0, Math.ceil(seconds));
+    return n < 60 ? `${n} 秒` : `${Math.ceil(n / 60)} 分钟`;
+  }
+  function researchOrMilestoneGoal(s, quick = QUICK_GOAL_SECONDS) {
+    const researchGoal = D.RESEARCH.find(
+      (r) => !has(s, r.id) && s.run.dust >= r.unlock,
+    );
+    if (researchGoal)
+      return {
+        title: `研究${researchGoal.name}`,
+        detail: researchGoal.detail,
+        action: "fleet",
+        label: "前往研究",
+        focus: `research-${researchGoal.id}`,
+        value: s.dust,
+        target: researchGoal.cost,
+        eta: incomeEta(s, Math.max(0, researchGoal.cost - s.dust)),
+        research: true,
+      };
+    const milestones = D.BUILDINGS.filter((b) => unlocked(s, b))
+      .map((b) => {
+        const target = D.MILESTONES.find((n) => n > s.buildings[b.id]);
+        if (!target) return null;
+        const preview = purchaseImpact(s, b.id, target - s.buildings[b.id]);
+        return preview.count && preview.delta > 0
+          ? { b, target, preview }
+          : null;
+      })
+      .filter(Boolean);
+    const wait = (m) => m.preview.wait ?? Infinity;
+    const soon = milestones
+      .filter((m) => wait(m) <= quick)
+      .sort((a, b) => (a.preview.payback ?? Infinity) - (b.preview.payback ?? Infinity));
+    const pick = soon[0] || milestones.sort((a, b) => wait(a) - wait(b))[0];
+    if (!pick) return null;
+    const { b, target, preview } = pick;
+    return {
+      title: `${b.name}达到 ${target} 艘`,
+      detail:
+        "完成这段扩建，本设施产量翻倍。购买前可以比较实际增产与回本时间。",
+      action: "fleet",
+      label: "扩建舰队",
+      focus: `building-${b.id}`,
+      value: s.buildings[b.id],
+      target,
+      eta: preview.wait,
+    };
+  }
+  // First voyage only: after the hospital ship, point to the two open routes once each
+  // so the player learns that exploring again pays (samples, then a chance at gear).
+  function firstRunExploreGoal(s) {
+    if (s.rebirths > 0 || !s.lore.length || s.mission || s.result || s.discoveries >= 3) return null;
+    if (s.run.dust < 600 || s.atlas.active || s.expeditions.active || reviewBusy(s) || rawRate(s) === 0) return null;
+    const open = missionOptions(s).map((m) => m.id);
+    const pick = s.discoveries <= 1 && open.includes("belt") ? "belt"
+      : open.includes("echo") ? "echo" : open.includes("belt") ? "belt" : null;
+    if (!pick) return null;
+    const m = byId(D.MISSIONS, pick);
+    return {
+      title: pick === "belt" ? `再派一次探索：${m.name}` : `试一次风险探索：${m.name}`,
+      detail: pick === "belt"
+        ? "安全航程，带回星尘和修复航站要用的样本。探索期间舰队照常生产。"
+        : "失败只损失分流时间；成功有机会带回第一件舰装。",
+      action: "explore",
+      label: "派遣探索",
+      focus: `mission-${pick}`,
+      value: 0,
+      target: 1,
+      eta: 0,
+    };
+  }
   function nextGoal(s) {
     if (s.result)
       return {
@@ -2856,7 +2931,13 @@
         target: 1,
         eta: 0,
       };
-    if (!s.lore.length && s.mission)
+    if (!s.lore.length && s.mission) {
+      const left = Math.max(0, s.mission.end - s.clock);
+      const growth = researchOrMilestoneGoal(s, left);
+      const buildingId = growth?.focus?.startsWith("building-") && growth.focus.slice(9);
+      const affordable = buildingId && s.dust >= buildingCost(s, buildingId);
+      if (left > 30 && growth && ((growth.eta !== null && growth.eta < left) || affordable))
+        return { ...growth, detail: `探索船约 ${roughTime(left)}后带回第一段故事。等待期间先完成这一步：${growth.detail}` };
       return {
         title: "等待第一艘探索船归航",
         detail: "舰队仍在生产。归航后，你将决定第一段故事的去向。",
@@ -2865,8 +2946,10 @@
         focus: "active-mission",
         value: Math.max(0, s.clock - s.mission.start),
         target: s.mission.seconds,
-        eta: Math.max(0, s.mission.end - s.clock),
+        eta: left,
+        etaExact: true,
       };
+    }
     if (prestigeGain(s) > 0)
       return {
         title: "开启下一航次",
@@ -2897,48 +2980,12 @@
             s.samples >= stage.samples ? "现在可以修复" : "探索归航后收集样本",
         };
     }
-    const researchGoal = D.RESEARCH.find(
-      (r) => !has(s, r.id) && s.run.dust >= r.unlock,
-    );
-    if (researchGoal)
-      return {
-        title: `研究${researchGoal.name}`,
-        detail: researchGoal.detail,
-        action: "fleet",
-        label: "前往研究",
-        focus: `research-${researchGoal.id}`,
-        value: s.dust,
-        target: researchGoal.cost,
-        eta: incomeEta(s, Math.max(0, researchGoal.cost - s.dust)),
-      };
-    const milestones = D.BUILDINGS.filter((b) => unlocked(s, b))
-      .map((b) => {
-        const target = D.MILESTONES.find((n) => n > s.buildings[b.id]);
-        if (!target) return null;
-        const preview = purchaseImpact(s, b.id, target - s.buildings[b.id]);
-        return preview.count && preview.delta > 0
-          ? { b, target, preview }
-          : null;
-      })
-      .filter(Boolean)
-      .sort(
-        (a, b) =>
-          (a.preview.payback ?? Infinity) - (b.preview.payback ?? Infinity),
-      );
-    if (milestones.length) {
-      const { b, target, preview } = milestones[0];
-      return {
-        title: `${b.name}达到 ${target} 艘`,
-        detail:
-          "完成这段扩建，本设施产量翻倍。购买前可以比较实际增产与回本时间。",
-        action: "fleet",
-        label: "扩建舰队",
-        focus: `building-${b.id}`,
-        value: s.buildings[b.id],
-        target,
-        eta: preview.wait,
-      };
-    }
+    const growth = researchOrMilestoneGoal(s);
+    const nextExplore = firstRunExploreGoal(s);
+    if (growth?.research) return growth;
+    // Exploring is optional: an expansion that is nearly paid for still comes first.
+    if (nextExplore && !(growth && growth.eta !== null && growth.eta <= 30)) return nextExplore;
+    if (growth) return growth;
     return {
       title: "积累下一次跃迁的能量",
       detail: "扩建、研究或离线等待。达到目标后可以换来永久能力。",

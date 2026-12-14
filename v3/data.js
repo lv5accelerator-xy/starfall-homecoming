@@ -195,15 +195,16 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.34.0",
+    GAME_VERSION: "3.34.1",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.34.0",
-      title: "六章航歌",
+      version: "3.34.1",
+      title: "开局引路",
       items: Object.freeze([
-        "六章主线各有一首新的背景音乐，默认跟着你所在的章节播放。",
-        "进入新的章节时，音乐用 4 秒淡出淡入换成新一章的曲子；同一章里不会换歌。",
-        "设置里可以改回旧曲轮播，或单独选任何一首章节曲和旧曲。",
+        "第一艘探索船在外时，目标栏会先带你扩建或研究，不再只让你干等。",
+        "第一段故事之后，目标栏会提醒你再去寂静残骸带和裂隙回声各探索一次；都只是建议，快要买得起的扩建会排在前面。",
+        "扩建目标优先选一分半钟内能完成的那一项，不再指向要等好几分钟的目标。",
+        "等待时间写明只按现在的产量估算，边建边等会更快；探索船归航时间照实显示。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
