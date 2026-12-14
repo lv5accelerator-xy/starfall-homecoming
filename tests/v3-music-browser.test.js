@@ -350,7 +350,7 @@ async function main() {
     assert.deepEqual(await tones(page), [], "effects off: settings click is silent");
     const sfx = page.locator("#dialog [data-music='sfx']");
     assert.equal(await sfx.getAttribute("aria-pressed"), "false");
-    assert.equal(await sfx.innerText(), "按键音效关");
+    assert.equal(await sfx.innerText(), "音效关");
     await sfx.click();
     assert.equal(await sfx.getAttribute("aria-pressed"), "true");
     assert.deepEqual(await tones(page), [520], "turning effects on gives a confirmation tone");
@@ -364,6 +364,36 @@ async function main() {
     await page.reload();
     await page.locator("#next-goal-title").waitFor();
     assert.deepEqual((await music(page)).prefs, { enabled: true, track: "chapter", volume: 0.22, sfx: true });
+  });
+
+  await scenario("key moments: short motifs for discovery, permanent builds and chapter changes; silent before a click and when effects are off", { [V3_KEY]: JSON.stringify(portReady) }, async (page) => {
+    await withRecorder(page);
+    await page.reload();
+    await page.locator("#next-goal-title").waitFor();
+    assert.equal(await page.evaluate(() => SalvageMusic.cue("discovery", true)), false, "nothing sounds before the first click");
+    assert.equal(await page.evaluate(() => window.__audioContexts), 0);
+    await page.locator("#main").click({ position: { x: 5, y: 5 } });
+    await page.evaluate(() => SalvageMotion.notice("discovery", "重要发现已永久归档", true));
+    assert.deepEqual(await tones(page), [523, 659, 784], "discovery motif");
+    await page.evaluate(() => SalvageMotion.notice("arrival", "回收物已送达"));
+    assert.equal((await tones(page)).length, 3, "a second cue right after is skipped");
+    await page.waitForTimeout(450);
+    await page.evaluate(() => SalvageMotion.notice("build", "设备已激活"));
+    assert.equal((await tones(page)).length, 3, "ordinary purchases stay quiet");
+    await page.evaluate(() => SalvageMotion.notice("build", "永久工程已经接通", true));
+    assert.deepEqual((await tones(page)).slice(3), [440, 554, 659], "permanent build motif");
+    await page.waitForTimeout(450);
+    await page.locator('#navigation [data-action="nav"][data-id="explore"]').click();
+    await page.locator('#port-panel [data-action="port"]').click();
+    await page.waitForFunction(() => SalvageMusic.state().chapter === 2);
+    const chime = await page.evaluate(() => window.__tones.filter((t) => t.type === "sine").map((t) => t.f));
+    assert.deepEqual(chime, [392, 494, 587, 784], "entering chapter two chimes once");
+    await page.locator("#settings-button").click();
+    await page.locator("#dialog [data-music='sfx']").click();
+    const before = (await tones(page)).length;
+    await page.waitForTimeout(450);
+    assert.equal(await page.evaluate(() => SalvageMusic.cue("jump", true)), false, "effects off: no motifs");
+    assert.equal((await tones(page)).length, before);
   });
 
   await scenario("corrupt music preference falls back to defaults", { [MUSIC_KEY]: "{bad json" }, async (page) => {
