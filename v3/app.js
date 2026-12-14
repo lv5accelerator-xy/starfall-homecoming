@@ -1186,7 +1186,9 @@
           ? "现在可以处理"
           : goal.eta === null
             ? `还需扫描约 ${Math.ceil(Math.max(0, goal.target - goal.value) / E.scanValue(state))} 次，或先启动生产`
-            : `按现有舰队，约 ${duration(goal.eta)}`);
+            : goal.etaExact || goal.eta <= 60
+              ? `约 ${duration(goal.eta)}`
+              : `只按现在的产量约 ${duration(goal.eta)}，边建边等会更快`);
     document.querySelectorAll("[data-goal-value]").forEach((el) => {
       el.textContent = number(Math.min(goal.value, goal.target));
     });

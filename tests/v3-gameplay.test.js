@@ -464,8 +464,45 @@ test("unclaimed reports outrank construction, routes and jumps, and every next g
   assert.equal(E.nextGoal(s).action, "explore");
   s.lore = [{ story: "hospital", choice: "preserve" }];
   s.research = D.RESEARCH.map((r) => r.id);
+  s.discoveries = 1;
+  assert.match(E.nextGoal(s).focus, /^building-/, "an expansion that is already paid for comes before optional exploring");
+  s.dust = 0;
+  assert.equal(E.nextGoal(s).focus, "mission-belt");
+  s.discoveries = 2;
+  assert.equal(E.nextGoal(s).focus, "mission-echo");
+  s.discoveries = 3;
   assert.match(E.nextGoal(s).focus, /^building-/);
   assert.ok(Number.isFinite(E.nextGoal(s).eta));
+});
+test("opening goals keep the player busy while the first ship is out and prefer quick milestones", () => {
+  const s = ready();
+  s.research = D.RESEARCH.map((r) => r.id);
+  s.dust = 0;
+  assert.ok(E.startMission(s, "wreck"));
+  assert.equal(E.nextGoal(s).focus, "active-mission", "nothing affordable yet: show the trip");
+  s.dust = 2000;
+  const waiting = E.nextGoal(s);
+  assert.match(waiting.focus, /^building-/, "unspent dust during the wait points to expansion");
+  assert.match(waiting.detail, /探索船约 .+后带回第一段故事/);
+  s.dust = 0;
+  assert.equal(E.nextGoal(s).etaExact, true, "the trip's countdown is exact, not a production estimate");
+  s.dust = 2000;
+  s.clock = s.mission.end - 20;
+  assert.equal(E.nextGoal(s).focus, "active-mission", "in the last 30 s the return stays in view");
+  const later = ready();
+  later.lore = [{ story: "hospital", choice: "preserve" }];
+  later.research = D.RESEARCH.map((r) => r.id);
+  later.discoveries = 3;
+  later.dust = 0;
+  const goal = E.nextGoal(later);
+  assert.match(goal.focus, /^building-/);
+  const quick = D.BUILDINGS.filter((b) => E.buildingCost(later, b.id) < Infinity)
+    .map((b) => {
+      const target = D.MILESTONES.find((n) => n > later.buildings[b.id]);
+      return target && E.purchaseImpact(later, b.id, target - later.buildings[b.id]);
+    })
+    .filter((p) => p && p.count && p.delta > 0 && p.wait !== null && p.wait <= 90);
+  if (quick.length) assert.ok(goal.eta <= 90, "a milestone reachable within 90 s is preferred");
 });
 test("local milestone timings distinguish visible and offline seconds, record once and survive a jump and reload", () => {
   const s = E.createState(0);
@@ -2612,7 +2649,9 @@ test("v3.12 core-loop objectives point to route, voyage and report controls", ()
   assert.equal(E.nextGoal(s).focus, "route-choices");
   E.chooseRoute(s, "explore"); s.research = ["laser"];
   assert.equal(E.nextGoal(s).focus, "mission-wreck");
-  E.startMission(s, "wreck"); assert.equal(E.nextGoal(s).focus, "active-mission");
+  E.startMission(s, "wreck"); assert.equal(E.nextGoal(s).focus, "research-panels");
+  const spare = [s.dust, s.research]; s.dust = 0; s.research = D.RESEARCH.map((r) => r.id);
+  assert.equal(E.nextGoal(s).focus, "active-mission"); [s.dust, s.research] = spare;
   E.advance(s, s.lastAt + s.mission.seconds * 1000);
   assert.equal(E.nextGoal(s).focus, "report");
 });
