@@ -72,6 +72,7 @@
   const CROSSFADE_MS = 4000; // song to song in the playlist, or a repeated song looping
   const PICK_FADE_MS = 1500; // a track picked in settings
   let chapter = 1;
+  let chapterKnown = false;
   const chapterIndex = () => TRACKS.findIndex(t => t.chapter === chapter);
   const classicIndex = () => TRACKS.findIndex(t => t.id === CLASSIC_IDS[0]);
   let index = prefs.track === CHAPTER ? chapterIndex() : prefs.track === PLAYLIST ? classicIndex() : TRACKS.findIndex(t => t.id === prefs.track);
@@ -186,7 +187,7 @@
     }
     for (const button of document.querySelectorAll('[data-music="sfx"]')) {
       button.setAttribute('aria-pressed', String(prefs.sfx));
-      button.textContent = prefs.sfx ? '按键音效开' : '按键音效关';
+      button.textContent = prefs.sfx ? '音效开' : '音效关';
     }
     for (const select of document.querySelectorAll('[data-music="track"]')) if (select.value !== prefs.track) select.value = prefs.track;
     const percent = Math.round(prefs.volume * 100);
@@ -216,7 +217,10 @@
   // with the same long crossfade as song to song, so small scenes never cut the music.
   function setChapter(value) {
     const next = Math.min(6, Math.max(1, Math.trunc(Number(value)) || 1));
-    if (next === chapter) return;
+    if (next === chapter) { chapterKnown = true; return; }
+    // The first report after loading a save only says where the player is; a real change chimes.
+    if (chapterKnown && next > chapter) cue('chapter', true);
+    chapterKnown = true;
     chapter = next;
     if (prefs.track !== CHAPTER || index === chapterIndex()) return;
     // Before the first gesture nothing has loaded; just aim at the right song.
@@ -239,7 +243,7 @@
       + `<optgroup label="旧曲">${CLASSIC.map(t => option([t.id, t.title])).join('')}</optgroup>`;
     return `<fieldset class="reading-settings music-settings"><legend>背景音乐</legend>
       <div><button class="outline" type="button" data-music="toggle" aria-pressed="${prefs.enabled}"><span aria-hidden="true">♫</span> <span data-music-label>${prefs.enabled ? '音乐开' : '音乐关'}</span></button>
-        <button class="outline" type="button" data-music="sfx" aria-pressed="${prefs.sfx}">${prefs.sfx ? '按键音效开' : '按键音效关'}</button></div>
+        <button class="outline" type="button" data-music="sfx" aria-pressed="${prefs.sfx}">${prefs.sfx ? '音效开' : '音效关'}</button></div>
       <label for="music-track">曲目</label><select id="music-track" data-music="track">${options}</select>
       <label for="music-volume">音量（音乐与音效） <output data-music="volume-value" for="music-volume">${Math.round(prefs.volume * 100)}%</output></label>
       <input id="music-volume" data-music="volume" type="range" min="0" max="100" step="1" value="${Math.round(prefs.volume * 100)}">
@@ -248,23 +252,52 @@
 
   // Button tones, synthesised like the v2 station's (no audio files). Created on first click only.
   let tones = null;
-  function tone(frequency, duration = 0.032, volume = 0.011) {
+  function tone(frequency, duration = 0.032, volume = 0.011, delay = 0, wave = 'triangle') {
     if (!prefs.sfx || prefs.volume <= 0) return;
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       tones ||= new Ctx();
       if (tones.state === 'suspended') tones.resume().catch(() => {});
-      const osc = tones.createOscillator(), gain = tones.createGain(), now = tones.currentTime;
+      const osc = tones.createOscillator(), gain = tones.createGain(), now = tones.currentTime + delay;
       // Scaled by the shared volume slider; at the default 22% this equals the v2 level.
       const level = Math.max(0.0002, volume * (prefs.volume / DEFAULTS.volume));
-      osc.type = 'triangle';
+      osc.type = wave;
       osc.frequency.value = frequency;
       gain.gain.setValueAtTime(level, now);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain); gain.connect(tones.destination);
       osc.start(now); osc.stop(now + duration);
     } catch (_) { /* Sound is optional. */ }
+  }
+  // Key moments get a short synthesised motif on top of the button tone; same switch and volume.
+  const CUES = Object.freeze({
+    departure: [392, 523],
+    arrival: [659, 523],
+    return: [659, 523],
+    research: [587, 784],
+    build: [440, 554, 659],
+    discovery: [523, 659, 784],
+    honor: [523, 659, 784, 1047],
+    jump: [262, 392, 523, 784],
+    chapter: [392, 494, 587, 784],
+  });
+  const QUIET_UNLESS_IMPORTANT = new Set(['build']);
+  let lastCue = 0;
+  function cue(kind, important = false) {
+    const notes = CUES[kind];
+    if (!notes || document.hidden || (QUIET_UNLESS_IMPORTANT.has(kind) && !important)) return false;
+    // Nothing sounds before the player has touched the page (browsers block it anyway).
+    if (!unlocked || !prefs.sfx || prefs.volume <= 0) return false;
+    const now = Date.now();
+    const busy = now - lastCue < 400;
+    if (busy && kind !== 'chapter') return false;
+    lastCue = now;
+    const start = busy ? 0.45 : 0.03;
+    const step = kind === 'chapter' ? 0.16 : kind === 'jump' ? 0.07 : 0.1;
+    const wave = kind === 'chapter' ? 'sine' : 'triangle';
+    notes.forEach((frequency, i) => tone(frequency, kind === 'chapter' ? 0.5 : 0.22, 0.016, start + i * step, wave));
+    return true;
   }
   function buttonTone(button) {
     if (!button || button.disabled || button.getAttribute('aria-disabled') === 'true') return;
@@ -306,7 +339,7 @@
 
   render();
   window.SalvageMusic = Object.freeze({
-    panel, render, toggle, select, tone, setChapter,
+    panel, render, toggle, select, tone, cue, setChapter,
     tracks: TRACKS, prefs: () => ({ ...prefs }),
     state: () => ({ trackId: audio.dataset.trackId || null, paused: audio.paused, volume: audio.volume, src: audio.getAttribute('src'), fading: Boolean(fade), chapter }),
   });

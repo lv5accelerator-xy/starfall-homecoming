@@ -50,6 +50,7 @@
   }
   // A short nonmodal cue never takes focus or waits before applying an action.
   function notice(kind, label, important=false) {
+    window.SalvageMusic?.cue?.(kind, important);
     dismiss();if(root.dataset.motion==='off'||document.hidden)return;
     const resources=document.querySelector('.resources');
     if(GAIN.includes(kind))flag(resources,'data-bump','gain',900);else if(SPEND.includes(kind))flag(resources,'data-bump','spend',700);
