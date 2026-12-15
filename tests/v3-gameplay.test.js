@@ -485,7 +485,7 @@ test("opening goals keep the player busy while the first ship is out and prefer 
   assert.match(waiting.focus, /^building-/, "unspent dust during the wait points to expansion");
   assert.match(waiting.detail, /探索船约 .+后带回第一段故事/);
   s.dust = 0;
-  assert.equal(E.nextGoal(s).etaExact, true, "the trip's countdown is exact, not a production estimate");
+  assert.ok(!E.nextGoal(s).estimate, "the trip's countdown is exact, not a production estimate");
   s.dust = 2000;
   s.clock = s.mission.end - 20;
   assert.equal(E.nextGoal(s).focus, "active-mission", "in the last 30 s the return stays in view");
@@ -503,6 +503,34 @@ test("opening goals keep the player busy while the first ship is out and prefer 
     })
     .filter((p) => p && p.count && p.delta > 0 && p.wait !== null && p.wait <= 90);
   if (quick.length) assert.ok(goal.eta <= 90, "a milestone reachable within 90 s is preferred");
+});
+test("starport repair goals send the player exploring when samples are short", () => {
+  const s = ready();
+  s.research = D.RESEARCH.map((r) => r.id);
+  s.lore = [{ story: "hospital", choice: "preserve" }];
+  s.discoveries = 3;
+  s.rebirths = 1;
+  s.starport = 1;
+  const stage = D.PORT[1];
+  s.cores = stage.cores;
+  s.samples = stage.samples - 3;
+  s.dust = 0;
+  const short = E.nextGoal(s);
+  assert.equal(short.focus, "mission-belt", "short on samples: point at a safe trip, not a locked button");
+  assert.match(short.detail, /还差 3 份样本/);
+  assert.ok(E.startMission(s, "belt"));
+  const out = E.nextGoal(s);
+  assert.equal(out.focus, "active-mission");
+  assert.ok(!out.estimate);
+  assert.equal(out.eta, s.mission.end - s.clock);
+  s.mission = null;
+  s.samples = stage.samples;
+  const repair = E.nextGoal(s);
+  assert.equal(repair.focus, "port-panel");
+  assert.equal(repair.eta, 0);
+  s.cores = stage.cores - 1;
+  s.samples = 0;
+  assert.notEqual(E.nextGoal(s).focus, "mission-belt", "without the cores the samples are not the next step");
 });
 test("local milestone timings distinguish visible and offline seconds, record once and survive a jump and reload", () => {
   const s = E.createState(0);
@@ -931,7 +959,13 @@ test("chapter three requires a deliberate preparation and previews real time, di
   assert.equal(E.startMission(s, "white-noise"), false);
   assert.equal(E.prepareMission(s, "false-beacon", "supply"), false);
   assert.equal(E.prepareMission(s, "white-noise", "unknown"), false);
+  const unprepared = E.nextGoal(s);
   assert.ok(E.prepareMission(s, "white-noise", "supply"));
+  const prepared = E.nextGoal(s);
+  assert.ok(unprepared.title.startsWith("准备") && prepared.title.startsWith("派遣"));
+  assert.notEqual(prepared.label, unprepared.label, "once a plan is chosen the goal button says to dispatch, not to prepare again");
+  assert.match(prepared.detail, /准备方案已选好/);
+  assert.equal(prepared.focus, unprepared.focus);
   assert.equal(s.dust, before.dust);
   assert.deepEqual(E.sanitize(s, s.lastAt), s);
   assert.ok(E.startMission(s, "white-noise"));

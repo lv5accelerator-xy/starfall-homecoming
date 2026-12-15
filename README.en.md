@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.35.0 "Harbor Light Echoes" (港灯回响)**
-Key moments now have short sound cues: ships departing and returning, major discoveries, research, permanent builds, honors, jumps and entering a new chapter. One "Sound effects" switch in the settings covers button tones and cues. The previous release, 3.34.1 "Showing the Way" (开局引路), made the goal bar guide the first ten minutes better. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.35.0 notes](patch-notes/v3-3.35.0.md) and [3.34.1 notes](patch-notes/v3-3.34.1.md).
+**v3 "Scavenger Route" (拾荒航线) 3.35.1 "Mid-game Guidance" (中段引路)**
+When a starport repair is short of samples, the goal bar now sends you exploring; once a chapter-three or chapter-four voyage has a plan, it takes you straight to dispatch; and every ship countdown shows its exact time. The previous release, 3.35.0 "Harbor Light Echoes" (港灯回响), added sound cues for key moments. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.35.1 notes](patch-notes/v3-3.35.1.md) and [3.35.0 notes](patch-notes/v3-3.35.0.md).
 
 v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
 
