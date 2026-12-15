@@ -19,9 +19,9 @@ assert.ok(base.pathname.endsWith("/"), "PUBLIC_GAME_URL must end with /");
 const root = path.resolve(__dirname, "..");
 const output = process.env.PUBLIC_AUDIT_DIR || path.join(root, "public-audit", engineName);
 fs.mkdirSync(output, { recursive: true });
-// Public path -> reviewed source path. The site root is the v3 forwarder; v2 is published as v2.html.
-const sources = { "index.html": "site/index.html", "v2.html": "index.html" };
-const files = ["index.html", "v2.html", "styles.css", "game.js", "game-math.js", "v2-systems.js", "legacy-systems.js", "firebase-config.js", "cloud-save.js", ...["index.html", "style.css", "data.js", "engine.js", "storage.js", "app.js"].map(x => "v3/" + x)];
+// Public path -> reviewed source path. The site root and the retired v2.html are both forwarders to v3.
+const sources = { "index.html": "site/index.html", "v2.html": "site/v2.html" };
+const files = ["index.html", "v2.html", "firebase-config.js", ...["index.html", "style.css", "data.js", "engine.js", "storage.js", "app.js"].map(x => "v3/" + x)];
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 const result = { engine: engineName, expectedVersion: D.GAME_VERSION, referenceSha: process.env.RELEASE_SOURCE_SHA || null, publicUrl: base.href, assets: [], flows: [], canonicalSnapshots: 0, notes: [] };
 
@@ -121,29 +121,6 @@ async function run() {
   }
   try {
     for (const width of [1280, 375]) {
-      await flow("v2-fresh-" + width, { width, height: 900 }, new URL("v2.html", base).href, null, async (page, reload) => {
-        await page.waitForFunction(() => Boolean(window.StellarOutpostCloudBridge));
-        // Release notes appear first. The timed announcement is above the
-        // tutorial (z-index 295 vs 250), so handle it before that lower layer.
-        // Wait for actual UI state, with no fixed delay or forced click.
-        const startup = ["patch-notes-close", "communication-close", "tutorial-skip"], closed = [];
-        for (const id of startup) {
-          await page.locator("#" + id).waitFor({ state: "visible" });
-          await page.locator("#" + id).click(); closed.push(id);
-          assert.equal(await page.locator("#" + id).isVisible(), false, id + " really closed");
-        }
-        assert.deepEqual([...closed].sort(), [...startup].sort(), "all fresh v2 startup modals closed through UI");
-        assert.equal(await page.evaluate(() => StellarOutpostCloudBridge.gameVersion), "2.3.0");
-        const before = await page.evaluate(() => StellarOutpostCloudBridge.createSnapshot().dust);
-        const scan = page.locator("#collect-button");
-        await scan.click();
-        assert.ok(await page.evaluate(n => StellarOutpostCloudBridge.createSnapshot().dust > n, before), "real v2 click adds dust");
-        await page.waitForFunction(() => JSON.parse(localStorage.getItem("stellarOutpostIdleSave_v1") || "null")?.dust > 0);
-        await reload();
-        assert.ok(await page.evaluate(() => StellarOutpostCloudBridge.createSnapshot().dust > 0));
-        assert.equal(await page.evaluate(() => localStorage.getItem("stellarOutpostIdleSave_v3")), null);
-        assert.equal(await page.evaluate(() => Object.keys(globalThis.STELLAR_FIREBASE_CONFIG).length), 0);
-      });
       await flow("v3-fresh-" + width, { width, height: 900 }, new URL("v3/", base).href, null, async (page, reload) => {
         await page.locator("#next-goal-title").waitFor();
         assert.equal(await page.evaluate(() => SalvageData.GAME_VERSION), D.GAME_VERSION);
@@ -190,7 +167,7 @@ async function run() {
         assert.equal(again.samples, fixture.state.samples, "reload does not replay awards");
       });
     }
-    assert.equal(result.flows.length, 7, "four fresh viewport flows and three ending UI restores must all run");
+    assert.equal(result.flows.length, 5, "two fresh v3 viewport flows and three ending UI restores must all run");
     console.log(`PUBLIC_RESULT: ${files.length} exact target runtime hashes, ${result.flows.length} browser flows, ${result.canonicalSnapshots} unique canonical v3.11–v3.23 snapshots, 0 failed/0 skipped; ${engineName}`);
   } finally { await browser.close(); }
 }

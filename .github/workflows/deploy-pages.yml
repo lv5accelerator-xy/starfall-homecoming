@@ -56,14 +56,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site/assets
-          # v3 is the main game: the site root forwards to /v3/, v2 stays readable at /v2.html.
+          # v3 is the only game: the site root and the retired /v2.html both forward to /v3/.
           cp site/index.html _site/index.html
-          cp index.html _site/v2.html
-          cp styles.css game.js game-math.js v2-systems.js legacy-systems.js _site/
+          cp site/v2.html _site/v2.html
           cp -R assets/. _site/assets/
           cp -R v3 _site/v3
 
-          for optional_file in firebase-config.js cloud-save.js; do
+          for optional_file in firebase-config.js; do
             if [[ -f "$optional_file" ]]; then
               cp "$optional_file" _site/
             fi

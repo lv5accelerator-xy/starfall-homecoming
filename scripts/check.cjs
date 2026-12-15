@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 //   node scripts/check.cjs --quick  everyday changes: syntax, lint, every pure-Node test and one
 //                                   eighth of the v3 browser flows (needs Playwright for that part;
 //                                   without it the browser part is reported as skipped, never passed).
-//   node scripts/check.cjs          full check before merging: everything, including v2 browser tests.
+//   node scripts/check.cjs          full check before merging: everything, including every v3 browser shard.
 const quick = process.argv.includes('--quick');
 let browser = true;
 if (!process.env.CODEX_PLAYWRIGHT_PATH) {
@@ -23,8 +23,7 @@ if (!process.env.CODEX_PLAYWRIGHT_PATH) {
     browser = false;
   }
 }
-const scripts = ['game.js','game-math.js','cloud-save.js','v2-systems.js','legacy-systems.js',
-  'v3/data.js','v3/engine.js','v3/storage.js','v3/visuals.js','v3/motion.js','v3/music.js','v3/cloud-core.js','v3/cloud.js','v3/app.js'];
+const scripts = ['v3/data.js','v3/engine.js','v3/storage.js','v3/visuals.js','v3/motion.js','v3/music.js','v3/cloud-core.js','v3/cloud.js','v3/app.js'];
 const tests = fs.readdirSync(path.join(root,'tests')).filter(file => file.endsWith('.test.js')).sort();
 if (!tests.length) throw new Error('No test scripts discovered');
 
