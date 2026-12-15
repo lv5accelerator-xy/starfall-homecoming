@@ -145,6 +145,8 @@ button { border-radius: 2px; }
 }
 .dial-track { stroke: #3d669080; }
 .dial-core { background: var(--bp-paper); color: var(--bp-deep); box-shadow: inset 0 0 0 2px var(--bp-dim); }
+/* The dial face is light paper: keep the % sign in the dial ink, not the page's muted small-text colour. */
+.dial-core small { color: inherit; }
 .terminal-card { background: var(--bp-deep); box-shadow: none; }
 .terminal-card:hover:not(:disabled) { background: #12325a; }
 .terminal-title strong { text-shadow: none; }
