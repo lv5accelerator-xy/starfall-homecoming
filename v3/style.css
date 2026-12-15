@@ -2047,3 +2047,16 @@ summary { padding-block:10px; cursor:pointer; }
 .harbor-ships > h3 small, .ship-log summary { color:var(--muted, #9fb0b6); font-weight:400; }
 .ship-log article { padding:12px 0; border-bottom:1px solid #293b44; }
 .ship-log article p { margin:4px 0 0; }
+
+/* Playtest feedback (settings) */
+.feedback-settings label { display: block; margin: 14px 0 6px; font-size: .9rem; color: var(--text); }
+.feedback-settings select, .feedback-settings textarea, .feedback-settings .feedback-fields input {
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; border: 1px solid var(--line); border-radius: 4px;
+  padding: 10px; background: var(--surface); color: var(--text); font: inherit;
+}
+.feedback-settings textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+.feedback-settings .feedback-check { display: flex; align-items: center; gap: 8px; color: var(--muted); }
+.feedback-settings .feedback-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0 12px; }
+.feedback-settings .feedback-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.feedback-settings .feedback-actions p { flex-basis: 100%; }
+.feedback-settings [data-feedback-note] { color: var(--amber); }

@@ -195,15 +195,15 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.37.0",
+    GAME_VERSION: "3.38.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.37.0",
-      title: "来港的船",
+      version: "3.38.0",
+      title: "试玩反馈",
       items: Object.freeze([
-        "选定结局后，六艘船会陆续来到星港，每艘都带着一封信，信里的话随你选的结局不同。",
-        "船靠港后会一直等你，不会离开；接待完一艘，大约十五分钟后下一艘到。",
-        "可以简单接待收下来信，也可以花一些星尘和样本整备接待，多留下一件纪念物和一封回信。",
+        "设置里新增「试玩反馈」：卡住、觉得慢、看不懂，或者喜欢哪里，都可以直接写给开发者。",
+        "提交需要先用 Google 登录（和云存档同一个账号）；不想登录也可以复制文字，用别的方式发出。",
+        "可以选择附上当前进度，方便开发者知道你玩到了哪里；不会发送邮箱。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,

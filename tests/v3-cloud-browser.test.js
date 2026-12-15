@@ -48,6 +48,24 @@ const cloud = {
     return { revision: actual + 1 };
   },
   remove(id) { if (this.fail) return { error: this.fail }; this.docs.delete(id); return {}; },
+  // Mirrors the create rule for /feedback in firestore.rules (createdAt is the server timestamp the adapter adds).
+  feedbacks: [], feedbackFail: null,
+  feedback(payload) {
+    if (this.feedbackFail) return { error: this.feedbackFail };
+    const keys = ["userId", "userEmail", "playerName", "gameVersion", "category", "message", "contact", "status"];
+    assert.deepEqual(Object.keys(payload).sort(), [...keys].sort(), "feedback fields must match firestore.rules");
+    const chars = (v) => [...v].length;
+    for (const key of keys) assert.equal(typeof payload[key], "string", `${key} is a string`);
+    assert.ok(chars(payload.userEmail) <= 254);
+    assert.ok(chars(payload.playerName) >= 1 && chars(payload.playerName) <= 24);
+    assert.ok(chars(payload.gameVersion) <= 20);
+    assert.ok(["bug", "balance", "experience", "suggestion", "other"].includes(payload.category));
+    assert.ok(chars(payload.message) >= 10 && chars(payload.message) <= 2000);
+    assert.ok(chars(payload.contact) <= 120);
+    assert.equal(payload.status, "new");
+    this.feedbacks.push(payload);
+    return {};
+  },
 };
 
 // Stand-in for Firebase: auth survives reloads like Firebase's own persistence does.
@@ -68,6 +86,7 @@ const FAKE_ADAPTER = () => {
     commit: async (id, expected, payload) => (await call("commit", id, expected, payload)).revision,
     remove: async (id) => { await call("remove", id); },
     readLegacy: async (id) => (await call("readLegacy", id)).doc,
+    sendFeedback: async (payload) => { await call("feedback", payload); },
   };
 };
 
@@ -440,14 +459,81 @@ async function main() {
     await closeDialog(L);
     ok("with sync stopped for size, inheriting keeps the stop explanation and uploads nothing");
 
+    // 15. Playtest feedback, signed out: write and copy only; typing survives sync redraws.
+    cloud.docs.clear(); cloud.fail = null;
+    const F = await device("feedback");
+    await F.context.grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+    await settings(F);
+    const form = F.page.locator("[data-feedback-panel]");
+    assert.match(await form.innerText(), /试玩反馈[\s\S]*不发送邮箱/);
+    assert.equal(await form.locator('[data-cloud-action="feedback-send"]').count(), 0, "no send button while signed out");
+    assert.equal(await form.locator('[data-cloud-action="sign-in"]').count(), 1);
+    await form.locator("[data-feedback-category]").selectOption("balance");
+    await form.locator("[data-feedback-text]").fill("第二章等星尘的时间有点长，不知道该干什么。");
+    await form.locator('[data-cloud-action="feedback-copy"]').click();
+    const copied = await F.page.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, new RegExp(`星骸归航 ${await F.page.evaluate(() => SalvageData.GAME_VERSION)} · 数值和节奏`));
+    assert.match(copied, /第二章等星尘[\s\S]*进度：第 \d+ 章 · 跃迁 \d+ 次/);
+    assert.equal(cloud.feedbacks.length, 0);
+    ok("signed out: the feedback form can be written and copied, never sent");
+
+    // 16. Sign in from the feedback form: the typed text stays; the sent document matches the rules.
+    await form.locator('[data-cloud-action="sign-in"]').click();
+    await status(F, "synced");
+    assert.equal(await form.locator("[data-feedback-text]").inputValue(), "第二章等星尘的时间有点长，不知道该干什么。", "typing survives the sign-in redraw");
+    assert.equal(await form.locator("[data-feedback-category]").inputValue(), "balance");
+    await form.locator("[data-feedback-contact]").fill("discord: tester");
+    await form.locator('[data-cloud-action="feedback-send"]').click();
+    await until(F, () => document.querySelector("[data-feedback-note]")?.textContent.includes("已收到"));
+    assert.equal(cloud.feedbacks.length, 1);
+    const sent = cloud.feedbacks[0];
+    assert.equal(sent.userId, "player-1");
+    assert.equal(sent.userEmail, "", "no email is sent");
+    assert.equal(sent.playerName, "试玩玩家");
+    assert.equal(sent.category, "balance");
+    assert.equal(sent.contact, "discord: tester");
+    assert.equal(sent.gameVersion, await F.page.evaluate(() => SalvageData.GAME_VERSION));
+    assert.match(sent.message, /^第二章等星尘[\s\S]*——\n进度：第 \d+ 章 · 跃迁 \d+ 次 · 星港修复 \d+$/);
+    assert.equal(await form.locator("[data-feedback-text]").inputValue(), "", "text clears after a successful send");
+    ok("signed in: feedback is sent once with exactly the fields the rules accept, and no email");
+
+    // 17. Too short, sent again within a minute, or refused by the cloud: nothing is lost or duplicated.
+    await play(F, 61000);
+    await form.locator("[data-feedback-text]").fill("太短了");
+    await form.locator('[data-cloud-action="feedback-send"]').click();
+    await until(F, () => document.querySelector("[data-feedback-note]")?.textContent.includes("至少写"));
+    assert.equal(cloud.feedbacks.length, 1);
+    await form.locator("[data-feedback-progress]").uncheck();
+    await form.locator("[data-feedback-name]").fill("小林");
+    await form.locator("[data-feedback-text]").fill("港口簿的字有点小，手机上看着吃力。");
+    cloud.feedbackFail = "permission-denied";
+    await form.locator('[data-cloud-action="feedback-send"]').click();
+    await until(F, () => document.querySelector("[data-feedback-note]")?.textContent.includes("没能提交"));
+    assert.equal(cloud.feedbacks.length, 1);
+    assert.equal(await form.locator("[data-feedback-text]").inputValue(), "港口簿的字有点小，手机上看着吃力。", "a refused send keeps the text");
+    cloud.feedbackFail = null;
+    await form.locator('[data-cloud-action="feedback-send"]').click();
+    await until(F, () => document.querySelector("[data-feedback-note]")?.textContent.includes("已收到"));
+    assert.equal(cloud.feedbacks.length, 2);
+    assert.equal(cloud.feedbacks[1].message, "港口簿的字有点小，手机上看着吃力。", "unticked: no progress line");
+    assert.equal(cloud.feedbacks[1].playerName, "小林");
+    await form.locator("[data-feedback-text]").fill("再发一条试试看会不会被挡住。");
+    await form.locator('[data-cloud-action="feedback-send"]').click();
+    await F.page.locator("#toast", { hasText: "秒后再提交" }).waitFor();
+    assert.equal(cloud.feedbacks.length, 2, "a second send within a minute is held back");
+    assert.equal(await form.locator("[data-feedback-text]").inputValue(), "再发一条试试看会不会被挡住。");
+    ok("too short, refused and repeated sends never lose text or send twice");
+
     // 14. Phone width: the settings panel fits.
     const P = await device("phone", { viewport: { width: 375, height: 800 } });
     await settings(P);
     const overflow = await P.page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.equal(overflow, 0);
-    const box = await P.page.locator("[data-cloud-panel]").boundingBox();
-    assert.ok(box.x >= 0 && box.x + box.width <= 375);
-    ok("settings panel fits a 375 px screen");
+    for (const sel of ["[data-cloud-panel]", "[data-feedback-panel]"]) {
+      const box = await P.page.locator(sel).boundingBox();
+      assert.ok(box.x >= 0 && box.x + box.width <= 375, `${sel} fits`);
+    }
+    ok("settings panel and feedback form fit a 375 px screen");
 
     for (const d of devices) assert.deepEqual(d.errors, [], `${d.label} page errors`);
     for (const d of devices) if (d.label !== "solo") assert.deepEqual(d.external, [], `${d.label} external requests`);
