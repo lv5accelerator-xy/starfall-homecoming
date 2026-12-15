@@ -195,16 +195,16 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.35.1",
+    GAME_VERSION: "3.36.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.35.1",
-      title: "中段引路",
+      version: "3.36.0",
+      title: "第一章提速",
       items: Object.freeze([
-        "修复星港时样本不够，目标栏会带你去寂静残骸带探索，不再停在材料不足的按钮上。",
-        "白噪声海和两港航程选好准备方案后，目标栏改成“去派遣”，直接带你到派遣按钮。",
-        "探索船归航的倒计时都照实显示，不再被写成按产量估算的时间。",
-        "上一版的提示音（3.35.0）一并保留，设置里的“音效”开关照旧控制。",
+        "归航星港三阶段的星核改为 2、4、6 颗，样本改为 3、6、9 份。第一章从跳 4 次变成跳 3 次。",
+        "累计星核带来的产量加成提高，跃迁后重新攒回设施更快。",
+        "第五章救援航程选好准备方案后，目标栏改成“去派遣”，直接带你到派遣按钮。",
+        "已经修好的星港阶段和已有星核都保留，不会退回。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
@@ -3191,19 +3191,19 @@
       {
         name: "重新点亮通信塔",
         cores: 2,
-        samples: 4,
+        samples: 3,
         text: "第一束光离开了寂静航站。远处传来温室的坐标：航线还没有结束。",
       },
       {
         name: "修复跃迁泊位",
-        cores: 5,
-        samples: 8,
+        cores: 4,
+        samples: 6,
         text: "旧泊位接上了新的电源。船不再只是路过，这里终于可以成为归航的地方。",
       },
       {
         name: "建成归航星港",
-        cores: 9,
-        samples: 12,
+        cores: 6,
+        samples: 9,
         text: "最后一盏灯亮起。医院船的讯息、温室的幼苗和拾荒者们，都有了回来的地址。",
       },
     ],

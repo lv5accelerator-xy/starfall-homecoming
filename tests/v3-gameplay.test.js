@@ -218,12 +218,13 @@ test("jump preserves permanent progress and blocks pending exploration", () => {
 });
 test("starport spends available cores without removing historical production bonus", () => {
   const s = ready();
-  s.cores = s.totalCores = 4;
-  s.samples = 4;
+  const first = D.PORT[0];
+  s.cores = s.totalCores = first.cores + 2;
+  s.samples = first.samples;
   const rate = E.rawRate(s);
   assert.equal(E.repairPort(s), true);
   assert.equal(s.cores, 2);
-  assert.equal(s.totalCores, 4);
+  assert.equal(s.totalCores, first.cores + 2);
   assert.equal(E.rawRate(s), rate);
   assert.equal(s.samples, 0);
   assert.equal(E.repairPort(s), false);
@@ -2451,6 +2452,21 @@ test("preview mode never bypasses early story or milestone gates, and pending re
   s.result.succeeded = true;
   s.result.id = "convoy-berth";
   assert.equal(E.storyScene(s, "relay-arrival", { preview: true }), null);
+});
+test("rescue goal points to the dispatch button once a plan is chosen", () => {
+  const s = fifthChapterReady();
+  assert.ok(E.arrangeRescueEnergy(s, "rotation"));
+  rescueChecks(s, "convoy-relay");
+  const m = D.MISSIONS.find((x) => x.id === "convoy-relay");
+  const before = E.nextGoal(s);
+  assert.equal(before.focus, "mission-convoy-relay");
+  assert.equal(before.label, "安排救援航程");
+  assert.ok(E.prepareMission(s, "convoy-relay", "relay"));
+  const after = E.nextGoal(s);
+  assert.equal(after.title, `派遣${m.name}`);
+  assert.equal(after.label, `去派遣${m.name}`);
+  assert.equal(after.focus, "mission-convoy-relay");
+  assert.match(after.detail, /准备方案已选好/);
 });
 function completedMainStory(ending = "city") {
   const s = sixthChapterReady();
