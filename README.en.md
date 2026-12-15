@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.36.1 "Old Version Folded In" (旧版并入)**
-The old v2 is retired: `v2.html` is now a short notice page that moves on to v3, and old progress can still be inherited from the v3 settings ("继承本机旧航站" or "继承云端旧航站"); the old saves themselves are never rewritten. See the [3.36.1 notes](patch-notes/v3-3.36.1.md). The previous release, 3.36.0 "Faster Chapter One", cut one jump from chapter one; see the [3.36.0 notes](patch-notes/v3-3.36.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.37.0 "Ships Come to Port" (来港的船)**
+After you choose an ending, six ships arrive at the harbor one by one, each with a letter whose closing line depends on that ending. A ship waits at its berth until you receive it, either simply or with a fuller welcome that leaves a keepsake. See the [3.37.0 notes](patch-notes/v3-3.37.0.md). The previous release, 3.36.1 "Old Version Folded In", retired v2; see the [3.36.1 notes](patch-notes/v3-3.36.1.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

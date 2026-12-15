@@ -2043,3 +2043,7 @@ summary { padding-block:10px; cursor:pointer; }
 .music-settings input[type="range"] { width:100%; max-width:360px; accent-color:var(--amber); }
 .music-settings output { color:var(--amber); margin-left:6px; }
 @media (max-width: 760px) { .music-button-label { display:none; } .topbar > .music-button { padding:8px 4px 8px 8px; font-size:16px; } }
+.harbor-ships { padding:16px 0 8px; }
+.harbor-ships > h3 small, .ship-log summary { color:var(--muted, #9fb0b6); font-weight:400; }
+.ship-log article { padding:12px 0; border-bottom:1px solid #293b44; }
+.ship-log article p { margin:4px 0 0; }

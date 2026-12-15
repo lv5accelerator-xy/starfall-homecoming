@@ -1428,6 +1428,7 @@
     h.honors = cleanHonors(raw.honors,{...s,continuation:h});
     if(Object.hasOwn(raw,"links"))h.links=cleanLinks(raw.links,{...s,continuation:h});
     if(Object.hasOwn(raw,"asks"))h.asks=cleanAsks(raw.asks,s);
+    if(Object.hasOwn(raw,"ships")&&s.epilogue.ending)h.ships=cleanShips(raw.ships,s);
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&
       [...a.legs, ...(a.leg ? [a.leg] : [])].every(l => l.choice === steps[l.stage].choice && sameEquipment(l.equipment, steps[l.stage].equipment)))
@@ -1768,6 +1769,58 @@
     log(s, `${offer.name}第${offer.next}期建成。${offer.benefit}`);
     return true;
   }
+  function freshShips(nextAt) { return { nextAt, waiting: null, received: [] }; }
+  function cleanShips(raw, s) {
+    const h = freshShips(s.clock + D.SHIP_FIRST_DELAY);
+    if (!s.epilogue.ending || !raw || typeof raw !== "object") return h;
+    const list = Array.isArray(raw.received) ? raw.received : [];
+    for (const [i, ship] of D.HARBOR_SHIPS.entries()) {
+      const r = list[i];
+      if (r?.id !== ship.id || !["welcome", "host"].includes(r.mode)) break;
+      h.received.push({ id: ship.id, mode: r.mode, clock: Math.min(s.clock, Math.floor(bounded(r.clock))) });
+    }
+    const next = D.HARBOR_SHIPS[h.received.length];
+    h.waiting = next && raw.waiting === next.id ? next.id : null;
+    if (Number.isFinite(raw.nextAt)) h.nextAt = Math.min(Math.max(0, Math.floor(raw.nextAt)), s.clock + D.SHIP_INTERVAL);
+    return h;
+  }
+  function updateArrivals(s) {
+    if (!s.continuation.ships) s.continuation.ships = freshShips(s.clock + D.SHIP_FIRST_DELAY);
+    const h = s.continuation.ships;
+    if (h.waiting || h.received.length >= D.HARBOR_SHIPS.length || s.clock < h.nextAt) return;
+    const ship = D.HARBOR_SHIPS[h.received.length];
+    h.waiting = ship.id;
+    log(s, `${ship.name}靠港，停在泊位上等你接待，不会离开。`);
+  }
+  function harborShips(s) {
+    if (!s.epilogue.ending) return null;
+    const h = s.continuation.ships || freshShips(s.clock + D.SHIP_FIRST_DELAY), ship = byId(D.HARBOR_SHIPS, h.waiting);
+    const index = ship ? D.HARBOR_SHIPS.indexOf(ship) : -1, hostDust = ship ? D.SHIP_HOST_DUST[index] : 0, hostSamples = ship ? D.SHIP_HOST_SAMPLES[index] : 0;
+    const complete = h.received.length >= D.HARBOR_SHIPS.length;
+    const hostReason = s.samples < hostSamples ? `还需 ${hostSamples - s.samples} 份样本` : s.dust < hostDust ? `还需 ${Math.ceil(hostDust - s.dust)} 星尘` : "";
+    return {
+      waiting: ship ? { ...clone(ship), index, line: ship.endings[s.epilogue.ending], hostDust, hostSamples,
+        hostAvailable: !hostReason, hostReason } : null,
+      nextIn: ship || complete ? null : Math.max(0, h.nextAt - s.clock),
+      received: h.received.map((r) => ({ ...clone(r), ship: clone(byId(D.HARBOR_SHIPS, r.id)), line: byId(D.HARBOR_SHIPS, r.id).endings[s.epilogue.ending] })),
+      total: D.HARBOR_SHIPS.length, complete,
+    };
+  }
+  function receiveShip(s, id, mode) {
+    const h = s.continuation.ships, ship = byId(D.HARBOR_SHIPS, id);
+    if (!s.epilogue.ending || !h || !ship || h.waiting !== id || !["welcome", "host"].includes(mode)) return false;
+    const index = D.HARBOR_SHIPS.indexOf(ship), cost = D.SHIP_HOST_DUST[index], samples = D.SHIP_HOST_SAMPLES[index];
+    if (mode === "host") {
+      if (s.dust < cost || s.samples < samples) return false;
+      s.dust -= cost; s.samples -= samples;
+    }
+    h.received.push({ id, mode, clock: s.clock });
+    h.waiting = null;
+    h.nextAt = s.clock + D.SHIP_INTERVAL;
+    log(s, mode === "host" ? `已整备接待${ship.name}，「${ship.keepsake}」收进港口簿。` : `已接待${ship.name}，来信收进港口簿。`);
+    if (h.received.length >= D.HARBOR_SHIPS.length) log(s, "六艘来港的船都已接待，港口簿已经写满。");
+    return true;
+  }
   function harborGoal(s) {
     if (!s.epilogue.ending || !reachable(s, "explore")) return null;
     const task = harborStatus(s);
@@ -2045,6 +2098,8 @@
     // The primary rail already presents this goal, so secondary suggestions exclude it.
     if(s.epilogue.ending){
       const project=D.HARBOR_PROJECTS.find(p=>harborProjectOffer(s,p.id).available&&goal.focus!==`harbor-project-${p.id}`);
+      const ship=byId(D.HARBOR_SHIPS,s.continuation.ships?.waiting);
+      if(ship)add('ready','ship',`${ship.name}靠港`,'停在泊位上等你接待，不会离开。','harbor-ships');
       if(project)add('ready','project',`推进${project.name}`,'查看实际费用，再亲手确认建设。',`harbor-project-${project.id}`);
       if(!need&&goal.focus!=='harbor-management')add('prepare','next-need','下一班居民需求','比较三种方向与实际条款，再选择接单。','harbor-management');
       if(!community&&D.COMMUNITY_STORIES.some(d=>communityOffer(s,d.id)?.available)&&goal.focus!=='community-life')add('prepare','next-community','下一份居民协作','按工程与已交付记录开放。','community-life');
@@ -2122,6 +2177,7 @@
     const community=s.continuation.community.active;
     if(community) community.produced=Math.min(community.productionGoal,bounded(community.produced+produced));
     s.clock++;
+    if (s.epilogue.ending) updateArrivals(s);
     if (offline) s.timing.offlineSeconds++;
     else if (active) s.timing.foregroundSeconds++;
     const returning = Boolean(s.mission && s.clock >= s.mission.end);
@@ -3601,6 +3657,8 @@
     acceptHarborNeed,
     harborStatus,
     deliverHarborNeed,
+    harborShips,
+    receiveShip,
     harborProjectOffer,
     buildHarborProject,
     harborGoal,
