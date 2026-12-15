@@ -195,15 +195,15 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.38.0",
+    GAME_VERSION: "3.39.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.38.0",
-      title: "试玩反馈",
+      version: "3.39.0",
+      title: "一键评分",
       items: Object.freeze([
-        "设置里新增「试玩反馈」：卡住、觉得慢、看不懂，或者喜欢哪里，都可以直接写给开发者。",
-        "提交需要先用 Google 登录（和云存档同一个账号）；不想登录也可以复制文字，用别的方式发出。",
-        "可以选择附上当前进度，方便开发者知道你玩到了哪里；不会发送邮箱。",
+        "第一次跃迁、第一次远征、第 7 天游玩和探索连续失败时，右下角会请你打 1 到 5 分，每处只问一次，可以跳过。",
+        "登录 Google 后分数直接发给开发者；没登录时先存在这台设备上，下次登录一起发送。",
+        "不想被问可以在「设置 → 试玩反馈」里关掉；分数只带时刻和游戏版本。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,

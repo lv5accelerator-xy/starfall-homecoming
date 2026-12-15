@@ -82,6 +82,16 @@ v3 的反馈入口在「设置 → 试玩反馈」。玩家勾选「附上当前
 你可以直接在 Firebase 控制台中把 status 改为 reading、resolved 等自定义状态。
 玩家端没有读取、修改或删除反馈的权限，其他玩家也无法看到这些内容。
 
+v3 3.39.0 起还有一键评分，在 Firestore Database → 数据 → quickFeedback：
+
+- promptId：first_jump（第一次跃迁）、first_expedition（第一次远征归航）、
+  active_day_7（第 7 个打开游戏的日子）、repeated_failure（探索连续 3 次没成功）
+- value：1 到 5，5 最好（repeated_failure 的 1 是「太挫败」，5 是「还能接受」）
+- gameVersion、userId、createdAt：同上
+
+每个时刻每台设备只问一次，玩家可以跳过，也可以在设置里关掉。没登录时分数先存在本机，
+下次登录再发送，所以 createdAt 可能比打分晚。
+
 ============================================================
 
 四、隐私与防滥用

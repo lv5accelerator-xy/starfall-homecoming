@@ -1340,6 +1340,7 @@
   }
   function render() {
     if (rebuilding) return;
+    window.SalvageCloud?.observe?.(state);
     if (!V.reachable(state, page)) page = "home";
     document.documentElement.dataset.surface = page;
     // Chapter music follows the main story; it only changes song when the chapter does.
@@ -2029,10 +2030,13 @@
     schema: () => `${state.schema}/${state.version}`,
     checkpoint: (text, label) => S.checkpoint(storage, text, "manual", label),
     importText, previewRestore, openDialog, closeDialog, toast, escape, number,
+    dialogOpen: () => dialog.open,
     gameVersion: D.GAME_VERSION,
     progressLine: () => {
       const s = S.summarize(state);
       return `进度：第 ${s.chapter} 章 · 跃迁 ${number(s.rebirths)} 次 · 星港修复 ${number(s.starport)}${s.ending ? ` · 结局：${endingName(s.ending)}` : ""}`;
     },
   });
+  // Ratings start from what this save already holds, so earlier moments are never asked late.
+  window.SalvageCloud?.observe?.(state);
 })();

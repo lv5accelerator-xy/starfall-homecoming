@@ -127,6 +127,61 @@ async function main() {
     assert.equal(C.legacyText(bad), null, JSON.stringify(bad)?.slice(0, 60));
   ok("old station cloud save decodes from text or map; empty, broken and v3 records are refused");
 
+  // one-tap ratings
+  const rules = require("node:fs").readFileSync(require("node:path").join(__dirname, "../firestore.rules"), "utf8");
+  const ruleIds = rules.match(/match \/quickFeedback[\s\S]*?promptId in \[([^\]]*)\]/)[1].match(/"([^"]+)"/g).map((x) => x.slice(1, -1));
+  assert.deepEqual([...C.RATING_PROMPTS].sort(), [...ruleIds].sort(), "prompt ids mirror firestore.rules");
+  const facts = (o = {}) => ({ jumped: false, voyaged: false, result: "none", ...o });
+  let step = C.ratingStep(null, facts(), "2026-12-15");
+  assert.equal(step.due, null);
+  assert.deepEqual(step.record.asked, []);
+  step = C.ratingStep(step.record, facts({ jumped: true }), "2026-12-15");
+  assert.equal(step.due, "first_jump");
+  step.record.asked.push("first_jump");
+  step = C.ratingStep(step.record, facts({ jumped: true, voyaged: true }), "2026-12-15");
+  assert.equal(step.due, "first_expedition");
+  ok("first jump and first finished voyage each become due once they happen");
+
+  const veteran = C.ratingStep(null, facts({ jumped: true, voyaged: true, result: "fail" }), "2026-12-15");
+  assert.equal(veteran.due, null, "moments passed before ratings existed are never asked late");
+  assert.deepEqual(veteran.record.asked, ["first_jump", "first_expedition"]);
+  assert.equal(veteran.record.streak, 0, "a result already on screen at first sight is not counted");
+  ok("an existing player is not asked about moments already behind them");
+
+  let r = C.ratingStep(null, facts(), "2026-12-01").record;
+  for (let i = 0; i < 6; i++) r = C.ratingStep(r, facts(), "2026-12-01").record;
+  assert.equal(r.days.length, 1, "the same day counts once");
+  for (let d = 2; d <= 6; d++) {
+    const st = C.ratingStep(r, facts(), `2026-12-0${d}`);
+    assert.equal(st.due, null, `day ${d} is too early`);
+    r = st.record;
+  }
+  assert.equal(C.ratingStep(r, facts(), "2026-12-09").due, "active_day_7");
+  ok("the seventh distinct day of play makes active_day_7 due");
+
+  r = C.ratingStep(null, facts(), "2026-12-15").record;
+  const play = (seq) => { let due = null; for (const res of seq) { const st = C.ratingStep(r, facts({ result: res }), "2026-12-15"); r = st.record; due = st.due; } return due; };
+  assert.equal(play(["fail", "none", "fail", "none", "ok", "none"]), null);
+  assert.equal(r.streak, 0, "a success resets the count");
+  assert.equal(play(["fail", "fail", "fail"]), null, "one failed result on screen counts once");
+  assert.equal(r.streak, 1);
+  assert.equal(play(["none", "fail", "none", "fail"]), "repeated_failure");
+  assert.equal(r.streak, 3);
+  ok("three failed explorations in a row, each counted once, make repeated_failure due");
+
+  const off = C.ratingStep({ ...r, off: true }, facts({ jumped: true }), "2026-12-15");
+  assert.equal(off.due, null, "turned off: nothing is asked");
+  assert.equal(off.record.off, true);
+  const ratingStore = new Map(), ratingStorage = { getItem: (k) => ratingStore.get(k) ?? null, setItem: (k, v) => ratingStore.set(k, v) };
+  assert.equal(C.saveRating(ratingStorage, { ...off.record, pending: [{ promptId: "first_jump", value: 4, gameVersion: "3.39.0" }, { promptId: "nope", value: 4, gameVersion: "x" }, { promptId: "first_jump", value: 9, gameVersion: "x" }] }), true);
+  assert.deepEqual(C.loadRating(ratingStorage).pending, [{ promptId: "first_jump", value: 4, gameVersion: "3.39.0" }], "only valid scores are kept");
+  ratingStorage.setItem(C.RATING_KEY, "{broken");
+  assert.equal(C.loadRating(ratingStorage).seeded, false);
+  assert.deepEqual(C.ratingPayload({ promptId: "active_day_7", value: 5, gameVersion: "3.39.0-long-version-label" }, "u1"),
+    { userId: "u1", promptId: "active_day_7", value: 5, gameVersion: "3.39.0-long-version-" });
+  assert.throws(() => C.ratingPayload({ promptId: "active_day_7", value: 0, gameVersion: "x" }, "u1"));
+  ok("turning ratings off asks nothing; stored scores and payloads only ever hold what the rules accept");
+
   console.log(`v3 cloud core ok: ${checks} checks`);
 }
 main().catch((error) => { console.error(error); process.exitCode = 1; });
