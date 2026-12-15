@@ -195,16 +195,15 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.36.0",
+    GAME_VERSION: "3.36.1",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.36.0",
-      title: "第一章提速",
+      version: "3.36.1",
+      title: "旧版并入",
       items: Object.freeze([
-        "归航星港三阶段的星核改为 2、4、6 颗，样本改为 3、6、9 份。第一章从跳 4 次变成跳 3 次。",
-        "累计星核带来的产量加成提高，跃迁后重新攒回设施更快。",
-        "第五章救援航程选好准备方案后，目标栏改成“去派遣”，直接带你到派遣按钮。",
-        "已经修好的星港阶段和已有星核都保留，不会退回。",
+        "旧版 v2 不再单独运行，旧网址会自动带你进入现在的游戏。",
+        "旧进度照样能接上：在设置里选“继承本机旧航站”或“继承云端旧航站”。",
+        "旧存档本身不会被改写，继承后旧研究、远征和奖励记录也会完整封存。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,

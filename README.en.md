@@ -6,9 +6,9 @@
 
 Pick up hope among the ruins of the stars, and rebuild a home over a long voyage. A Chinese-language idle management game built around deep-space salvage, fleet automation, starport building and multi-layer prestige loops. Native HTML / CSS / JavaScript, with no framework and no build step; it runs locally in the browser.
 
-> This game was originally called *Starport Scavenger* (星港拾荒者). The new v3 already uses the new name; the old v2, which is no longer updated, keeps the original name.
+> This game was originally called *Starport Scavenger* (星港拾荒者). v3 uses the new name. The old v2 is retired; old saves can be inherited in the v3 settings.
 
-**[▶ Play online](https://lv5accelerator-xy.github.io/starfall-homecoming/)** · [Old v2 (loads old saves)](https://lv5accelerator-xy.github.io/starfall-homecoming/v2.html)
+**[▶ Play online](https://lv5accelerator-xy.github.io/starfall-homecoming/)**
 
 | Station | Voyage | Residents |
 | --- | --- | --- |
@@ -29,10 +29,10 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.36.0 "Faster Chapter One" (第一章提速)**
-Chapter one now takes one jump fewer: the three starport stages cost 2, 4 and 6 cores and 3, 6 and 9 samples, and lifetime cores give a larger production bonus, so you rebuild faster after each jump. Once a chapter-five rescue voyage has a plan, the goal bar takes you straight to dispatch. The previous release, 3.35.1 "Mid-game Guidance" (中段引路), fixed the goal-bar dead ends in chapters one to four. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.36.0 notes](patch-notes/v3-3.36.0.md) and [3.35.1 notes](patch-notes/v3-3.35.1.md).
+**v3 "Scavenger Route" (拾荒航线) 3.36.1 "Old Version Folded In" (旧版并入)**
+The old v2 is retired: `v2.html` is now a short notice page that moves on to v3, and old progress can still be inherited from the v3 settings ("继承本机旧航站" or "继承云端旧航站"); the old saves themselves are never rewritten. See the [3.36.1 notes](patch-notes/v3-3.36.1.md). The previous release, 3.36.0 "Faster Chapter One", cut one jump from chapter one; see the [3.36.0 notes](patch-notes/v3-3.36.0.md).
 
-v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
+v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 
 For the full change history see the [Patch Notes](patch-notes/README.md); version summaries for v0.25–v2.3 have moved to [Version summaries](docs/VERSION_HISTORY.md).
 
@@ -46,7 +46,7 @@ cd starfall-homecoming
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/v3/> (the `index.html` in the repository root is the old v2 source file, renamed to `v2.html` on release). Double-clicking `index.html` also runs the core game, but the browser may restrict module scripts or cloud features.
+Then open <http://localhost:8000/v3/>. Double-clicking `v3/index.html` also runs the core game, but the browser may restrict module scripts or cloud features.
 
 ## Saves
 
@@ -59,11 +59,9 @@ Then open <http://localhost:8000/v3/> (the `index.html` in the repository root i
 
 | Path | Contents |
 | --- | --- |
-| `site/index.html` | Site root address; forwards to v3 |
-| `index.html`, `styles.css`, `game.js` | Old v2 (no longer updated, published as `v2.html`): entry, styles, and game state/gameplay/saves/rendering |
-| `game-math.js`, `v2-systems.js`, `legacy-systems.js` | Numeric safety and formatting; v2 routes/builds/seasons/companion-star stories; adapters for old systems |
+| `site/index.html`, `site/v2.html` | Site root and the old v2 address; both forward to v3 |
 | `v3/` | Entry and modules for the new "Scavenger Route" |
-| `cloud-save.js`, `firebase-config.js`, `firestore.rules`, `firebase/` | Sign-in, cloud saves, leaderboards, announcements, feedback and optional server-side aggregation |
+| `firebase-config.js`, `firestore.rules`, `firebase/` | Sign-in, cloud saves, feedback and optional server-side aggregation |
 | `assets/` | Compressed game textures and original background music |
 | `tests/`, `scripts/` | Numeric, browser and mobile regressions; unified check script |
 | `docs/` | Cloud, operations, maintenance and acceptance docs, see the [docs index](docs/README.md) |

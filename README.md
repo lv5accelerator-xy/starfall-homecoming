@@ -6,9 +6,9 @@
 
 于群星废墟中拾起希望，在漫长航途中重建家园。以深空回收、舰队自动化、星港建设与多层轮回为核心的中文挂机经营游戏。原生 HTML / CSS / JavaScript，无框架、无构建步骤，浏览器本地运行。
 
-> 本作原名《星港拾荒者》。新版 v3 已使用新名；停止更新的旧版 v2 保留原名。
+> 本作原名《星港拾荒者》，v3 起使用新名。旧版 v2 已退役，旧存档可在 v3 设置中继承。
 
-**[▶ 在线试玩](https://lv5accelerator-xy.github.io/starfall-homecoming/)** · [旧版 v2（读取旧存档）](https://lv5accelerator-xy.github.io/starfall-homecoming/v2.html)
+**[▶ 在线试玩](https://lv5accelerator-xy.github.io/starfall-homecoming/)**
 
 | 航站 | 远航 | 居民 |
 | --- | --- | --- |
@@ -30,10 +30,12 @@
 ## 当前版本
 
 <!-- CURRENT_VERSION_START -->
-**v3「拾荒航线」3.36.0「第一章提速」**
-第一章少跳一次：归航星港三阶段改为 2、4、6 颗星核和 3、6、9 份样本，累计星核的产量加成也提高了，跃迁后更快攒回设施。第五章救援航程选好方案后目标栏直接带你去派遣。上一版 3.35.1「中段引路」修好了第一到四章目标栏的卡点。六章主线、三个结局、存档结构 32 与 v2/v3 存储隔离不变。详见 [3.36.0 更新记录](patch-notes/v3-3.36.0.md) 和 [3.35.1 更新记录](patch-notes/v3-3.35.1.md)。
+**v3「拾荒航线」3.36.1「旧版并入」**
+旧版 v2 退役：`v2.html` 改为说明页并自动进入 v3，旧进度仍可在 v3 设置中“继承本机旧航站”或“继承云端旧航站”，旧存档本身不会被改写。详见 [3.36.1 更新记录](patch-notes/v3-3.36.1.md)。
 
-v3 现为正式主入口：网站根地址直接进入 v3。旧版 **v2.3.0「归航之约」** 停止更新，保留在 `v2.html` 供读取旧存档，本机旧记录可在 v3 设置中继承。
+上一版 3.36.0「第一章提速」让第一章少跳一次，详见 [3.36.0 更新记录](patch-notes/v3-3.36.0.md)。
+
+v3 是唯一的游戏入口：网站根地址和旧的 `v2.html` 都会进入 v3。旧版 **v2.3.0「归航之约」** 的源代码已从仓库移除，需要时可在 GitHub Releases 的历史归档中下载。
 <!-- CURRENT_VERSION_END -->
 
 完整更新记录见 [Patch Notes](patch-notes/README.md)；v0.25～v2.3 的版本摘要已移至 [版本摘要](docs/VERSION_HISTORY.md)。
@@ -48,7 +50,7 @@ cd starfall-homecoming
 python -m http.server 8000
 ```
 
-随后打开 <http://localhost:8000/v3/>（仓库根目录的 `index.html` 是旧版 v2 源文件，发布时改名为 `v2.html`）。直接双击 `index.html` 也能运行核心游戏，但浏览器可能限制模块脚本或云端功能。
+随后打开 <http://localhost:8000/v3/>。直接双击 `v3/index.html` 也能运行核心游戏，但浏览器可能限制模块脚本或云端功能。
 
 ## 存档
 
@@ -61,11 +63,9 @@ python -m http.server 8000
 
 | 路径 | 内容 |
 | --- | --- |
-| `site/index.html` | 网站根地址，转到 v3 |
-| `index.html`、`styles.css`、`game.js` | 旧版 v2（已停止更新，发布为 `v2.html`）入口、样式与游戏状态/玩法/存档/渲染 |
-| `game-math.js`、`v2-systems.js`、`legacy-systems.js` | 数值安全与格式化、v2 航线/Build/赛季/伴星故事、旧系统适配 |
+| `site/index.html`、`site/v2.html` | 网站根地址和旧版地址，都转到 v3 |
 | `v3/` | 新版「拾荒航线」入口与模块 |
-| `cloud-save.js`、`firebase-config.js`、`firestore.rules`、`firebase/` | 登录、云存档、排行榜、公告、反馈及可选服务端聚合 |
+| `firebase-config.js`、`firestore.rules`、`firebase/` | 登录、云存档、反馈及可选服务端聚合 |
 | `assets/` | 压缩后的游戏贴图与原创背景音乐 |
 | `tests/`、`scripts/` | 数值、浏览器与移动端回归，统一检查脚本 |
 | `docs/` | 云端、运营、维护与验收文档，[文档索引](docs/README.md) |
