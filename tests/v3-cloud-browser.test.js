@@ -66,6 +66,18 @@ const cloud = {
     this.feedbacks.push(payload);
     return {};
   },
+  // Mirrors the create rule for /quickFeedback (createdAt again comes from the adapter).
+  ratings: [], ratingFail: null,
+  quickRating(payload) {
+    if (this.ratingFail) return { error: this.ratingFail };
+    assert.deepEqual(Object.keys(payload).sort(), ["gameVersion", "promptId", "userId", "value"], "rating fields must match firestore.rules");
+    assert.equal(payload.userId, "player-1");
+    assert.ok(["first_jump", "first_expedition", "active_day_7", "repeated_failure"].includes(payload.promptId));
+    assert.ok(Number.isInteger(payload.value) && payload.value >= 1 && payload.value <= 5);
+    assert.ok(typeof payload.gameVersion === "string" && [...payload.gameVersion].length <= 20);
+    this.ratings.push(payload);
+    return {};
+  },
 };
 
 // Stand-in for Firebase: auth survives reloads like Firebase's own persistence does.
@@ -87,6 +99,7 @@ const FAKE_ADAPTER = () => {
     remove: async (id) => { await call("remove", id); },
     readLegacy: async (id) => (await call("readLegacy", id)).doc,
     sendFeedback: async (payload) => { await call("feedback", payload); },
+    sendQuickRating: async (payload) => { await call("quickRating", payload); },
   };
 };
 
@@ -524,6 +537,91 @@ async function main() {
     assert.equal(await form.locator("[data-feedback-text]").inputValue(), "再发一条试试看会不会被挡住。");
     ok("too short, refused and repeated sends never lose text or send twice");
 
+    // 18. One-tap rating, signed out: the score waits on the device and goes with the next sign-in.
+    // The game calls SalvageCloud.observe on every redraw; here it is fed the moments directly.
+    const moment = (d, states) => d.page.evaluate((list) => { for (const st of list) SalvageCloud.observe(st); }, states);
+    const jumped = { rebirths: 1, expeditions: { completed: {} }, result: null };
+    const card = (d) => d.page.locator("[data-quick-rating]");
+    // Ratings keep ten minutes apart; that long away also brings the return report, closed here.
+    const away = async (d) => { await d.page.clock.fastForward(11 * 60 * 1000); await until(d, () => document.querySelector("#dialog").open); await closeDialog(d); };
+    const R = await device("rating");
+    assert.equal(await card(R).isVisible().catch(() => false), false, "a new game asks nothing");
+    await moment(R, [jumped]);
+    await card(R).waitFor();
+    assert.match(await card(R).textContent(), /第一次跃迁/);
+    assert.equal(await card(R).locator('[data-cloud-action="rate"]').count(), 5);
+    await card(R).locator('[data-rate-value="4"]').click();
+    await until(R, () => document.querySelector("[data-quick-rating]")?.dataset.stage === "local");
+    assert.match(await card(R).textContent(), /存在这台设备上/);
+    assert.equal(cloud.ratings.length, 0, "nothing is sent while signed out");
+    assert.equal((await R.page.evaluate(() => SalvageCloud.rating())).pending.length, 1);
+    await card(R).locator('[data-cloud-action="sign-in"]').click();
+    await until(R, () => SalvageCloud.rating().pending.length === 0);
+    assert.equal(cloud.ratings.length, 1);
+    assert.equal(cloud.ratings[0].promptId, "first_jump");
+    assert.equal(cloud.ratings[0].value, 4);
+    await until(R, () => document.querySelector("[data-quick-rating]").hidden);
+    await moment(R, [jumped]);
+    assert.equal(await card(R).isHidden(), true, "the same moment is never asked twice");
+    ok("signed out: a score waits on the device, then goes once with the sign-in");
+
+    // 19. Signed in: sent at once; a refused send is kept and retried on the next visit.
+    await R.page.clock.fastForward(11 * 60 * 1000);
+    // Ten minutes away brings the return report; no rating shows over an open dialog.
+    await until(R, () => document.querySelector("#dialog").open);
+    await moment(R, [{ rebirths: 1, expeditions: { completed: { "ion-belt": 1 } }, result: null }]);
+    assert.equal(await card(R).isHidden(), true, "no rating over an open dialog");
+    await closeDialog(R);
+    await moment(R, [{ rebirths: 1, expeditions: { completed: { "ion-belt": 1 } }, result: null }]);
+    await card(R).waitFor();
+    assert.match(await card(R).textContent(), /第一次远征/);
+    await card(R).locator('[data-rate-value="5"]').click();
+    await until(R, () => document.querySelector("[data-quick-rating]")?.dataset.stage === "thanks");
+    assert.equal(cloud.ratings.length, 2);
+    assert.deepEqual({ ...cloud.ratings[1], gameVersion: undefined }, { userId: "player-1", promptId: "first_expedition", value: 5, gameVersion: undefined });
+    await R.page.clock.fastForward(3000);
+    await until(R, () => document.querySelector("[data-quick-rating]").hidden);
+    await away(R);
+    const fail = { rebirths: 1, expeditions: { completed: { "ion-belt": 1 } }, result: { succeeded: false } };
+    const calm = { ...fail, result: null };
+    await moment(R, [fail, fail, calm, fail, calm]);
+    assert.equal(await card(R).isHidden(), true, "two failures are not enough");
+    cloud.ratingFail = "unavailable";
+    await moment(R, [fail]);
+    await card(R).waitFor();
+    assert.match(await card(R).textContent(), /连着几次没成功/);
+    await card(R).locator('[data-rate-value="2"]').click();
+    await until(R, () => document.querySelector("[data-quick-rating]")?.dataset.stage === "retry");
+    assert.equal(cloud.ratings.length, 2);
+    cloud.ratingFail = null;
+    await open(R);
+    await until(R, () => SalvageCloud.rating().pending.length === 0);
+    assert.equal(cloud.ratings.length, 3);
+    assert.deepEqual([cloud.ratings[2].promptId, cloud.ratings[2].value], ["repeated_failure", 2]);
+    ok("signed in: scores go at once; a refused one is kept and sent on the next visit");
+
+    // 20. Skip and turn off: skipping never sends; turned off, later moments ask nothing.
+    const Q = await device("rating-off");
+    await moment(Q, [jumped]);
+    await card(Q).waitFor();
+    await card(Q).locator('[data-cloud-action="rate-skip"]').click();
+    assert.equal(await card(Q).isHidden(), true);
+    assert.deepEqual((await Q.page.evaluate(() => SalvageCloud.rating())).asked, ["first_jump"]);
+    await settings(Q);
+    const toggle = Q.page.locator("[data-rating-toggle]");
+    assert.equal(await toggle.isChecked(), true);
+    await toggle.uncheck();
+    await closeDialog(Q);
+    await away(Q);
+    await moment(Q, [{ rebirths: 1, expeditions: { completed: { "ion-belt": 1 } }, result: null }]);
+    assert.equal(await card(Q).isHidden(), true, "turned off: nothing is asked");
+    await open(Q);
+    await settings(Q);
+    assert.equal(await Q.page.locator("[data-rating-toggle]").isChecked(), false, "the choice survives a reload");
+    await closeDialog(Q);
+    assert.equal(cloud.ratings.length, 3, "skips and a turned-off game send nothing");
+    ok("skip and the settings switch: nothing is sent and nothing more is asked");
+
     // 14. Phone width: the settings panel fits.
     const P = await device("phone", { viewport: { width: 375, height: 800 } });
     await settings(P);
@@ -533,7 +631,13 @@ async function main() {
       const box = await P.page.locator(sel).boundingBox();
       assert.ok(box.x >= 0 && box.x + box.width <= 375, `${sel} fits`);
     }
-    ok("settings panel and feedback form fit a 375 px screen");
+    await closeDialog(P);
+    await moment(P, [jumped]);
+    await card(P).waitFor();
+    const rbox = await card(P).boundingBox(), nav = await P.page.locator("#navigation").boundingBox();
+    assert.ok(rbox.x >= 0 && rbox.x + rbox.width <= 375, "rating card fits");
+    assert.ok(rbox.y + rbox.height <= nav.y, "rating card sits above the bottom navigation");
+    ok("settings panel, feedback form and rating card fit a 375 px screen");
 
     for (const d of devices) assert.deepEqual(d.errors, [], `${d.label} page errors`);
     for (const d of devices) if (d.label !== "solo") assert.deepEqual(d.external, [], `${d.label} external requests`);

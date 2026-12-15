@@ -134,8 +134,70 @@
     return JSON.stringify(raw);
   }
 
+  // ---------- one-tap ratings ----------
+  // Four moments ask for a 1-5 score once each. Ids mirror the quickFeedback rule in firestore.rules.
+  const RATING_KEY = "stellarOutpostIdle_v3_rating";
+  const RATING_PROMPTS = ["first_jump", "first_expedition", "active_day_7", "repeated_failure"];
+  const RATING_DAYS = 7, RATING_FAIL_STREAK = 3, RATING_PENDING_MAX = 8;
+  const RESULTS = ["none", "ok", "fail"];
+  function normalizeRating(raw) {
+    const r = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const asked = Array.isArray(r.asked) ? RATING_PROMPTS.filter((id) => r.asked.includes(id)) : [];
+    const days = Array.isArray(r.days) ? [...new Set(r.days.filter((d) => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d)))].slice(0, RATING_DAYS) : [];
+    const pending = (Array.isArray(r.pending) ? r.pending : []).filter((p) => p && RATING_PROMPTS.includes(p.promptId) &&
+      Number.isInteger(p.value) && p.value >= 1 && p.value <= 5 && typeof p.gameVersion === "string")
+      .map((p) => ({ promptId: p.promptId, value: p.value, gameVersion: p.gameVersion.slice(0, 20) })).slice(0, RATING_PENDING_MAX);
+    const streak = Number.isInteger(r.streak) && r.streak >= 0 ? Math.min(r.streak, 99) : 0;
+    return { seeded: r.seeded === true, off: r.off === true, asked, days, streak, result: RESULTS.includes(r.result) ? r.result : "none", pending };
+  }
+  function loadRating(storage) {
+    try { return normalizeRating(JSON.parse(storage.getItem(RATING_KEY) || "null")); } catch (_) { return normalizeRating(null); }
+  }
+  function saveRating(storage, record) {
+    try { storage.setItem(RATING_KEY, JSON.stringify(normalizeRating(record))); return true; } catch (_) { return false; }
+  }
+  // What the four moments need from a game state; nothing else is read.
+  function ratingFacts(state) {
+    const done = state?.expeditions?.completed || {};
+    return {
+      jumped: Number(state?.rebirths) >= 1,
+      voyaged: Object.values(done).some((n) => Number(n) > 0),
+      result: state?.result ? (state.result.succeeded ? "ok" : "fail") : "none",
+    };
+  }
+  // Pure: returns the updated record and the prompt due now (or null). A player who already passed
+  // a moment before ratings existed is never asked about it late.
+  function ratingStep(raw, facts, today) {
+    const r = normalizeRating(raw);
+    if (!r.seeded) {
+      r.seeded = true;
+      if (facts.jumped) r.asked.push("first_jump");
+      if (facts.voyaged) r.asked.push("first_expedition");
+      r.result = facts.result;
+    }
+    if (typeof today === "string" && !r.days.includes(today) && r.days.length < RATING_DAYS) r.days.push(today);
+    if (facts.result !== r.result) {
+      if (facts.result === "fail") r.streak = Math.min(r.streak + 1, 99);
+      else if (facts.result === "ok") r.streak = 0;
+      r.result = facts.result;
+    }
+    const ready = {
+      first_jump: facts.jumped,
+      first_expedition: facts.voyaged,
+      active_day_7: r.days.length >= RATING_DAYS,
+      repeated_failure: r.streak >= RATING_FAIL_STREAK,
+    };
+    const due = r.off ? null : RATING_PROMPTS.find((id) => ready[id] && !r.asked.includes(id)) || null;
+    return { record: r, due };
+  }
+  function ratingPayload(entry, userId) {
+    if (!RATING_PROMPTS.includes(entry?.promptId) || !Number.isInteger(entry.value) || entry.value < 1 || entry.value > 5) throw new Error("评分无效");
+    return { userId: String(userId), promptId: entry.promptId, value: entry.value, gameVersion: String(entry.gameVersion || "").slice(0, 20) };
+  }
+
   return Object.freeze({
     META_KEY, COLLECTION, LEGACY_COLLECTION, legacyText, MAX_SNAPSHOT_CHARS, SYNC_DELAY, RETRY_DELAY, ACTIVE_GRACE_SECONDS,
     hash, normalizeMeta, progressOf, changedSince, loadMeta, saveMeta, decide, encode, decode, fits, summaryFields,
+    RATING_KEY, RATING_PROMPTS, RATING_DAYS, RATING_FAIL_STREAK, RATING_PENDING_MAX, normalizeRating, loadRating, saveRating, ratingFacts, ratingStep, ratingPayload,
   });
 });

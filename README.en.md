@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.38.0 "Playtest Feedback" (试玩反馈)**
-Settings now has a playtest feedback form. Players signed in with Google can send it straight to the developer, or copy the text to send another way. See the [3.38.0 notes](patch-notes/v3-3.38.0.md). The previous release, 3.37.0 "Ships Come to Port", added six ships that arrive after the ending; see the [3.37.0 notes](patch-notes/v3-3.37.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.39.0 "One-Tap Ratings" (一键评分)**
+At the first jump, the first expedition, the seventh day of play and after repeated failed explorations, the game asks for a 1-5 score, once each. See the [3.39.0 notes](patch-notes/v3-3.39.0.md). The previous release, 3.38.0 "Playtest Feedback", added a feedback form to Settings; see the [3.38.0 notes](patch-notes/v3-3.38.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

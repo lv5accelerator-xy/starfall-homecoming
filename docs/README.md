@@ -7,6 +7,7 @@
 | [FIREBASE-SETUP.txt](FIREBASE-SETUP.txt) | Google 登录、Firestore、云存档和排行榜配置 |
 | [COMMUNICATIONS-GUIDE.txt](COMMUNICATIONS-GUIDE.txt) | 发布公告、查看与处理玩家反馈 |
 | [PLAYTEST-GUIDE.md](PLAYTEST-GUIDE.md) | 发给试玩玩家的说明：怎么开始、留意什么、怎么反馈 |
+| [PLAYTEST-PLAN.md](PLAYTEST-PLAN.md) | 开发者自己的试玩安排：找谁、怎么邀请、去哪里看结果 |
 | [FIREBASE-SEASONS-ANALYTICS.md](FIREBASE-SEASONS-ANALYTICS.md) | v2 远程赛季、匿名 Analytics 与服务端安全聚合 |
 | [MAINTENANCE.md](MAINTENANCE.md) | v2 时期的接手与发布流程（已过时，现行流程见根目录 HANDOFF.md） |
 | [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) | v2 时期的发布前检查（已过时） |

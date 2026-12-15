@@ -19,6 +19,18 @@
   ];
   const FEEDBACK_MIN = 10, FEEDBACK_TEXT_MAX = 1800, FEEDBACK_COOLDOWN = 60000;
   let feedbackBusy = false, feedbackSentAt = 0, feedbackNote = "";
+  // One-tap ratings: four moments, each asked once, 1-5. Signed-out scores wait on this device
+  // and go with the next sign-in. The rule for /quickFeedback is unchanged.
+  const RATING_COLLECTION = "quickFeedback";
+  const RATING_TEXT = {
+    first_jump: ["第一次跃迁完成了。到这里为止，玩起来怎么样？", "不太好", "很喜欢"],
+    first_expedition: ["第一次远征归航了。这段航程玩起来怎么样？", "不太好", "很喜欢"],
+    active_day_7: ["这是你打开星骸归航的第 7 天。整体玩下来感觉怎么样？", "不太好", "很喜欢"],
+    repeated_failure: ["探索连着几次没成功。现在的难度你觉得怎么样？", "太挫败", "还能接受"],
+  };
+  const RATING_GAP = 10 * 60 * 1000;
+  let rating = C.normalizeRating(null), ratingPrompt = null, ratingStage = "ask", ratingTimer = null;
+  let ratingQuietUntil = 0, ratingSending = false, ratingFlush = null;
 
   function persist() { C.saveMeta(bridge.storage, meta); }
   function setStatus(next, text) {
@@ -79,6 +91,7 @@
       remove: (id) => fs.deleteDoc(ref(id)),
       // Create-only: players can never read, change or delete feedback (see firestore.rules).
       sendFeedback: (payload) => fs.addDoc(fs.collection(db, FEEDBACK_COLLECTION), { ...payload, createdAt: fs.serverTimestamp() }),
+      sendQuickRating: (payload) => fs.addDoc(fs.collection(db, RATING_COLLECTION), { ...payload, createdAt: fs.serverTimestamp() }),
       // Read-only: v3 never writes the old station's cloud save.
       async readLegacy(id) { const snap = await fs.getDoc(fs.doc(db, C.LEGACY_COLLECTION, id)); return snap.exists() ? snap.data() : null; },
     };
@@ -114,6 +127,7 @@
     uid = user.uid; name = user.name;
     if (meta.uid !== uid) { meta = C.normalizeMeta({ uid, deviceId: meta.deviceId }); persist(); }
     check();
+    flushRatings().then((sent) => { if (sent && ratingStage === "local") closeRating(); });
   }
 
   // ---------- sync ----------
@@ -411,7 +425,94 @@
       </div>
       <div class="feedback-actions" data-feedback-actions>${feedbackActions()}</div>
       <p>只发送你写的内容、可选的称呼和联系方式、游戏版本，以及勾选时的进度；不发送邮箱。提交后无法在游戏里修改或删除。</p>
+      <label class="feedback-check"><input type="checkbox" data-rating-toggle ${rating.off ? "" : "checked"}> 在第一次跃迁、第一次远征等几个时刻请我打 1–5 分</label>
+      <p>每个时刻只问一次，可以跳过。登录后只发送分数、是哪个时刻和游戏版本。</p>
     </fieldset>`;
+  }
+
+  // ---------- one-tap ratings ----------
+  function today() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  function saveRatingRecord() { if (bridge) C.saveRating(bridge.storage, rating); }
+  // Called by the game on every redraw; reads only jumps, finished voyages and the last result.
+  function observe(state) {
+    if (!bridge) return;
+    const before = JSON.stringify(rating);
+    const step = C.ratingStep(rating, C.ratingFacts(state), today());
+    rating = step.record;
+    if (JSON.stringify(rating) !== before) saveRatingRecord();
+    if (step.due && !ratingPrompt && Date.now() >= ratingQuietUntil && !bridge.dialogOpen?.()) {
+      ratingPrompt = step.due; ratingStage = "ask"; drawRating();
+    }
+  }
+  function ratingHost() {
+    let el = document.querySelector("[data-quick-rating]");
+    if (!el) {
+      el = document.createElement("section");
+      el.className = "quick-rating"; el.dataset.quickRating = ""; el.hidden = true;
+      el.setAttribute("aria-label", "一键评分");
+      document.body.append(el);
+    }
+    return el;
+  }
+  function drawRating() {
+    const el = ratingHost();
+    if (!ratingPrompt) { el.hidden = true; el.innerHTML = ""; delete el.dataset.prompt; return; }
+    const [question, low, high] = RATING_TEXT[ratingPrompt];
+    const close = '<button type="button" class="outline" data-cloud-action="rate-close">知道了</button>';
+    el.hidden = false; el.dataset.prompt = ratingPrompt; el.dataset.stage = ratingStage;
+    el.innerHTML = ratingStage === "ask"
+      ? `<p class="quick-rating-question">${question}</p>
+        <div class="quick-rating-scale" role="group" aria-label="1 到 5 分，1 是${low}，5 是${high}">${[1, 2, 3, 4, 5].map((n) =>
+          `<button type="button" data-cloud-action="rate" data-rate-value="${n}" aria-label="${n} 分">${n}</button>`).join("")}</div>
+        <div class="quick-rating-ends" aria-hidden="true"><span>1 ${low}</span><span>5 ${high}</span></div>
+        <div class="quick-rating-foot"><button type="button" class="outline" data-cloud-action="rate-skip">跳过</button></div>`
+      : ratingStage === "thanks" ? `<p class="quick-rating-question" role="status">谢谢，已经记下了。</p>`
+      : ratingStage === "local" ? `<p class="quick-rating-question" role="status">谢谢，分数先存在这台设备上，登录 Google 后会一起发给开发者。不登录也不影响游戏。</p>
+        <div class="quick-rating-foot"><button type="button" class="outline" data-cloud-action="sign-in">使用 Google 登录</button>${close}</div>`
+      : `<p class="quick-rating-question" role="status">谢谢。分数这次没发出去，下次登录时会再发。</p><div class="quick-rating-foot">${close}</div>`;
+  }
+  function closeRating() {
+    clearTimeout(ratingTimer); ratingTimer = null;
+    if (ratingPrompt) ratingQuietUntil = Date.now() + RATING_GAP;
+    ratingPrompt = null; drawRating();
+  }
+  function flushRatings() {
+    if (ratingFlush) return ratingFlush;
+    if (!uid || typeof adapter?.sendQuickRating !== "function" || !rating.pending.length) return Promise.resolve(Boolean(uid) && !rating.pending.length);
+    ratingFlush = (async () => {
+      while (rating.pending.length && uid) {
+        try { await adapter.sendQuickRating(C.ratingPayload(rating.pending[0], uid)); }
+        catch (_) { return false; }
+        rating.pending = rating.pending.slice(1); saveRatingRecord();
+      }
+      return !rating.pending.length;
+    })().finally(() => { ratingFlush = null; });
+    return ratingFlush;
+  }
+  async function rate(value) {
+    if (!ratingPrompt || ratingStage !== "ask" || ratingSending || !Number.isInteger(value) || value < 1 || value > 5) return;
+    rating.asked.push(ratingPrompt);
+    rating.pending = [...rating.pending, { promptId: ratingPrompt, value, gameVersion: String(bridge.gameVersion).slice(0, 20) }].slice(-C.RATING_PENDING_MAX);
+    saveRatingRecord();
+    if (!uid) { ratingStage = "local"; drawRating(); return; }
+    ratingSending = true;
+    const sent = await flushRatings();
+    ratingSending = false;
+    if (!ratingPrompt) return;
+    ratingStage = sent ? "thanks" : "retry"; drawRating();
+    if (sent) ratingTimer = setTimeout(closeRating, 2500);
+  }
+  function skipRating() {
+    if (!ratingPrompt) return;
+    if (ratingStage === "ask") { rating.asked.push(ratingPrompt); saveRatingRecord(); }
+    closeRating();
+  }
+  function setRatingOn(on) {
+    rating.off = !on; saveRatingRecord();
+    if (!on && ratingPrompt && ratingStage === "ask") { ratingPrompt = null; drawRating(); }
   }
 
   // ---------- settings panel ----------
@@ -455,6 +556,12 @@
     else if (act === "legacy-cloud") inheritLegacyCloud();
     else if (act === "feedback-send") sendFeedback();
     else if (act === "feedback-copy") copyFeedback();
+    else if (act === "rate") rate(Number(button.dataset.rateValue));
+    else if (act === "rate-skip") skipRating();
+    else if (act === "rate-close") closeRating();
+  });
+  document.addEventListener("change", (event) => {
+    if (event.target?.matches?.("[data-rating-toggle]") && bridge) setRatingOn(event.target.checked);
   });
   const markInteracted = () => { interacted = true; };
   document.addEventListener("pointerdown", markInteracted, { once: true, capture: true });
@@ -468,6 +575,7 @@
     if (bridge) return;
     bridge = api;
     meta = C.loadMeta(bridge.storage);
+    rating = C.loadRating(bridge.storage);
     if (!meta.deviceId) {
       const random = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
       meta.deviceId = random.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 64);
@@ -478,7 +586,8 @@
   }
 
   globalThis.SalvageCloud = Object.freeze({
-    attach, saved, panel, feedbackPanel, render,
+    attach, saved, panel, feedbackPanel, render, observe,
     state: () => ({ status, uid, revision: meta.revision, synced: meta.syncedHash, choice: Boolean(choice), stopped, lastSyncedAt, busy, scheduled: Boolean(timer) }),
+    rating: () => ({ prompt: ratingPrompt, stage: ratingStage, ...JSON.parse(JSON.stringify(rating)) }),
   });
 })();
