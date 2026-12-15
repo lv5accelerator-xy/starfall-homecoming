@@ -2333,7 +2333,7 @@
         focus: `research-${r.id}`,
         value: s.dust,
         target: r.cost,
-        eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
       };
     }
     if (m.equipment && equipped(s, m.equipment.id) < m.equipment.level) {
@@ -2419,12 +2419,14 @@
         target: s.mission.seconds,
         eta: Math.max(0, s.mission.end - s.clock),
       };
+    const prepared = s.campaign.preparation?.id === m.id && s.campaign.preparation.plan;
     return {
-      title: `${s.campaign.preparation?.id === m.id ? "派遣" : "准备"}${m.name}`,
-      detail:
-        "先比较校准、补给与分段接续的航程和回收，再派遣无人探针。所有方案都能继续故事。",
+      title: `${prepared ? "派遣" : "准备"}${m.name}`,
+      detail: prepared
+        ? `准备方案已选好。在探索页点「派遣${m.name}」出发。派遣前还可以换方案。`
+        : "先比较校准、补给与分段接续的航程和回收，再派遣无人探针。所有方案都能继续故事。",
       action: "explore",
-      label: "安排白噪声海航程",
+      label: prepared ? `去派遣${m.name}` : "安排白噪声海航程",
       focus: `mission-${m.id}`,
       value: s.campaign.completed.length,
       target: D.MISSIONS.filter((item) => item.campaign).length,
@@ -2448,11 +2450,14 @@
       };
     const prerequisite = missionPrerequisite(s, m.id);
     if (prerequisite) return prerequisite;
+    const prepared = s.council.preparation?.id === m.id && s.council.preparation.plan;
     return {
-      title: `${s.council.preparation?.id === m.id ? "派遣" : "准备"}${m.name}`,
-      detail: "比较航前方案，核对两港的接待与交班记录。所有方案都能继续主线。",
+      title: `${prepared ? "派遣" : "准备"}${m.name}`,
+      detail: prepared
+        ? `准备方案已选好。在探索页点「派遣${m.name}」出发。派遣前还可以换方案。`
+        : "比较航前方案，核对两港的接待与交班记录。所有方案都能继续主线。",
       action: "explore",
-      label: "安排两港航程",
+      label: prepared ? `去派遣${m.name}` : "安排两港航程",
       focus: `mission-${m.id}`,
       value: s.council.completed.length + (s.council.priority ? 1 : 0),
       target: 4,
@@ -2521,7 +2526,7 @@
         focus: `research-${id}`,
         value: s.dust,
         target: r.cost,
-        eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
       };
     };
     const waitGoal = () => ({
@@ -2589,7 +2594,7 @@
         label: reachable(s, "jump") ? "查看跃迁" : "扩建舰队",
         value: s.run.dust,
         target: D.PRESTIGE_DUST,
-        eta: incomeEta(s, Math.max(0, D.PRESTIGE_DUST - s.run.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, D.PRESTIGE_DUST - s.run.dust)),
       };
     if (s.samples < project.samples)
       return {
@@ -2763,7 +2768,7 @@
         focus: `research-${researchGoal.id}`,
         value: s.dust,
         target: researchGoal.cost,
-        eta: incomeEta(s, Math.max(0, researchGoal.cost - s.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, researchGoal.cost - s.dust)),
         research: true,
       };
     const milestones = D.BUILDINGS.filter((b) => unlocked(s, b))
@@ -2792,6 +2797,7 @@
       focus: `building-${b.id}`,
       value: s.buildings[b.id],
       target,
+      estimate: true,
       eta: preview.wait,
     };
   }
@@ -2842,7 +2848,7 @@
         focus: s.dust >= buildingCost(s, "drone") ? "building-drone" : "scan-control",
         value: s.dust,
         target: buildingCost(s, "drone"),
-        eta: incomeEta(s, Math.max(0, buildingCost(s, "drone") - s.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, buildingCost(s, "drone") - s.dust)),
       };
     if (!s.run.routeChosen)
       return {
@@ -2900,7 +2906,7 @@
         focus: `research-${r.id}`,
         value: s.dust,
         target: r.cost,
-        eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
+        estimate: true, eta: incomeEta(s, Math.max(0, r.cost - s.dust)),
       };
     }
     if (s.buildings.drone < 10)
@@ -2912,7 +2918,7 @@
         focus: "building-drone",
         value: s.buildings.drone,
         target: 10,
-        eta: incomeEta(
+        estimate: true, eta: incomeEta(
           s,
           Math.max(
             0,
@@ -2947,7 +2953,6 @@
         value: Math.max(0, s.clock - s.mission.start),
         target: s.mission.seconds,
         eta: left,
-        etaExact: true,
       };
     }
     if (prestigeGain(s) > 0)
@@ -2966,6 +2971,33 @@
       reachable(s, "explore")
     ) {
       const stage = D.PORT[s.starport];
+      // Samples only come from exploring, so send the player out instead of to a locked button.
+      if (s.cores >= stage.cores && s.samples < stage.samples) {
+        const short = stage.samples - s.samples;
+        if (s.mission)
+          return {
+            title: `${stage.name} · 等待样本归航`,
+            detail: `还差 ${short} 份样本。探索船归航后领取报告，样本会计入修复材料。`,
+            action: "explore",
+            label: "查看航程",
+            focus: "active-mission",
+            value: s.samples,
+            target: stage.samples,
+            eta: Math.max(0, s.mission.end - s.clock),
+              };
+        if (reachable(s, "explore") && missionOptions(s).some((m) => m.id === "belt"))
+          return {
+            title: `为${stage.name}收集样本`,
+            detail: `还差 ${short} 份样本。寂静残骸带是安全航程，每次带回 ${byId(D.MISSIONS, "belt").samples} 份样本，探索期间舰队照常生产。`,
+            action: "explore",
+            label: "前往安全回收",
+            focus: "mission-belt",
+            value: s.samples,
+            target: stage.samples,
+            eta: null,
+            etaHint: "安全探索归航后领取样本",
+          };
+      }
       if (s.cores >= stage.cores)
         return {
           title: stage.name,
@@ -2993,7 +3025,7 @@
       label: reachable(s, "jump") ? "查看跃迁进度" : "继续扩建",
       value: s.run.dust,
       target: D.PRESTIGE_DUST,
-      eta: incomeEta(s, Math.max(0, D.PRESTIGE_DUST - s.run.dust)),
+      estimate: true, eta: incomeEta(s, Math.max(0, D.PRESTIGE_DUST - s.run.dust)),
     };
   }
   function sanitize(raw, now = Date.now()) {
