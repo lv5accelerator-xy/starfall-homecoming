@@ -160,7 +160,7 @@
     if (s.run.route === "industry")
       rate *= 1 + Math.min(5, Math.floor(s.buildings.drone / 10)) * 0.08;
     rate *= (has(s, "panels") ? 1.2 : 1) * (has(s, "network") ? 1.35 : 1);
-    rate *= 1 + Math.sqrt(s.totalCores) * 0.25;
+    rate *= 1 + Math.sqrt(s.totalCores) * 0.4;
     rate *= 1 + equipped(s, "battery") * 0.12 + equipped(s, "medbay") * 0.1;
     if (s.chapter?.includes("relay")) rate *= 1.05;
     return bounded(rate);
@@ -2491,12 +2491,15 @@
         target: 3,
         eta: 0,
       };
+    const prepared = s.rescue.preparation?.id === m.id && s.rescue.preparation.plan;
     return (
       missionPrerequisite(s, m.id) || {
-        title: `${s.rescue.preparation?.id === m.id ? "派遣" : "准备"}${m.name}`,
-        detail: "三方应答已经记录。选择一种航前准备，按核验过的短线逐队接引。",
+        title: `${prepared ? "派遣" : "准备"}${m.name}`,
+        detail: prepared
+          ? `准备方案已选好。在探索页点「派遣${m.name}」出发。派遣前还可以换方案。`
+          : "三方应答已经记录。选择一种航前准备，按核验过的短线逐队接引。",
         action: "explore",
-        label: "安排救援航程",
+        label: prepared ? `去派遣${m.name}` : "安排救援航程",
         focus: `mission-${m.id}`,
         value: s.rescue.completed.length,
         target: 3,

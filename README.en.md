@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.35.1 "Mid-game Guidance" (中段引路)**
-When a starport repair is short of samples, the goal bar now sends you exploring; once a chapter-three or chapter-four voyage has a plan, it takes you straight to dispatch; and every ship countdown shows its exact time. The previous release, 3.35.0 "Harbor Light Echoes" (港灯回响), added sound cues for key moments. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.35.1 notes](patch-notes/v3-3.35.1.md) and [3.35.0 notes](patch-notes/v3-3.35.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.36.0 "Faster Chapter One" (第一章提速)**
+Chapter one now takes one jump fewer: the three starport stages cost 2, 4 and 6 cores and 3, 6 and 9 samples, and lifetime cores give a larger production bonus, so you rebuild faster after each jump. Once a chapter-five rescue voyage has a plan, the goal bar takes you straight to dispatch. The previous release, 3.35.1 "Mid-game Guidance" (中段引路), fixed the goal-bar dead ends in chapters one to four. The six chapters, three endings, save schema 32 and v2/v3 storage separation are unchanged. See the [3.36.0 notes](patch-notes/v3-3.36.0.md) and [3.35.1 notes](patch-notes/v3-3.35.1.md).
 
 v3 is now the official main entry: the site's root address goes straight to v3. The old **v2.3.0 "Promise of Homecoming" (归航之约)** is no longer updated and stays at `v2.html` for loading old saves; old records on this device can be inherited in the v3 settings.
 

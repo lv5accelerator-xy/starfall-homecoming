@@ -707,8 +707,8 @@ async function run() {
         await page.locator('#navigation [data-id="explore"]').click();
         await page.locator('[data-action="port"]').click();
         assert.equal((await read(page)).starport, 1);
-        assert.equal((await read(page)).cores, 18);
-        assert.equal((await read(page)).samples, 16);
+        assert.equal((await read(page)).cores, 20 - D.PORT[0].cores);
+        assert.equal((await read(page)).samples, 20 - D.PORT[0].samples);
         assert.ok(
           await page
             .locator('[data-action="mission"][data-id="garden"]')
