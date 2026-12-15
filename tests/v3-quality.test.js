@@ -30,4 +30,37 @@ test('v3.28 backup validation cache observes changed bytes and never bypasses ex
  const entry=S.backups(storage).entries.find(x=>x.valid),key=S.BACKUP_PREFIX+entry.id;storage.setItem(key,'{"broken":true}');E.advance(s,s.lastAt+1000);S.save(storage,s,6000,{expected:text});assert.ok(S.backups(storage).entries.some(x=>x.valid));text=JSON.stringify(s);storage.setItem(S.KEY,'another writer');assert.throws(()=>S.save(storage,s,7000,{expected:text}),/另一窗口/);assert.equal(storage.getItem(S.KEY),'another writer');
 });
 
+const shipSave=(ending)=>{const raw=F.states.find(x=>x.name===`${ending}-v324-mature`).state;return E.sanitize(structuredClone(raw),raw.lastAt);};
+for(const ending of D.ENDINGS)test(`v3.37 ${ending.id}: visiting ships arrive one at a time, wait without expiry and keep the ending's letter`,()=>{
+ const s=shipSave(ending.id);assert.equal(Object.hasOwn(s.continuation,'ships'),false,'older saves gain no field on load');
+ assert.equal(E.harborShips(s).nextIn,D.SHIP_FIRST_DELAY);assert.equal(E.harborShips(s).waiting,null);
+ E.advance(s,s.lastAt+(D.SHIP_FIRST_DELAY+10)*1000);
+ const first=E.harborShips(s).waiting;assert.equal(first.id,D.HARBOR_SHIPS[0].id);assert.equal(first.line,D.HARBOR_SHIPS[0].endings[ending.id]);
+ assert.equal(E.actionCenter(s).ready.find(x=>x.key==='ship')?.focus,'harbor-ships');
+ E.advance(s,s.lastAt+3*3600*1000);assert.equal(E.harborShips(s).waiting.id,first.id,'a waiting ship never leaves and the next never piles up');
+ assert.equal(E.receiveShip(s,D.HARBOR_SHIPS[1].id,'welcome'),false);assert.equal(E.receiveShip(s,first.id,'party'),false);
+ s.samples=0;const dust=s.dust;assert.equal(E.receiveShip(s,first.id,'host'),false);assert.equal(s.dust,dust);
+ s.samples=5;assert.ok(E.receiveShip(s,first.id,'host'));assert.equal(s.samples,5-D.SHIP_HOST_SAMPLES[0]);assert.equal(s.dust,dust-D.SHIP_HOST_DUST[0]);
+ assert.equal(E.receiveShip(s,first.id,'host'),false,'once only');
+ E.advance(s,s.lastAt+(D.SHIP_INTERVAL-30)*1000);assert.equal(E.harborShips(s).waiting,null);
+ E.advance(s,s.lastAt+60*1000);assert.equal(E.harborShips(s).waiting.id,D.HARBOR_SHIPS[1].id);
+ const back=E.sanitize(JSON.parse(JSON.stringify(s)),s.lastAt);assert.deepEqual(back.continuation.ships,s.continuation.ships);
+ for(let i=1;i<D.HARBOR_SHIPS.length;i++){const w=E.harborShips(s).waiting;assert.equal(w.id,D.HARBOR_SHIPS[i].id);assert.ok(E.receiveShip(s,w.id,'welcome'));E.advance(s,s.lastAt+(D.SHIP_INTERVAL+5)*1000);}
+ const done=E.harborShips(s);assert.equal(done.complete,true);assert.equal(done.waiting,null);assert.equal(done.received.length,D.HARBOR_SHIPS.length);
+ assert.deepEqual(done.received.map(r=>r.mode),['host',...Array(D.HARBOR_SHIPS.length-1).fill('welcome')]);
+ E.advance(s,s.lastAt+24*3600*1000);assert.equal(E.harborShips(s).waiting,null);assert.equal(E.actionCenter(s).ready.some(x=>x.key==='ship'),false);
+});
+test('v3.37 ships stay closed before an ending and malformed ship records are trimmed, never invented',()=>{
+ const early=E.createState(0);assert.equal(E.harborShips(early),null);assert.equal(E.receiveShip(early,D.HARBOR_SHIPS[0].id,'welcome'),false);
+ E.advance(early,3600*1000);assert.equal(Object.hasOwn(early.continuation,'ships'),false);
+ const s=shipSave('city'),raw=JSON.parse(JSON.stringify(s));
+ raw.continuation.ships={nextAt:1e15,waiting:D.HARBOR_SHIPS[3].id,received:[{id:D.HARBOR_SHIPS[0].id,mode:'host',clock:1e15},{id:D.HARBOR_SHIPS[2].id,mode:'welcome',clock:1}]};
+ const h=E.sanitize(raw,s.lastAt).continuation.ships;
+ assert.deepEqual(h.received,[{id:D.HARBOR_SHIPS[0].id,mode:'host',clock:s.clock}]);assert.equal(h.waiting,null);assert.equal(h.nextAt,s.clock+D.SHIP_INTERVAL);
+ const noEnding=JSON.parse(JSON.stringify(E.createState(0)));noEnding.continuation.ships={nextAt:0,waiting:D.HARBOR_SHIPS[0].id,received:[]};
+ assert.equal(Object.hasOwn(E.sanitize(noEnding,noEnding.lastAt).continuation,'ships'),false);
+ for(const ship of D.HARBOR_SHIPS){for(const ending of D.ENDINGS)assert.ok(ship.endings[ending.id]);assert.ok(!/她|他(?!们)/.test(JSON.stringify(ship)),ship.id);}
+ assert.equal(D.SHIP_HOST_DUST.length,D.HARBOR_SHIPS.length);assert.equal(D.SHIP_HOST_SAMPLES.length,D.HARBOR_SHIPS.length);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);
