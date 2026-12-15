@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.37.0 "Ships Come to Port" (来港的船)**
-After you choose an ending, six ships arrive at the harbor one by one, each with a letter whose closing line depends on that ending. A ship waits at its berth until you receive it, either simply or with a fuller welcome that leaves a keepsake. See the [3.37.0 notes](patch-notes/v3-3.37.0.md). The previous release, 3.36.1 "Old Version Folded In", retired v2; see the [3.36.1 notes](patch-notes/v3-3.36.1.md).
+**v3 "Scavenger Route" (拾荒航线) 3.38.0 "Playtest Feedback" (试玩反馈)**
+Settings now has a playtest feedback form. Players signed in with Google can send it straight to the developer, or copy the text to send another way. See the [3.38.0 notes](patch-notes/v3-3.38.0.md). The previous release, 3.37.0 "Ships Come to Port", added six ships that arrive after the ending; see the [3.37.0 notes](patch-notes/v3-3.37.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

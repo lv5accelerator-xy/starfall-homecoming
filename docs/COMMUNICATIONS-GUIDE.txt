@@ -69,12 +69,15 @@ publishedAt = 当前时间
 - category：bug、balance、experience、suggestion 或 other
 - message：玩家填写的问题或建议
 - contact：玩家选填的补充联系方式
-- playerName：游戏内玩家名称
-- userEmail：登录 Google 邮箱
+- playerName：游戏内玩家名称（v3 3.38.0 起是玩家自填的称呼，没填时为「试玩玩家」）
+- userEmail：登录 Google 邮箱（v3 3.38.0 起不再发送，固定为空；想要回复的玩家会填 contact）
 - gameVersion：提交时的游戏版本
 - userId：Firebase Authentication UID
 - createdAt：提交时间
 - status：新反馈固定为 new
+
+v3 的反馈入口在「设置 → 试玩反馈」。玩家勾选「附上当前进度」时，message 末尾会多一行
+「进度：第 N 章 · 跃迁 N 次 · 星港修复 N」，选定结局后还会带上结局名。
 
 你可以直接在 Firebase 控制台中把 status 改为 reading、resolved 等自定义状态。
 玩家端没有读取、修改或删除反馈的权限，其他玩家也无法看到这些内容。

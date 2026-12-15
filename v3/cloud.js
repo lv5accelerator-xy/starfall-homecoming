@@ -11,6 +11,14 @@
   let uid = null, name = "", status = "off", detail = "登录后可在其他设备继续同一份进度。";
   let timer = null, busy = false, firstCheck = true, interacted = false, stopped = false;
   let choice = null, signingIn = false, lastSyncedAt = 0;
+  // Playtest feedback goes to the existing create-only `feedback` collection; its shape must
+  // match firestore.rules exactly (no email is sent: the player may leave a contact instead).
+  const FEEDBACK_COLLECTION = "feedback";
+  const FEEDBACK_CATEGORIES = [
+    ["experience", "体验和手感"], ["balance", "数值和节奏"], ["bug", "出了问题"], ["suggestion", "建议"], ["other", "其他"],
+  ];
+  const FEEDBACK_MIN = 10, FEEDBACK_TEXT_MAX = 1800, FEEDBACK_COOLDOWN = 60000;
+  let feedbackBusy = false, feedbackSentAt = 0, feedbackNote = "";
 
   function persist() { C.saveMeta(bridge.storage, meta); }
   function setStatus(next, text) {
@@ -69,6 +77,8 @@
         });
       },
       remove: (id) => fs.deleteDoc(ref(id)),
+      // Create-only: players can never read, change or delete feedback (see firestore.rules).
+      sendFeedback: (payload) => fs.addDoc(fs.collection(db, FEEDBACK_COLLECTION), { ...payload, createdAt: fs.serverTimestamp() }),
       // Read-only: v3 never writes the old station's cloud save.
       async readLegacy(id) { const snap = await fs.getDoc(fs.doc(db, C.LEGACY_COLLECTION, id)); return snap.exists() ? snap.data() : null; },
     };
@@ -314,6 +324,96 @@
     }
   }
 
+  // ---------- playtest feedback ----------
+  function feedbackValues() {
+    const form = document.querySelector("[data-feedback-panel]");
+    const value = (sel) => String(form?.querySelector(sel)?.value || "");
+    return {
+      category: value("[data-feedback-category]"),
+      text: value("[data-feedback-text]").trim(),
+      name: value("[data-feedback-name]").trim(),
+      contact: value("[data-feedback-contact]").trim(),
+      progress: Boolean(form?.querySelector("[data-feedback-progress]")?.checked),
+    };
+  }
+  function feedbackMessage(values) {
+    const line = values.progress ? bridge.progressLine?.() : "";
+    return line ? `${values.text}\n\n——\n${line}` : values.text;
+  }
+  // Builds the exact document firestore.rules accepts; throws a player-facing message otherwise.
+  function feedbackPayload(values, userId) {
+    if (!FEEDBACK_CATEGORIES.some(([id]) => id === values.category)) throw new Error("请选择反馈类型。");
+    if ([...values.text].length < FEEDBACK_MIN) throw new Error(`请至少写 ${FEEDBACK_MIN} 个字。`);
+    if ([...values.text].length > FEEDBACK_TEXT_MAX) throw new Error(`反馈最多 ${FEEDBACK_TEXT_MAX} 字。`);
+    if ([...values.contact].length > 120) throw new Error("联系方式最多 120 字。");
+    const name = [...(values.name || "试玩玩家")].slice(0, 24).join("");
+    return {
+      userId, userEmail: "", playerName: name, gameVersion: String(bridge.gameVersion).slice(0, 20),
+      category: values.category, message: [...feedbackMessage(values)].slice(0, 2000).join(""),
+      contact: values.contact, status: "new",
+    };
+  }
+  async function sendFeedback() {
+    if (!uid || !adapter || feedbackBusy) return;
+    const wait = feedbackSentAt + FEEDBACK_COOLDOWN - Date.now();
+    if (wait > 0) { bridge.toast(`刚提交过一条，请 ${Math.ceil(wait / 1000)} 秒后再提交。`); return; }
+    let payload;
+    try { payload = feedbackPayload(feedbackValues(), uid); }
+    catch (error) { feedbackNote = error.message; render(); bridge.toast(error.message); return; }
+    if (typeof adapter.sendFeedback !== "function") { bridge.toast("反馈暂时无法提交，可以先复制文字。"); return; }
+    feedbackBusy = true; feedbackNote = "正在提交…"; render();
+    try {
+      await adapter.sendFeedback(payload);
+      feedbackSentAt = Date.now();
+      feedbackNote = "已收到，谢谢你的反馈。";
+      const text = document.querySelector("[data-feedback-panel] [data-feedback-text]");
+      if (text) text.value = "";
+      bridge.toast("反馈已提交，谢谢。");
+    } catch (error) {
+      feedbackNote = `没能提交：${friendly(error)} 文字还在框里，可以稍后再试或复制下来。`;
+      bridge.toast("反馈没能提交，文字还在框里。");
+    } finally {
+      feedbackBusy = false;
+      render();
+    }
+  }
+  async function copyFeedback() {
+    const values = feedbackValues();
+    if (!values.text) { bridge.toast("先写下想说的话，再复制。"); return; }
+    const label = FEEDBACK_CATEGORIES.find(([id]) => id === values.category)?.[1] || "反馈";
+    const text = `【星骸归航 ${bridge.gameVersion} · ${label}】\n${feedbackMessage(values)}`;
+    try { await navigator.clipboard.writeText(text); bridge.toast("反馈文字已复制。"); }
+    catch (_) { bridge.toast("浏览器没有允许复制，请手动选中文字复制。"); }
+  }
+  function feedbackActions() {
+    const esc = bridge?.escape || String;
+    const note = feedbackNote ? `<p data-feedback-note>${esc(feedbackNote)}</p>` : "";
+    if (!uid) {
+      return `<button type="button" class="outline" data-cloud-action="sign-in" ${status === "connecting" ? "disabled" : ""}>使用 Google 登录后提交</button>
+        <button type="button" class="outline" data-cloud-action="feedback-copy">复制反馈文字</button>
+        <p>提交需要先登录，和云存档用同一个账号。不想登录也可以复制文字，用别的方式发给开发者。</p>${note}`;
+    }
+    return `<button type="button" class="primary" data-cloud-action="feedback-send" ${feedbackBusy ? "disabled" : ""}>提交反馈</button>
+      <button type="button" class="outline" data-cloud-action="feedback-copy">复制反馈文字</button>${note}`;
+  }
+  function feedbackPanel() {
+    return `<fieldset class="reading-settings feedback-settings" data-feedback-panel>
+      <legend>试玩反馈</legend>
+      <p>玩得卡住、觉得慢、看不懂，或者哪里让你喜欢，都可以写在这里。开发者会逐条看。</p>
+      <label for="feedback-category">反馈类型</label>
+      <select id="feedback-category" data-feedback-category>${FEEDBACK_CATEGORIES.map(([id, label]) => `<option value="${id}">${label}</option>`).join("")}</select>
+      <label for="feedback-text">想说的话</label>
+      <textarea id="feedback-text" data-feedback-text rows="5" maxlength="${FEEDBACK_TEXT_MAX}" placeholder="例如：第二章找不到下一步该做什么，在港口来回点了好几分钟。"></textarea>
+      <label class="feedback-check"><input type="checkbox" data-feedback-progress checked> 附上当前进度（章节、跃迁次数、星港修复）</label>
+      <div class="feedback-fields">
+        <span><label for="feedback-name">怎么称呼你（可选）</label><input id="feedback-name" data-feedback-name maxlength="24" placeholder="试玩玩家"></span>
+        <span><label for="feedback-contact">联系方式（可选）</label><input id="feedback-contact" data-feedback-contact maxlength="120" placeholder="想收到回复再填"></span>
+      </div>
+      <div class="feedback-actions" data-feedback-actions>${feedbackActions()}</div>
+      <p>只发送你写的内容、可选的称呼和联系方式、游戏版本，以及勾选时的进度；不发送邮箱。提交后无法在游戏里修改或删除。</p>
+    </fieldset>`;
+  }
+
   // ---------- settings panel ----------
   function inner() {
     const esc = bridge?.escape || String;
@@ -330,11 +430,13 @@
   }
   function panel() { return `<fieldset class="reading-settings cloud-settings" data-cloud-panel>${inner()}</fieldset>`; }
   function render() {
-    for (const el of document.querySelectorAll("[data-cloud-panel]")) {
-      const focusedAction = document.activeElement?.dataset?.cloudAction;
-      el.innerHTML = inner();
-      if (focusedAction) el.querySelector(`[data-cloud-action="${focusedAction}"]`)?.focus();
-    }
+    const active = document.activeElement, focusedAction = active?.dataset?.cloudAction;
+    const home = focusedAction ? active.closest("[data-cloud-panel],[data-feedback-actions]") : null;
+    // The cloud panel and the feedback buttons are redrawn; the feedback fields never are,
+    // so typing is never lost to a sync status change.
+    for (const el of document.querySelectorAll("[data-cloud-panel]")) el.innerHTML = inner();
+    for (const el of document.querySelectorAll("[data-feedback-actions]")) el.innerHTML = feedbackActions();
+    if (home) home.querySelector(`[data-cloud-action="${focusedAction}"]`)?.focus();
   }
 
   document.addEventListener("click", (event) => {
@@ -351,6 +453,8 @@
     else if (act === "use-cloud") useCloud();
     else if (act === "keep-local") keepLocal();
     else if (act === "legacy-cloud") inheritLegacyCloud();
+    else if (act === "feedback-send") sendFeedback();
+    else if (act === "feedback-copy") copyFeedback();
   });
   const markInteracted = () => { interacted = true; };
   document.addEventListener("pointerdown", markInteracted, { once: true, capture: true });
@@ -374,7 +478,7 @@
   }
 
   globalThis.SalvageCloud = Object.freeze({
-    attach, saved, panel, render,
+    attach, saved, panel, feedbackPanel, render,
     state: () => ({ status, uid, revision: meta.revision, synced: meta.syncedHash, choice: Boolean(choice), stopped, lastSyncedAt, busy, scheduled: Boolean(timer) }),
   });
 })();
