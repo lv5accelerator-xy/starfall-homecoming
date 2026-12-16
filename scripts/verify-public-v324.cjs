@@ -89,11 +89,24 @@ async function run() {
       assert.equal(response.status(), 200, "visible scene image HTTP status");
       assert.equal(await response.finished(), null, "visible scene image body fully loaded");
     };
+    const settleFonts = () => page.evaluate(async () => {
+      // Restore flows install a paused fake clock, so wait on the font promises
+      // themselves rather than on timers.
+      await document.fonts.ready;
+      const loading = [...document.fonts].filter(face => face.status === "loading");
+      await Promise.allSettled(loading.map(face => face.loaded));
+      return [...document.fonts].filter(face => face.status === "loading").length;
+    }).then(left => assert.equal(left, 0, "web fonts finished loading before navigation"));
     const reload = async () => {
       // The app inserts its CSS background dynamically. A load event can precede
       // that image's completion, especially in WebKit. Verify its body before
       // deliberately navigating, rather than ignoring a cancelled request.
-      await sceneReady(); responses.clear();
+      await sceneReady();
+      // WebKit cancels a web font that is still downloading when the page reloads
+      // ("Load request cancelled"). Wait until every font the page asked for has
+      // finished before navigating, instead of ignoring the cancelled request.
+      await settleFonts();
+      responses.clear();
       await page.reload({ waitUntil: "load" });
       await sceneReady();
     };
