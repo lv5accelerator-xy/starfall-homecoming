@@ -143,6 +143,33 @@ test("offline cap and reversed system clock never grant extra income", () => {
   E.advance(a, a.lastAt - 100000);
   assert.deepEqual(a, old);
 });
+test("clock moved forward then back, or a broken time value, never pays twice", () => {
+  const a = ready(),
+    once = structuredClone(a),
+    start = a.lastAt;
+  E.advance(a, start + 3600000, { offline: true });
+  E.advance(once, start + 3600000, { offline: true });
+  const after = structuredClone(a);
+  E.advance(a, start + 1000, { offline: true });
+  assert.deepEqual(a, after, "turning the clock back after a jump forward changes nothing");
+  E.advance(a, start + 1800000, { offline: true });
+  assert.deepEqual(a, after, "time already paid for is not paid again while the clock catches up");
+  E.advance(a, start + 3600000 + 5000);
+  E.advance(once, start + 3600000 + 5000);
+  assert.deepEqual(a, once, "once the clock passes the jump, play continues as if it never moved back");
+  for (const broken of [NaN, Infinity, -Infinity, "later", undefined, null, {}]) {
+    const before = structuredClone(a);
+    assert.deepEqual(E.advance(a, broken, { offline: true }), { seconds: 0, dust: 0, capped: false }, String(broken));
+    assert.deepEqual(a, before, `${String(broken)} leaves the save untouched`);
+  }
+  const future = ready();
+  future.lastAt = 8.64e15;
+  const loaded = E.sanitize(JSON.parse(JSON.stringify(future)), 5000);
+  assert.equal(loaded.lastAt, 5000, "a save stamped in the future is brought back to now on load");
+  const dust = loaded.dust;
+  E.advance(loaded, 6000, { offline: true });
+  assert.ok(loaded.dust > dust, "so production resumes at once instead of waiting for that date");
+});
 test("mission result survives a save round trip; reward and story choice can only be claimed once", () => {
   const s = ready();
   assert.equal(E.startMission(s, "wreck"), true);
