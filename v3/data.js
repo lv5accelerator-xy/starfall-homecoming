@@ -195,15 +195,15 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.39.0",
+    GAME_VERSION: "3.40.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.39.0",
-      title: "一键评分",
+      version: "3.40.0",
+      title: "小拾",
       items: Object.freeze([
-        "第一次跃迁、第一次远征、第 7 天游玩和探索连续失败时，右下角会请你打 1 到 5 分，每处只问一次，可以跳过。",
-        "登录 Google 后分数直接发给开发者；没登录时先存在这台设备上，下次登录一起发送。",
-        "不想被问可以在「设置 → 试玩反馈」里关掉；分数只带时刻和游戏版本。",
+        "航站来了一架拾荒无人机小拾，停在屏幕左下角：开局给你指路，目标能做却停了一会儿时提醒一句，遇到好东西也会开心一下。",
+        "提醒里有「带我去」，点一下直接到要做的地方；点小拾可以和它说话，「收起」或 Esc 让它安静。",
+        "小拾不给奖励，也不挡操作，同一句不会反复说；不想要可以在「设置 → 小助手小拾」里关掉。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
@@ -3796,6 +3796,56 @@
       { level: 2, title: "那块外壳", text: "假信标的外壳我还留着。现在我把它放在新人看得见的地方，旁边贴着你的航迹。" },
       { level: 3, title: "第二个灯位", text: "教新人的时候，我说要多问一个灯位。他们问问谁。我说，问那个总是回来的人。" },
     ],
+  };
+
+  // 小拾：航站的拾荒无人机，陪玩家说几句话。只说话，不给奖励、不挡操作，设置里能关。
+  // moments 按顺序检查，条件读自 v3/helper.js 的 helperFacts；每句只说一次。
+  data.HELPER = {
+    name: "小拾",
+    role: "航站的拾荒无人机",
+    hello: {
+      fresh: "嗨！我是小拾，航站的拾荒无人机。先点「扫描信标」，亮晶晶的东西我帮你捡。",
+      back: "嗨，我是小拾，新来报到的拾荒无人机。你的航站我刚数过一遍，东西真不少。",
+    },
+    moments: [
+      { id: "first-drone", when: "drones:1", text: "有同伴了！它比我新，但挑零件还是我在行。" },
+      { id: "route", when: "route", text: "航线定了。我把它记在拖钩上，这样就不会忘。" },
+      { id: "first-result", when: "result", text: "探索船回来了！报告我没偷看，就闻了闻。" },
+      { id: "first-find", when: "finds:1", text: "第一份发现！我数了三遍，确实是一份。" },
+      { id: "first-research", when: "research:1", text: "研究做完了。我没看懂，但我替你骄傲。" },
+      { id: "port-1", when: "port:1", text: "星港亮了一块。我飞过去照了照，镜头里全是光。" },
+      { id: "first-jump", when: "jumps:1", text: "跃迁好晕……不过星核在，舰装也在。我数过了。" },
+      { id: "first-project", when: "projects:1", text: "第一项工程完工了！我在墙角捡到一颗多出来的螺丝，先替它们留着。" },
+      { id: "first-voyage", when: "voyages:1", text: "远航的船回来了，船身上的灰是从好远的地方带来的。我刮了一点留作纪念。" },
+      { id: "finds-10", when: "finds:10", text: "第十份发现。我的拖钩快挂不下了。" },
+      { id: "port-3", when: "port:3", text: "中枢醒了。归航说话的声音都大了一点。" },
+      { id: "ending", when: "ending", text: "结局？我不信。我还有好多零件没捡完。" },
+      { id: "finds-50", when: "finds:50", text: "五十份发现！我决定给每一份都起个名字。……先从第一份开始。" },
+    ],
+    // 目标现在就能完成、玩家却停了一阵子时说一句，并给一个按钮直接过去。
+    hints: {
+      fleet: "舰队那边现在就能动手：「{goal}」。我帮你开门？",
+      explore: "探索那边有事等你：「{goal}」。过去看看？",
+      jump: "可以跃迁了：「{goal}」。我先把零件抱紧。",
+      voyage: "远航那边准备好了：「{goal}」。要我带路吗？",
+      residents: "居民那边在等你：「{goal}」。我陪你过去？",
+      other: "「{goal}」现在就能做。要我带你去吗？",
+    },
+    idle: [
+      "我数了一下，航站有 {drones} 艘无人机。算上我，是 {dronesPlusOne}。",
+      "外面有块亮晶晶的东西。……哦，是我自己的反光。",
+      "拖钩今天很听话。",
+      "要是我掉进星尘堆里，记得按扫描，我会跟着亮起来。",
+      "这块补丁是我自己焊的。歪了一点，但不漏风。",
+      "归航说我话多。我觉得是它话少。",
+    ],
+    poke: [
+      "别戳镜头，会起雾的。",
+      "我在！一直在。",
+      "要捡什么吗？我拖钩空着。",
+      "嘀。……这是打招呼的意思。",
+    ],
+    go: "带我去",
   };
 
   return Object.freeze(data);
