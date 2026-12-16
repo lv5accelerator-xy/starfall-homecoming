@@ -690,3 +690,34 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
   .stage-key.is-hot .key-no { background: var(--lamp); border-color: var(--lamp); color: #2a1a06; }
   .stage-key.is-hot small { color: var(--lamp-soft); }
 }
+
+/* 小拾：航站的拾荒无人机。固定在左下角，说话时冒一个对话泡。 */
+.helper { position: fixed; left: 16px; bottom: 60px; z-index: 14; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+.helper[hidden] { display: none; }
+.helper-drone, .helper-actions button { pointer-events: auto; }
+/* 气泡只是一句话：文字区不挡点击，点到下面的按钮照常生效。 */
+.helper-drone { width: 56px; height: 56px; padding: 4px; border: 1px solid var(--seam); border-radius: 50%; background: var(--bp-deep); color: var(--bp-line); cursor: pointer; box-shadow: 0 6px 20px #0006; }
+.helper-drone:hover, .helper-drone:focus-visible { border-color: var(--lamp); }
+.helper-drone svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.helper-drone .helper-body { fill: var(--bp-fill); }
+.helper-drone .helper-patch { fill: var(--bp-ground); stroke: var(--bp-dim); stroke-width: 1.5; }
+.helper-drone .helper-stitch, .helper-drone .helper-seam { stroke: var(--bp-dim); stroke-width: 1.2; }
+.helper-drone .helper-lens { fill: var(--bp-deep); stroke: var(--lamp); }
+.helper-drone .helper-pupil { fill: var(--lamp); stroke: none; }
+.helper-drone .helper-tip { fill: var(--lamp); stroke: none; }
+.helper-drone .helper-rotors ellipse { stroke-width: 1.5; }
+.helper-bubble { position: relative; width: min(300px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 14px; background: var(--bp-deep); border: 1px solid var(--seam); border-radius: 4px; color: var(--bone); box-shadow: 0 8px 24px #0008; }
+.helper-bubble[hidden] { display: none; }
+.helper-bubble::after { content: ""; position: absolute; left: 22px; bottom: -7px; width: 12px; height: 12px; background: var(--bp-deep); border-right: 1px solid var(--seam); border-bottom: 1px solid var(--seam); transform: rotate(45deg); }
+.helper-bubble p { margin: 0; line-height: 1.7; }
+.helper-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.helper-actions button { min-height: 40px; }
+@keyframes helper-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes helper-spin { to { transform: scaleX(.35); } }
+:root[data-motion="on"] .helper-drone svg { animation: helper-bob 3.2s ease-in-out infinite; }
+:root[data-motion="on"] .helper[data-speaking] .helper-rotors ellipse { animation: helper-spin .18s linear infinite alternate; transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .helper * { animation: none !important; } }
+@media (max-width: 600px) {
+  .helper { left: 10px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .helper-drone { width: 46px; height: 46px; }
+}

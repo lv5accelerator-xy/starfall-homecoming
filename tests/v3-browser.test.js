@@ -550,7 +550,11 @@ async function run() {
                 r.width && r.height && r.top >= 0 && r.bottom <= innerHeight
               );
             });
+            // 小拾 floats beside the game; it is counted on its own below.
+            const helper = controls.filter((el) => el.closest("[data-helper]"));
+            controls.splice(0, controls.length, ...controls.filter((el) => !helper.includes(el)));
             return {
+              helper: helper.length,
               title: title.textContent.trim(),
               hidden: Boolean(title.closest("[hidden]")),
               laidOut: title.offsetParent !== null,
@@ -564,6 +568,7 @@ async function run() {
           assert.equal(screen.laidOut, true);
           assert.equal(screen.overflow, false);
           assert.ok(screen.controls <= 3, JSON.stringify(screen));
+          assert.ok(screen.helper <= 2, `小拾 adds at most its drone and 收起: ${JSON.stringify(screen)}`);
           assert.equal(screen.tabs, 2);
           if (screenshotDir)
             await page.screenshot({
