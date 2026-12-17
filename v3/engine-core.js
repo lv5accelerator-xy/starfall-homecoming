@@ -157,7 +157,7 @@
     if (s.run.route === "industry")
       rate *= 1 + Math.min(5, Math.floor(s.buildings.drone / 10)) * 0.08;
     rate *= (has(s, "panels") ? 1.2 : 1) * (has(s, "network") ? 1.35 : 1);
-    rate *= 1 + Math.sqrt(s.totalCores) * 0.4;
+    rate *= 1 + Math.sqrt(s.totalCores) * D.CORE_BOOST;
     rate *= 1 + equipped(s, "battery") * 0.12 + equipped(s, "medbay") * 0.1;
     if (s.chapter?.includes("relay")) rate *= 1.05;
     return bounded(rate);

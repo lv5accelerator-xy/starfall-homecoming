@@ -195,18 +195,21 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.43.0",
+    GAME_VERSION: "3.44.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.43.0",
-      title: "小拾跟上了",
+      version: "3.44.0",
+      title: "星核装扮",
       items: Object.freeze([
-        "结局之后，小拾也会说起港口的事：第一艘船靠港、港口簿写满、潮退、常客第一次来港，还有纪念册过半和集齐。",
-        "结局之后的闲聊换成一组港口话题，不再数无人机。",
-        "已经走过的时刻，小拾不会一句接一句地补说。",
+        "星港修好、三项工程都建完以后，跃迁页下面会开放「星核装扮」，用攒下的星核换外观。",
+        "三类装扮：航站配色、小拾外观、航站徽记，每类三件可以买，原来的样子随时能换回来。",
+        "装扮只改外观，不影响产量和任何数值；全舰队产量加成按累计拿到的星核算，花掉星核也不会变少。",
+        "跃迁页上写的星核产量加成改对了，现在和实际算法一致。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
+    // 每份累计星核带来的全舰队产量：×(1 + √累计星核 × CORE_BOOST)。花掉星核不影响累计。
+    CORE_BOOST: 0.4,
     OFFLINE_SECONDS: 8 * 3600,
     MAX_NUMBER: 1e100,
     BUILDINGS: [
@@ -3581,6 +3584,39 @@
         cores: 6,
         samples: 9,
         text: "最后一盏灯亮起。医院船的讯息、温室的幼苗和拾荒者们，都有了回来的地址。",
+      },
+    ],
+    // 星核装扮：只换外观，不影响任何数值。每格第一件不花星核，是原来的样子。
+    WARDROBE: [
+      {
+        slot: "palette",
+        name: "航站配色",
+        items: [
+          { id: "palette-blueprint", name: "蓝图", cores: 0, detail: "航站原来的蓝图底色。" },
+          { id: "palette-ember", name: "余烬", cores: 8, detail: "旧锅炉熄火以后留下的暖棕色和炉火色。" },
+          { id: "palette-moss", name: "苔原", cores: 12, detail: "育种舱里第一批幼苗的青绿色。" },
+          { id: "palette-dusk", name: "暮紫", cores: 16, detail: "跃迁门合上前那一刻的紫色天光。" },
+        ],
+      },
+      {
+        slot: "look",
+        name: "小拾外观",
+        items: [
+          { id: "look-patched", name: "旧补丁", cores: 0, detail: "小拾自己缝的那块补丁，一直都在。" },
+          { id: "look-orange", name: "橘色涂装", cores: 6, detail: "拾荒队的老涂装。小拾说这样在废船堆里更好找。" },
+          { id: "look-scarf", name: "星尘围巾", cores: 10, detail: "一条短围巾，系在小拾的挂钩上面。" },
+          { id: "look-beacon", name: "信标灯", cores: 14, detail: "头顶换成旧信标的灯，镜头也跟着变成青色。" },
+        ],
+      },
+      {
+        slot: "emblem",
+        name: "航站徽记",
+        items: [
+          { id: "emblem-ring", name: "归航环", cores: 0, detail: "左上角原来的徽记。" },
+          { id: "emblem-lighthouse", name: "灯塔", cores: 4, detail: "远航灯塔的剪影。" },
+          { id: "emblem-seed", name: "种子", cores: 6, detail: "失重种子库里的第一颗种子。" },
+          { id: "emblem-sail", name: "纸帆", cores: 8, detail: "一张折好的帆，像慢邮船挂的旗。" },
+        ],
       },
     ],
     CAPABILITIES: [

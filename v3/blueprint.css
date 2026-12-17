@@ -721,3 +721,56 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
   .helper { left: 10px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
   .helper-drone { width: 46px; height: 46px; }
 }
+
+/* ——— 星核装扮 ———
+   配色只换蓝图底色这一组变量；小拾外观只改无人机的几处填色和两个默认隐藏的小件。 */
+:root[data-palette="palette-ember"] {
+  --bp-ground: #3b2619; --bp-deep: #29190f; --bp-fill: #4d3120; --bp-line: #f3e2cf; --bp-dim: #cba98c;
+  --bp-grid: #f3e2cf0f; --bp-grid-major: #f3e2cf1c; --bulkhead-raised: #33200f; --seam: #7d5036; --bone-muted: #d6bfa8; --bp-rule: #7d5036b3;
+  --chrome: #22150c; --rail: #301e12; --hair: #7d503673;
+}
+:root[data-palette="palette-moss"] {
+  --bp-ground: #173c31; --bp-deep: #0f2a22; --bp-fill: #205143; --bp-line: #d6efe3; --bp-dim: #97c6b1;
+  --bp-grid: #d6efe30f; --bp-grid-major: #d6efe31c; --bulkhead-raised: #143428; --seam: #3f7b67; --bone-muted: #a9d1bf; --bp-rule: #3f7b67b3;
+  --chrome: #0b221b; --rail: #123328; --hair: #3f7b6773;
+}
+:root[data-palette="palette-dusk"] {
+  --bp-ground: #2b2252; --bp-deep: #1c1639; --bp-fill: #3b2e6c; --bp-line: #e6def7; --bp-dim: #b3a5d8;
+  --bp-grid: #e6def70f; --bp-grid-major: #e6def71c; --bulkhead-raised: #251d47; --seam: #5f509b; --bone-muted: #c3b8e3; --bp-rule: #5f509bb3;
+  --chrome: #16112e; --rail: #211941; --hair: #5f509b73;
+}
+/* 换了配色时，上面几处写死的图纸蓝跟着换 */
+:root[data-palette] :is(.scene-heading, .world-scene--home figcaption, .page-stage .world-scene figcaption) { background: color-mix(in srgb, var(--bp-deep) 85%, transparent); }
+:root[data-palette] :is(.terminal-card:hover:not(:disabled), .stage-spot:focus-visible .spot-card, .stage-key:focus-visible) { background: var(--bulkhead-raised); }
+:root[data-palette] dialog::backdrop { background: color-mix(in srgb, var(--chrome) 85%, transparent); }
+.helper-halo, .helper-scarf { display: none; }
+:root[data-helper-look="look-orange"] .helper-drone .helper-body, .wardrobe-drone[data-look="look-orange"] .helper-body { fill: #c8692c; }
+:root[data-helper-look="look-orange"] .helper-drone .helper-patch, .wardrobe-drone[data-look="look-orange"] .helper-patch { fill: #7a3d15; }
+:root[data-helper-look="look-scarf"] .helper-drone .helper-scarf, .wardrobe-drone[data-look="look-scarf"] .helper-scarf { display: inline; stroke: var(--rust); stroke-width: 3; }
+:root[data-helper-look="look-beacon"] .helper-drone .helper-halo, .wardrobe-drone[data-look="look-beacon"] .helper-halo { display: inline; stroke: #7ed6c1; stroke-width: 1.2; }
+:root[data-helper-look="look-beacon"] .helper-drone :is(.helper-tip, .helper-pupil), .wardrobe-drone[data-look="look-beacon"] :is(.helper-tip, .helper-pupil) { fill: #7ed6c1; }
+:root[data-helper-look="look-beacon"] .helper-drone .helper-lens, .wardrobe-drone[data-look="look-beacon"] .helper-lens { stroke: #7ed6c1; }
+
+.wardrobe-slot { margin-top: 20px; }
+.wardrobe-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.wardrobe-item { display: grid; grid-template-columns: 56px 1fr; gap: 12px; align-items: start; padding: 12px; border: 1px solid var(--seam); border-radius: var(--radius); background: var(--bp-deep); }
+.wardrobe-item.is-worn { border-color: var(--lamp); }
+.wardrobe-item h4 { margin: 0; font-size: 1rem; }
+.wardrobe-item h4 small { color: var(--bp-dim); font-weight: 400; }
+.wardrobe-item p { margin: 4px 0 8px; color: var(--bone-muted); font-size: var(--t-sm, 14px); }
+.wardrobe-item button { min-height: 40px; }
+.wardrobe-swatch, .wardrobe-drone, .wardrobe-emblem { display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid var(--seam); border-radius: 50%; overflow: hidden; }
+.wardrobe-swatch { grid-template-columns: repeat(3, 1fr); border-radius: var(--radius); }
+.wardrobe-swatch i { width: 100%; height: 100%; }
+[data-palette-swatch="palette-blueprint"] i:nth-child(1) { background: #163a66; } [data-palette-swatch="palette-blueprint"] i:nth-child(2) { background: #1d4777; } [data-palette-swatch="palette-blueprint"] i:nth-child(3) { background: #cfe3f2; }
+[data-palette-swatch="palette-ember"] i:nth-child(1) { background: #3b2619; } [data-palette-swatch="palette-ember"] i:nth-child(2) { background: #4d3120; } [data-palette-swatch="palette-ember"] i:nth-child(3) { background: #f3e2cf; }
+[data-palette-swatch="palette-moss"] i:nth-child(1) { background: #173c31; } [data-palette-swatch="palette-moss"] i:nth-child(2) { background: #205143; } [data-palette-swatch="palette-moss"] i:nth-child(3) { background: #d6efe3; }
+[data-palette-swatch="palette-dusk"] i:nth-child(1) { background: #2b2252; } [data-palette-swatch="palette-dusk"] i:nth-child(2) { background: #3b2e6c; } [data-palette-swatch="palette-dusk"] i:nth-child(3) { background: #e6def7; }
+.wardrobe-drone svg, .wardrobe-emblem svg { width: 44px; height: 44px; fill: none; stroke: var(--bp-line); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.wardrobe-drone .helper-body { fill: var(--bp-fill); }
+.wardrobe-drone .helper-patch { fill: var(--bp-ground); stroke: var(--bp-dim); stroke-width: 1.5; }
+.wardrobe-drone :is(.helper-stitch, .helper-seam) { stroke: var(--bp-dim); stroke-width: 1.2; }
+.wardrobe-drone .helper-lens { fill: var(--bp-deep); stroke: var(--lamp); }
+.wardrobe-drone :is(.helper-pupil, .helper-tip) { fill: var(--lamp); stroke: none; }
+.wardrobe-emblem svg { stroke: var(--lamp); stroke-width: 1.8; }
+.wardrobe-emblem .brand-trail { stroke: var(--rust); stroke-dasharray: 2 4; }

@@ -117,7 +117,7 @@
   if (typeof document === "undefined") return Object.freeze(core);
 
   // ——— 界面 ———
-  const DRONE = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="helper-rotors"><ellipse cx="17" cy="14" rx="9" ry="2"/><ellipse cx="47" cy="14" rx="9" ry="2"/></g><path class="helper-arm" d="M17 16v4l7 6M47 16v4l-7 6"/><path class="helper-antenna" d="M32 20v-6"/><circle class="helper-tip" cx="32" cy="12.5" r="1.8"/><circle class="helper-body" cx="32" cy="35" r="14"/><path class="helper-seam" d="M19 32h26"/><rect class="helper-patch" x="35.5" y="37" width="8" height="6" rx="1"/><path class="helper-stitch" d="M37 36v2M40 36v2M37 42v2M40 42v2"/><circle class="helper-lens" cx="27" cy="33" r="5.5"/><circle class="helper-pupil" cx="28" cy="33" r="2.2"/><path class="helper-hook" d="M32 49v5a3.2 3.2 0 1 0 3.2 3.2"/></svg>`;
+  const DRONE = `<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g class="helper-rotors"><ellipse cx="17" cy="14" rx="9" ry="2"/><ellipse cx="47" cy="14" rx="9" ry="2"/></g><path class="helper-arm" d="M17 16v4l7 6M47 16v4l-7 6"/><path class="helper-antenna" d="M32 20v-6"/><circle class="helper-tip" cx="32" cy="12.5" r="1.8"/><circle class="helper-body" cx="32" cy="35" r="14"/><path class="helper-seam" d="M19 32h26"/><rect class="helper-patch" x="35.5" y="37" width="8" height="6" rx="1"/><path class="helper-stitch" d="M37 36v2M40 36v2M37 42v2M40 42v2"/><circle class="helper-lens" cx="27" cy="33" r="5.5"/><circle class="helper-pupil" cx="28" cy="33" r="2.2"/><path class="helper-hook" d="M32 49v5a3.2 3.2 0 1 0 3.2 3.2"/><circle class="helper-halo" cx="32" cy="12.5" r="4.6"/><path class="helper-scarf" d="M22.5 46c5.5 3 13.5 3 19 0M38.5 48l2.5 6.5M41 48.5l3.5 5"/></svg>`;
   let bridge = null, state = null, record = null, el = null, timer = null, hideTimer = null;
   let quietMs = 0, stuckMs = 0, goalKey = "", started = false;
   const lines = () => root.SalvageData?.HELPER;
@@ -203,6 +203,7 @@
 
   return Object.freeze({
     ...core,
+    drone: DRONE,
     attach(b) {
       bridge = b;
       record = loadHelper(b.storage);
