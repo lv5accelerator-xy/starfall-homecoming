@@ -12,7 +12,7 @@
 
 | 航站 | 远航 | 居民 |
 | --- | --- | --- |
-| ![航站：扫描信标与下一目标](docs/validation/v329-v332/after-89698b4/home-1280.webp) | ![远航：航线与远征](docs/validation/v329-v332/after-89698b4/voyage-1280.webp) | ![居民：星港住民与关系](docs/validation/v329-v332/after-89698b4/residents-1280.webp) |
+| ![航站：扫描信标与下一目标](docs/readme/home-1280.webp) | ![远航：航线与远征](docs/readme/voyage-1280.webp) | ![居民：星港住民与关系](docs/readme/residents-1280.webp) |
 
 ## 玩法
 
