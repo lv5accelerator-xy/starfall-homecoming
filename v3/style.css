@@ -2080,3 +2080,7 @@ summary { padding-block:10px; cursor:pointer; }
 .tide-options article p, .tide-options article h4 { margin:4px 0; }
 .tide-log article { padding:12px 0; border-bottom:1px solid #293b44; }
 .tide-log article p { margin:4px 0 0; }
+.harbor-regulars { padding:16px 0 8px; }
+.harbor-regulars > h3 small, .regular-album summary, .regular-log summary, .regular-album h4 small { color:var(--muted, #9fb0b6); font-weight:400; }
+.regular-album article, .regular-log article { padding:12px 0; border-bottom:1px solid #293b44; }
+.regular-album article p, .regular-log article p { margin:4px 0 0; }

@@ -437,7 +437,7 @@
   function harborHome() {
     if (!state.epilogue.ending) return "";
     const h = state.management;
-    return `<section class="harbor-home"><h2>星港的这一班</h2><p>已交付 ${h.stats.deliveries} 份需求 · 长期工程 ${Object.values(h.projects).reduce((a, b) => a + b, 0)} / 15 期 · 回信 ${h.collections.length} / 12</p>${h.history.slice(0, 3).map(r => `<p>${D.HARBOR_NEEDS.find(n => n.id === r.id).name}已完成，回信已归档。</p>`).join("") || "<p>居民值班组已经准备好下一轮需求，三个结局均可接续。</p>"}${(w => w ? `<p class="ship-home">${escape(w.name)}已经靠港，停在泊位上等你接待。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-ships">去接待${escape(w.name)}</button>` : "")(E.harborShips(state)?.waiting)}${(t => t?.waiting ? `<p class="ship-home">潮汐回来了：${escape(t.waiting.name)}。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-tides">去看${escape(t.waiting.name)}</button>` : t?.active?.ready ? `<p class="ship-home">${escape(t.active.name)}过去了，可以记进潮汐志。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-tides">去记进潮汐志</button>` : "")(E.harborTides(state))}<button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-management">规划港务与查看近期变化</button><button class="outline" ${action("nav","explore")} data-goal-focus="long-voyages">编排长期远航与查看收藏</button></section>`;
+    return `<section class="harbor-home"><h2>星港的这一班</h2><p>已交付 ${h.stats.deliveries} 份需求 · 长期工程 ${Object.values(h.projects).reduce((a, b) => a + b, 0)} / 15 期 · 回信 ${h.collections.length} / 12</p>${h.history.slice(0, 3).map(r => `<p>${D.HARBOR_NEEDS.find(n => n.id === r.id).name}已完成，回信已归档。</p>`).join("") || "<p>居民值班组已经准备好下一轮需求，三个结局均可接续。</p>"}${(w => w ? `<p class="ship-home">${escape(w.name)}已经靠港，停在泊位上等你接待。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-ships">去接待${escape(w.name)}</button>` : "")(E.harborShips(state)?.waiting)}${(t => t?.waiting ? `<p class="ship-home">潮汐回来了：${escape(t.waiting.name)}。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-tides">去看${escape(t.waiting.name)}</button>` : t?.active?.ready ? `<p class="ship-home">${escape(t.active.name)}过去了，可以记进潮汐志。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-tides">去记进潮汐志</button>` : "")(E.harborTides(state))}${(r => r ? `<p class="ship-home">常客${escape(r.name)}靠港了，停在泊位上等你接待。</p><button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-regulars">去接待${escape(r.name)}</button>` : "")(E.harborRegulars(state)?.waiting)}<button class="outline" ${action("nav", "explore")} data-goal-focus="harbor-management">规划港务与查看近期变化</button><button class="outline" ${action("nav","explore")} data-goal-focus="long-voyages">编排长期远航与查看收藏</button></section>`;
   }
   function home() {
     const goal = E.nextGoal(state),
@@ -1016,6 +1016,19 @@
       : "";
     return `<section class="harbor-ships" id="harbor-ships" tabindex="-1" aria-label="来港的船"><h3>来港的船 <small>已接待 ${ships.received.length} / ${ships.total} 艘</small></h3>${card}${book}</section>`;
   }
+  function regularsBlock() {
+    const g = E.harborRegulars(state);
+    if (!g) return "";
+    const w = g.waiting;
+    const card = w
+      ? `<article class="harbor-active regular-waiting"><small>${escape(w.kind)} · 来自${escape(w.origin)} · 第 ${number(w.visit)} 次常客来港</small><h3>${escape(w.name)}靠港</h3>${w.firstVisit ? `<p>${escape(w.text)}</p>` : ""}<p>${escape(w.line)}</p><div class="harbor-actions"><button class="primary" ${action("regular-receive", w.id)} data-regular-mode="welcome">接待</button>${w.nextKeepsake ? `<button class="outline" ${action("regular-receive", w.id)} data-regular-mode="host" ${w.hostAvailable ? "" : "disabled"}>整备接待 · ${number(w.hostDust)} 星尘 + ${w.hostSamples} 样本</button>` : ""}</div><small>${w.nextKeepsake ? `${w.hostReason ? `${escape(w.hostReason)}。` : ""}整备接待会留下「${escape(w.nextKeepsake.name)}」（${escape(w.name)}第 ${w.have + 1} / 3 件）。` : `${escape(w.hostReason)}，直接接待就好。`}船会一直停在泊位上，什么时候接待都行。</small></article>`
+      : `<p>下一位常客还在路上，大约 ${duration(g.nextIn)} 后靠港。靠港后会出现在这里和行动中心，不需要守着。</p>`;
+    const album = `<details class="regular-album" data-details-key="regular-album"><summary>常客纪念册 · ${g.collected} / ${g.total} 件</summary>${g.album.map(a => `<article><h4>${escape(a.name)} <small>${escape(a.kind)} · ${a.items.length} / ${a.total}</small></h4>${a.items.map(k => `<p><strong>${escape(k.name)}</strong>：${escape(k.text)}</p>`).join("") || "<p>整备接待这位常客，就能收下第一件。</p>"}</article>`).join("")}</details>`;
+    const recent = g.log.length
+      ? `<details class="regular-log" data-details-key="regular-log"><summary>最近来港 · ${g.log.length} 条</summary>${g.log.map(e => `<article><h4>${escape(e.name)} · ${e.keepsake ? `留下「${escape(e.keepsake.name)}」` : "接待"}</h4><p>${escape(e.line)}</p></article>`).join("")}</details>`
+      : "";
+    return `<section class="harbor-regulars" id="harbor-regulars" tabindex="-1" aria-label="常客船"><h3>常客船 <small>已来港 ${number(g.visits)} 次 · 纪念物 ${g.collected} / ${g.total}</small></h3>${card}${album}${recent}</section>`;
+  }
   function tidesBlock() {
     const t = E.harborTides(state);
     if (!t) return "";
@@ -1047,7 +1060,7 @@
       const need = D.HARBOR_NEEDS.find(n => `need-${n.id}` === id), project = D.HARBOR_PROJECTS.find(p => `project-${p.id}` === id);
       return `<article><h4>${need ? need.collection : project.name + " · 三期纪念"}</h4><p>${escape((need || project).letter)}</p></article>`;
     }).join("");
-    return `<section class="harbor-management" id="harbor-management" tabindex="-1" aria-label="归航星港经营"><div class="section-title"><div><small>六章之后 · 永久结局保留</small><h2>归航星港经营</h2></div><span>已交付 ${h.stats.deliveries} 份需求</span></div><p>居民提出需求 → 规划生产或航线 → 交付 → 分期建设与收藏回信。没有过期或离线失败；同一需求的两条准备路径任选其一。</p>${tidesBlock()}${shipsBlock()}
+    return `<section class="harbor-management" id="harbor-management" tabindex="-1" aria-label="归航星港经营"><div class="section-title"><div><small>六章之后 · 永久结局保留</small><h2>归航星港经营</h2></div><span>已交付 ${h.stats.deliveries} 份需求</span></div><p>居民提出需求 → 规划生产或航线 → 交付 → 分期建设与收藏回信。没有过期或离线失败；同一需求的两条准备路径任选其一。</p>${regularsBlock()}${tidesBlock()}${shipsBlock()}
       <div class="harbor-focuses" aria-label="短期经营方向">${D.HARBOR_FOCUSES.map(f => `<button class="outline" ${action("harbor-focus", f.id)} aria-pressed="${h.focus === f.id}"><strong>${f.name}</strong><small>${f.detail}</small></button>`).join("")}</div><p class="harbor-focus-description">${D.HARBOR_FOCUSES.find(f => f.id === h.focus).detail}</p><p><small>可随时调整，已接需求沿用接单时的费用与工作量。工作量计入接单后的被动生产；生产计划另计真实建设和研究支出。扫描、旧报告和事件奖励不计入。</small></p>
       ${task ? `<article class="harbor-active"><small>${task.from} · 第 ${task.serial} 份 · ${D.HARBOR_FOCUSES.find(f => f.id === task.focus).name}</small><h3>${task.name}</h3><p>${task.description}</p>${terms(task)}<p>${planText(task)}</p>${task.plan?.mode==="reception"?`<p>已预装 ${number(task.plan.packedDust)} 星尘 / ${task.plan.packedSamples} 样本</p><button class="outline" ${action("harbor-pack",String(task.serial))} ${task.dustLeft||task.samplesLeft?"":"disabled"}>预装可用交付资源</button>`:""}<p>指定补给 ${task.trips} / ${task.tripsRequired} 次 · 准备工作量 <span data-harbor-production>${number(task.produced)}</span> / ${number(task.productionGoal)}</p><progress data-harbor-progress max="${task.productionGoal}" value="${task.produced}" aria-label="居民需求准备工作量"></progress><p>港内筹备剩余 <strong data-harbor-preparation></strong></p><p data-harbor-reason>${task.reason || "准备完成，可以交付"}</p><div class="harbor-actions"><button class="primary" ${action("harbor-deliver", String(task.serial))} ${task.available ? "" : "disabled"}>完成交付</button><button class="outline" ${action("nav", "explore")} data-goal-focus="${state.result ? "report" : state.mission ? "active-mission" : E.missionLock(state, task.mission) ? "mission-belt" : `mission-${task.mission}`}">规划探索与样本</button><button class="text-button" ${action("nav", "fleet")}>生产与自动购买预算</button><button class="outline" ${action("harbor-reserve")} ${E.capability(state,"planning")?"":"disabled"}>为交付保留自动购买预算</button></div><small>当前探索：${state.mission ? missionName(state.mission.id) + "，完成后手动或自动领取基础报告" : "尚未派遣"}。自动派遣可完成匹配的安全补给，居民交付由你确认。</small></article>` : `<div class="harbor-offers">${offers.map(n => `<article><small>${n.from}</small><h3>${n.name}</h3><p>${n.description}</p>${terms(n.terms)}<p>${planText(n.terms)}</p><button class="outline" ${action("harbor-accept", n.id)} data-serial="${n.terms.serial}">接下这份需求</button></article>`).join("")}</div>`}
       <div id="harbor-schedule" aria-label="资源调度比较"><h3>资源调度</h3><p data-schedule-rate></p><p data-schedule-task></p><div data-schedule-projects></div><small>时间按现有舰队估算，不假定未来扩建。自动购买可能推迟余额准备；缺少样本需要手动领取安全探索。</small></div>
@@ -1680,6 +1693,11 @@
     if (kind === "ship-receive") {
       const host = button.dataset.shipMode === "host";
       if (E.receiveShip(state, id, host ? "host" : "welcome")) toast(host ? "已整备接待，纪念物和回信收进港口簿。" : "已接待，来信收进港口簿。");
+      render(); save(); return;
+    }
+    if (kind === "regular-receive") {
+      const host = button.dataset.regularMode === "host";
+      if (E.receiveRegular(state, id, host ? "host" : "welcome")) toast(host ? "已整备接待，纪念物收进常客纪念册。" : "已接待常客。");
       render(); save(); return;
     }
     if (kind === "tide-start") {

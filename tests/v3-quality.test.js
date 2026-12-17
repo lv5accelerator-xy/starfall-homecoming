@@ -106,4 +106,46 @@ test('v3.41 tides stay closed until all ships are received and malformed tide re
  D.TIDES.forEach((_,i)=>assert.ok(D.TIDE_GUIDE_SECONDS[i]<D.TIDE_HOLD_SECONDS[i],'guiding is faster than holding'));
 });
 
+const tidesDoneSave=(ending)=>{const s=shipsDoneSave(ending);E.advance(s,s.lastAt+(D.TIDE_FIRST_DELAY+5)*1000);for(let i=0;i<D.TIDES.length;i++){const w=E.harborTides(s).waiting;assert.ok(E.startTide(s,w.id,'hold'));E.advance(s,s.lastAt+(D.TIDE_HOLD_SECONDS[i]+5)*1000);assert.ok(E.claimTide(s,w.id));if(i<D.TIDES.length-1)E.advance(s,s.lastAt+(D.TIDE_INTERVAL+5)*1000);}return s;};
+const nextRegular=(s)=>{E.advance(s,s.lastAt+(D.REGULAR_INTERVAL+5)*1000);return E.harborRegulars(s).waiting;};
+for(const ending of D.ENDINGS)test(`v3.42 ${ending.id}: regular ships keep coming after the tides, wait for you and fill the keepsake album`,()=>{
+ const s=tidesDoneSave(ending.id);assert.equal(E.harborTides(s).complete,true);
+ const g0=E.harborRegulars(s);assert.equal(g0.waiting,null);assert.ok(g0.nextIn<=D.REGULAR_FIRST_DELAY);assert.equal(g0.total,24);assert.equal(g0.collected,0);
+ E.advance(s,s.lastAt+(D.REGULAR_FIRST_DELAY+10)*1000);
+ const w=E.harborRegulars(s).waiting;assert.equal(w.id,D.REGULARS[0].id);assert.equal(w.firstVisit,true);assert.equal(w.line,D.REGULARS[0].lines[0]);
+ assert.equal(E.actionCenter(s).ready.find(x=>x.key==='regular')?.focus,'harbor-regulars');
+ E.advance(s,s.lastAt+10*3600*1000);assert.equal(E.harborRegulars(s).waiting.id,w.id,'a waiting regular never leaves and the next never piles up');assert.equal(E.harborRegulars(s).visits,0);
+ assert.equal(E.receiveRegular(s,D.REGULARS[1].id,'welcome'),false);assert.equal(E.receiveRegular(s,w.id,'trade'),false);
+ s.samples=0;const dust0=s.dust;assert.equal(E.receiveRegular(s,w.id,'host'),false);assert.equal(s.dust,dust0);
+ s.samples=50;s.dust=Math.max(s.dust,1e9);const before={dust:s.dust,samples:s.samples};
+ assert.ok(E.receiveRegular(s,w.id,'host'));assert.equal(s.dust,before.dust-D.REGULAR_HOST_DUST);assert.equal(s.samples,before.samples-1);
+ assert.equal(E.receiveRegular(s,w.id,'welcome'),false,'once per visit');
+ const g1=E.harborRegulars(s);assert.equal(g1.collected,1);assert.deepEqual(g1.album[0].items.map(k=>k.name),[D.REGULARS[0].keepsakes[0].name]);assert.equal(g1.log[0].keepsake.name,D.REGULARS[0].keepsakes[0].name);
+ const back=E.sanitize(JSON.parse(JSON.stringify(s)),s.lastAt);assert.deepEqual(back.continuation.regulars,s.continuation.regulars);
+ E.advance(s,s.lastAt+(D.REGULAR_INTERVAL-30)*1000);assert.equal(E.harborRegulars(s).waiting,null);
+ E.advance(s,s.lastAt+60*1000);assert.equal(E.harborRegulars(s).waiting.id,D.REGULARS[1].id);
+ const d1=s.dust,s1=s.samples;assert.ok(E.receiveRegular(s,D.REGULARS[1].id,'welcome'));assert.ok(s.dust>=d1);assert.equal(s.samples,s1,'welcoming costs nothing');assert.equal(E.harborRegulars(s).collected,1);
+ // Host every visit until the album is full; the cost rises with the album and the order repeats.
+ let visits=2;
+ while(E.harborRegulars(s).collected<24){const r=nextRegular(s);assert.equal(r.id,D.REGULARS[visits%D.REGULARS.length].id);
+  if(r.nextKeepsake){const c=E.harborRegulars(s).collected;assert.equal(r.hostDust,D.REGULAR_HOST_DUST+D.REGULAR_HOST_DUST_STEP*c);assert.equal(r.hostSamples,1+Math.floor(c/8));assert.ok(E.receiveRegular(s,r.id,'host'));}
+  else{assert.equal(r.hostAvailable,false);assert.equal(E.receiveRegular(s,r.id,'host'),false);assert.ok(E.receiveRegular(s,r.id,'welcome'));}
+  visits++;assert.ok(visits<40);}
+ const full=E.harborRegulars(s);assert.equal(full.complete,true);assert.ok(full.album.every(a=>a.items.length===3));assert.ok(full.log.length<=12);
+ const more=nextRegular(s);assert.ok(more,'regulars keep coming after the album is full');assert.equal(more.nextKeepsake,null);assert.equal(more.firstVisit,false);assert.ok(E.receiveRegular(s,more.id,'welcome'));
+});
+test('v3.42 regulars stay closed until the tides are done and malformed records are trimmed, never invented',()=>{
+ const s=shipsDoneSave('voyage');E.advance(s,s.lastAt+3600*1000);assert.equal(E.harborRegulars(s),null);assert.equal(Object.hasOwn(s.continuation,'regulars'),false,'no field before the tides are done');
+ const raw=JSON.parse(JSON.stringify(s));raw.continuation.regulars={nextAt:0,waiting:D.REGULARS[0].id,visits:3,keep:{},log:[]};assert.equal(Object.hasOwn(E.sanitize(raw,s.lastAt).continuation,'regulars'),false);
+ const d=tidesDoneSave('watch'),r2=JSON.parse(JSON.stringify(d));
+ r2.continuation.regulars={nextAt:1e15,waiting:D.REGULARS[2].id,visits:9,keep:{[D.REGULARS[0].id]:3,[D.REGULARS[1].id]:1,[D.REGULARS[2].id]:2,nope:5},
+  log:[{id:D.REGULARS[0].id,mode:'host',visit:8,item:1,clock:1e15},{id:D.REGULARS[0].id,mode:'host',visit:3,item:0,clock:1},{id:D.REGULARS[1].id,mode:'host',visit:1,item:2,clock:1},{id:'nope',mode:'welcome',visit:0,clock:1}]};
+ const h=E.sanitize(r2,d.lastAt).continuation.regulars;
+ assert.equal(h.visits,9);assert.deepEqual(h.keep,{[D.REGULARS[0].id]:2,[D.REGULARS[1].id]:1,[D.REGULARS[2].id]:1},'keepsakes cannot outnumber the visits');
+ assert.equal(h.waiting,null,'only the regular whose turn it is may be waiting');assert.equal(h.nextAt,d.clock+D.REGULAR_INTERVAL);
+ assert.deepEqual(h.log,[{id:D.REGULARS[0].id,mode:'host',visit:8,item:1,clock:d.clock},{id:D.REGULARS[1].id,mode:'host',visit:1,item:null,clock:1}]);
+ for(const r of D.REGULARS){assert.equal(r.lines.length,3);assert.equal(r.keepsakes.length,3);assert.ok(r.text&&r.kind&&r.origin);assert.ok(!/她|他(?!们)/.test(JSON.stringify(r)),r.id);}
+ assert.equal(new Set(D.REGULARS.map(r=>r.id)).size,D.REGULARS.length);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);
