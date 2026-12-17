@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.40.0 "Xiaoshi" (小拾)**
-A small salvage drone named Xiaoshi now floats in the corner of the station. It points new players to their first step, gives one hint when a goal has been ready for a while, and cheers at good finds; it can be turned off in Settings. See the [3.40.0 notes](patch-notes/v3-3.40.0.md). The previous release, 3.39.0 "One-Tap Ratings", asks for a 1-5 score at four moments; see the [3.39.0 notes](patch-notes/v3-3.39.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.41.0 "The Tide Returns" (潮汐回来了)**
+A second post-ending chapter: once all six visiting ships have been received, the tide of the White Noise Sea returns along its old route, five times in all. Each tide can be held (free, slower) or guided in (costs dust and samples, faster, and brings up one extra keepsake), then written into the tide log. See the [3.41.0 notes](patch-notes/v3-3.41.0.md). The previous release, 3.40.0 "Xiaoshi", added a small salvage-drone helper; see the [3.40.0 notes](patch-notes/v3-3.40.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

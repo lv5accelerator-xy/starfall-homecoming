@@ -63,4 +63,47 @@ test('v3.37 ships stay closed before an ending and malformed ship records are tr
  assert.equal(D.SHIP_HOST_DUST.length,D.HARBOR_SHIPS.length);assert.equal(D.SHIP_HOST_SAMPLES.length,D.HARBOR_SHIPS.length);
 });
 
+const shipsDoneSave=(ending)=>{const s=shipSave(ending);E.advance(s,s.lastAt+(D.SHIP_FIRST_DELAY+5)*1000);for(let i=0;i<D.HARBOR_SHIPS.length;i++){const w=E.harborShips(s).waiting;assert.ok(E.receiveShip(s,w.id,'welcome'));if(i<D.HARBOR_SHIPS.length-1)E.advance(s,s.lastAt+(D.SHIP_INTERVAL+5)*1000);}return s;};
+for(const ending of D.ENDINGS)test(`v3.41 ${ending.id}: the tide returns after the ships, waits for a choice and fills the tide log`,()=>{
+ const s=shipsDoneSave(ending.id);assert.equal(E.harborShips(s).complete,true);
+ const t0=E.harborTides(s);assert.equal(t0.waiting,null);assert.equal(t0.active,null);assert.ok(t0.nextIn<=D.TIDE_FIRST_DELAY);
+ E.advance(s,s.lastAt+(D.TIDE_FIRST_DELAY+10)*1000);
+ const first=E.harborTides(s).waiting;assert.equal(first.id,D.TIDES[0].id);assert.equal(first.line,D.TIDES[0].endings[ending.id]);
+ assert.deepEqual(first.options.map(o=>o.mode),['hold','guide']);
+ assert.equal(E.actionCenter(s).ready.find(x=>x.key==='tide')?.focus,'harbor-tides');
+ E.advance(s,s.lastAt+5*3600*1000);assert.equal(E.harborTides(s).waiting.id,first.id,'a waiting tide never expires and the next never piles up');
+ assert.equal(E.startTide(s,D.TIDES[1].id,'hold'),false);assert.equal(E.startTide(s,first.id,'flood'),false);
+ s.samples=0;const dust=s.dust;assert.equal(E.startTide(s,first.id,'guide'),false);assert.equal(s.dust,dust);
+ s.samples=5;s.dust=Math.max(s.dust,1e6);const before={dust:s.dust,samples:s.samples};
+ assert.ok(E.startTide(s,first.id,'guide'));assert.equal(s.dust,before.dust-D.TIDE_GUIDE_DUST[0]);assert.equal(s.samples,before.samples-D.TIDE_GUIDE_SAMPLES[0]);
+ assert.equal(E.startTide(s,first.id,'hold'),false,'one choice per tide');
+ assert.equal(E.claimTide(s,first.id),false,'not before the tide has passed');
+ assert.equal(E.actionCenter(s).ongoing.find(x=>x.key==='tide')?.focus,'harbor-tides');
+ const back=E.sanitize(JSON.parse(JSON.stringify(s)),s.lastAt);assert.deepEqual(back.continuation.tides,s.continuation.tides);
+ E.advance(s,s.lastAt+(D.TIDE_GUIDE_SECONDS[0]+5)*1000);assert.equal(E.harborTides(s).active.ready,true);
+ assert.equal(E.actionCenter(s).ready.find(x=>x.key==='tide')?.focus,'harbor-tides');
+ assert.ok(E.claimTide(s,first.id));assert.equal(E.claimTide(s,first.id),false,'once only');
+ E.advance(s,s.lastAt+(D.TIDE_INTERVAL-30)*1000);assert.equal(E.harborTides(s).waiting,null);
+ E.advance(s,s.lastAt+60*1000);assert.equal(E.harborTides(s).waiting.id,D.TIDES[1].id);
+ for(let i=1;i<D.TIDES.length;i++){const w=E.harborTides(s).waiting;assert.equal(w.id,D.TIDES[i].id);const d=s.dust,sm=s.samples;assert.ok(E.startTide(s,w.id,'hold'));assert.equal(s.dust>=d,true,'holding costs nothing');assert.equal(s.samples,sm);
+  E.advance(s,s.lastAt+(D.TIDE_HOLD_SECONDS[i]+5)*1000);assert.ok(E.claimTide(s,w.id));if(i<D.TIDES.length-1)E.advance(s,s.lastAt+(D.TIDE_INTERVAL+5)*1000);}
+ const done=E.harborTides(s);assert.equal(done.complete,true);assert.equal(done.closing,D.TIDE_CLOSING[ending.id]);assert.equal(done.waiting,null);assert.equal(done.active,null);
+ assert.deepEqual(done.logged.map(r=>r.mode),['guide',...Array(D.TIDES.length-1).fill('hold')]);
+ E.advance(s,s.lastAt+24*3600*1000);assert.equal(E.harborTides(s).waiting,null);assert.equal(E.actionCenter(s).ready.some(x=>x.key==='tide'),false);
+});
+test('v3.41 tides stay closed until all ships are received and malformed tide records are trimmed, never invented',()=>{
+ const s=shipSave('watch');E.advance(s,s.lastAt+6*3600*1000);assert.equal(E.harborTides(s),null);assert.equal(Object.hasOwn(s.continuation,'tides'),false,'no field before the ships are done');
+ const raw=JSON.parse(JSON.stringify(s));raw.continuation.tides={nextAt:0,waiting:D.TIDES[0].id,active:null,logged:[]};assert.equal(Object.hasOwn(E.sanitize(raw,s.lastAt).continuation,'tides'),false);
+ const d=shipsDoneSave('city'),r2=JSON.parse(JSON.stringify(d));
+ r2.continuation.tides={nextAt:1e15,waiting:D.TIDES[3].id,active:{id:D.TIDES[2].id,mode:'guide',start:0,end:1e15},logged:[{id:D.TIDES[0].id,mode:'hold',clock:1e15},{id:D.TIDES[1].id,mode:'flood',clock:1}]};
+ const h=E.sanitize(r2,d.lastAt).continuation.tides;
+ assert.deepEqual(h.logged,[{id:D.TIDES[0].id,mode:'hold',clock:d.clock}]);assert.equal(h.active,null);assert.equal(h.waiting,null);assert.equal(h.nextAt,d.clock+D.TIDE_INTERVAL);
+ const r3=JSON.parse(JSON.stringify(d));r3.continuation.tides={nextAt:0,waiting:null,active:{id:D.TIDES[0].id,mode:'hold',start:d.clock,end:d.clock+1e9},logged:[]};
+ const a=E.sanitize(r3,d.lastAt).continuation.tides.active;assert.equal(a.end,d.clock+D.TIDE_HOLD_SECONDS[0],'an active tide can never last longer than its terms');
+ for(const tide of D.TIDES){for(const ending of D.ENDINGS)assert.ok(tide.endings[ending.id]);assert.ok(tide.keepsake&&tide.after);assert.ok(!/她|他(?!们)/.test(JSON.stringify(tide)),tide.id);}
+ for(const ending of D.ENDINGS)assert.ok(D.TIDE_CLOSING[ending.id]);
+ for(const k of ['TIDE_HOLD_SECONDS','TIDE_GUIDE_SECONDS','TIDE_GUIDE_DUST','TIDE_GUIDE_SAMPLES'])assert.equal(D[k].length,D.TIDES.length,k);
+ D.TIDES.forEach((_,i)=>assert.ok(D.TIDE_GUIDE_SECONDS[i]<D.TIDE_HOLD_SECONDS[i],'guiding is faster than holding'));
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);

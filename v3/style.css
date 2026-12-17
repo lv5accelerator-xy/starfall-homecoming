@@ -2073,3 +2073,10 @@ summary { padding-block:10px; cursor:pointer; }
 @media (max-width: 600px) {
   .quick-rating { left: 16px; right: 16px; width: auto; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 }
+.harbor-tides { padding:16px 0 8px; }
+.harbor-tides > h3 small, .tide-log summary { color:var(--muted, #9fb0b6); font-weight:400; }
+.tide-options { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin:12px 0; }
+.tide-options article { padding:12px; border:1px solid #293b44; }
+.tide-options article p, .tide-options article h4 { margin:4px 0; }
+.tide-log article { padding:12px 0; border-bottom:1px solid #293b44; }
+.tide-log article p { margin:4px 0 0; }
