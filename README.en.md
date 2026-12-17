@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.43.0 "Xiaoshi Catches Up" (小拾跟上了)**
-The helper drone Xiaoshi now follows the post-ending chapters: it says a line when the first ship docks, when the tides pass, when the first regular visits and when the keepsake album fills, and its idle talk after the ending turns to the harbor. See the [3.43.0 notes](patch-notes/v3-3.43.0.md). The previous release, 3.42.0 "Regular Ships", added eight regular ships that keep visiting after the tides, with twenty-four keepsakes; see the [3.42.0 notes](patch-notes/v3-3.42.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.44.0 "Core Wardrobe" (星核装扮)**
+Once the starport is restored and all three permanent projects are built, spare star cores can buy station colour schemes, new looks for Xiaoshi and new station emblems. They only change looks, never numbers. See the [3.44.0 notes](patch-notes/v3-3.44.0.md). The previous release, 3.43.0 "Xiaoshi Catches Up", taught the helper drone lines for the post-ending harbor; see the [3.43.0 notes](patch-notes/v3-3.43.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

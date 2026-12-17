@@ -148,4 +148,36 @@ test('v3.42 regulars stay closed until the tides are done and malformed records 
  assert.equal(new Set(D.REGULARS.map(r=>r.id)).size,D.REGULARS.length);
 });
 
+test('v3.44 core wardrobe stays closed until the starport and all three projects are built; closed records are dropped',()=>{
+ const s=E.createState(0);s.cores=999;const w=E.wardrobe(s);assert.equal(w.open,false);assert.ok(w.slots.every(g=>g.items.every(i=>!i.buyable)));
+ assert.equal(E.buyCosmetic(s,'palette-ember'),false);assert.equal(E.wearCosmetic(s,'palette-blueprint'),false);assert.equal(s.cores,999);assert.equal(Object.hasOwn(s.continuation,'wardrobe'),false);
+ const raw=JSON.parse(JSON.stringify(s));raw.continuation.wardrobe={owned:['palette-ember'],wear:{palette:'palette-ember'}};assert.equal(Object.hasOwn(E.sanitize(raw,s.lastAt).continuation,'wardrobe'),false);
+ const m=E.sanitize(structuredClone(F.states[0].state),F.states[0].state.lastAt);m.chapter=m.chapter.filter(id=>id!=='lighthouse');m.cores=999;assert.equal(E.wardrobe(m).open,false,'one project short keeps it closed');assert.equal(E.buyCosmetic(m,'look-orange'),false);
+});
+for(const row of F.states.filter(x=>x.name.endsWith('-mature')))test(`v3.44 ${row.name}: cosmetics spend cores, change only looks and survive jumps and reloads`,()=>{
+ const s=E.sanitize(structuredClone(row.state),row.state.lastAt);assert.equal(Object.hasOwn(s.continuation,'wardrobe'),false,'no field until the first purchase');
+ assert.deepEqual(E.wardrobeLook(s),{palette:'palette-blueprint',look:'look-patched',emblem:'emblem-ring'});
+ s.cores=100;const total=s.totalCores,raw=E.rawRate(s),rate=E.productionRate(s);
+ const items=D.WARDROBE.flatMap(g=>g.items.filter(i=>i.cores>0));assert.equal(E.wardrobe(s).total,items.length);
+ let spent=0;for(const i of items){assert.ok(E.wardrobe(s).slots.flatMap(g=>g.items).find(x=>x.id===i.id).buyable);assert.ok(E.buyCosmetic(s,i.id),i.id);spent+=i.cores;assert.equal(s.cores,100-spent);assert.equal(E.buyCosmetic(s,i.id),false,'never bought twice');}
+ assert.equal(s.totalCores,total,'spending never lowers the lifetime bonus');assert.equal(E.rawRate(s),raw);assert.equal(E.productionRate(s),rate);
+ assert.equal(E.wardrobe(s).owned,items.length);assert.deepEqual(E.wardrobeLook(s),Object.fromEntries(D.WARDROBE.map(g=>[g.slot,g.items.at(-1).id])));
+ assert.ok(E.wearCosmetic(s,'palette-blueprint'));assert.equal(E.wardrobeLook(s).palette,'palette-blueprint');assert.ok(E.wearCosmetic(s,'palette-moss'));assert.equal(E.wardrobeLook(s).palette,'palette-moss');
+ const back=E.sanitize(JSON.parse(JSON.stringify(s)),s.lastAt);assert.deepEqual(back.continuation.wardrobe,s.continuation.wardrobe);
+ const kept=structuredClone(s.continuation.wardrobe);s.run.dust=D.PRESTIGE_DUST;assert.ok(E.prestige(s));assert.deepEqual(s.continuation.wardrobe,kept,'a jump keeps every cosmetic');
+});
+test('v3.44 too few cores, unknown ids and damaged wardrobe records are refused or trimmed, never invented',()=>{
+ const s=E.sanitize(structuredClone(F.states[0].state),F.states[0].state.lastAt);s.cores=5;
+ assert.equal(E.buyCosmetic(s,'palette-ember'),false);assert.equal(s.cores,5);assert.equal(E.buyCosmetic(s,'nope'),false);assert.equal(E.buyCosmetic(s,'palette-blueprint'),false,'the original look is never sold');
+ assert.equal(E.wearCosmetic(s,'look-orange'),false,'cannot wear what you do not own');assert.equal(Object.hasOwn(s.continuation,'wardrobe'),false);assert.ok(E.buyCosmetic(s,'emblem-lighthouse'));assert.equal(s.cores,1);
+ const raw=JSON.parse(JSON.stringify(s));raw.continuation.wardrobe={owned:['emblem-lighthouse','emblem-lighthouse','palette-blueprint','nope',7],wear:{emblem:'emblem-lighthouse',palette:'palette-dusk',look:'emblem-lighthouse',other:'x'}};
+ assert.deepEqual(E.sanitize(raw,s.lastAt).continuation.wardrobe,{owned:['emblem-lighthouse'],wear:{emblem:'emblem-lighthouse'}});
+ raw.continuation.wardrobe='broken';assert.deepEqual(E.sanitize(raw,s.lastAt).continuation.wardrobe,{owned:[],wear:{}});
+});
+test('v3.44 the jump page shows the same core bonus the engine uses',()=>{
+ const s=E.sanitize(structuredClone(F.states[0].state),F.states[0].state.lastAt),base=structuredClone(s);base.totalCores=0;s.totalCores=16;
+ assert.ok(Math.abs(E.rawRate(s)/E.rawRate(base)-(1+4*D.CORE_BOOST))<1e-9);
+ const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/Math\.sqrt\(state\.totalCores\) \* D\.CORE_BOOST/);assert.doesNotMatch(app,/Math\.sqrt\(state\.totalCores\) \* 0\./);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);

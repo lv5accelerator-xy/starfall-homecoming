@@ -492,6 +492,65 @@
       residents: firstConvoy || s.rescue.completed.length > 0,
       transport: s.epilogue.ending === "voyage" ? "两处地址保持补给联络" : s.epilogue.ending ? "居民按共同值班表接待来船" : firstConvoy ? "第一支船队参与两港交接" : "等待实际船队抵达" };
   }
+  // 星核装扮：只改外观，不改数值。星港修好、三项工程建完后开放；记录只在第一次买下时创建。
+  function wardrobeItem(id) {
+    for (const g of D.WARDROBE) { const item = g.items.find((i) => i.id === id); if (item) return { ...item, slot: g.slot }; }
+    return null;
+  }
+  function wardrobeOpen(s) { return s.starport === D.PORT.length && D.PROJECTS.every((p) => s.chapter?.includes(p.id)); }
+  const freshWardrobe = () => ({ owned: [], wear: {} });
+  function cleanWardrobe(raw) {
+    const w = freshWardrobe();
+    if (!raw || typeof raw !== "object") return w;
+    w.owned = [...new Set(Array.isArray(raw.owned) ? raw.owned : [])].filter((id) => wardrobeItem(id)?.cores > 0);
+    for (const g of D.WARDROBE) {
+      const id = raw.wear?.[g.slot];
+      if (wardrobeItem(id)?.slot === g.slot && w.owned.includes(id)) w.wear[g.slot] = id;
+    }
+    return w;
+  }
+  function wardrobeLook(s) {
+    const w = s.continuation?.wardrobe, look = {};
+    for (const g of D.WARDROBE) look[g.slot] = w?.wear?.[g.slot] || g.items[0].id;
+    return look;
+  }
+  function wardrobe(s) {
+    const open = wardrobeOpen(s), w = s.continuation?.wardrobe || freshWardrobe(), look = wardrobeLook(s);
+    return {
+      open,
+      cores: s.cores,
+      owned: w.owned.length,
+      total: D.WARDROBE.reduce((n, g) => n + g.items.filter((i) => i.cores > 0).length, 0),
+      slots: D.WARDROBE.map((g) => ({
+        slot: g.slot,
+        name: g.name,
+        wearing: look[g.slot],
+        items: g.items.map((i) => {
+          const owned = i.cores === 0 || w.owned.includes(i.id);
+          return { ...X.clone(i), owned, worn: look[g.slot] === i.id, buyable: open && !owned && s.cores >= i.cores };
+        }),
+      })),
+    };
+  }
+  function buyCosmetic(s, id) {
+    const item = wardrobeItem(id);
+    if (!item || item.cores <= 0 || !wardrobeOpen(s) || s.cores < item.cores) return false;
+    if (!s.continuation.wardrobe) s.continuation.wardrobe = freshWardrobe();
+    const w = s.continuation.wardrobe;
+    if (w.owned.includes(id)) return false;
+    s.cores -= item.cores;
+    w.owned.push(id);
+    w.wear[item.slot] = id;
+    return true;
+  }
+  function wearCosmetic(s, id) {
+    const item = wardrobeItem(id), w = s.continuation?.wardrobe;
+    if (!item || !wardrobeOpen(s)) return false;
+    if (item.cores === 0) { if (w) delete w.wear[item.slot]; return true; }
+    if (!w?.owned.includes(id)) return false;
+    w.wear[item.slot] = id;
+    return true;
+  }
   Object.assign(X, {
     creditHarborWork, packHarborNeed, reserveHarborNeed, harborSchedule, harborTerms, harborOffers,
     setHarborFocus, acceptHarborNeed, harborStatus, deliverHarborNeed, harborProjectOffer, buildHarborProject,
@@ -500,5 +559,6 @@
     harborGoal, residentRequests, acceptResidentRequest, completeResidentRequest, residentGoal,
     portFacilities, portChatter, residentAsk, residentTrust, trustLamp, acceptAsk, claimAsk, dropAsk,
     cleanAsks, portActivity,
+    wardrobeOpen, cleanWardrobe, wardrobeLook, wardrobe, buyCosmetic, wearCosmetic,
   });
 });

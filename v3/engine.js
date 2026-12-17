@@ -122,6 +122,7 @@
     claimTide: X.claimTide,
     harborRegulars: X.harborRegulars,
     receiveRegular: X.receiveRegular,
+    wardrobe: X.wardrobe, wardrobeLook: X.wardrobeLook, buyCosmetic: X.buyCosmetic, wearCosmetic: X.wearCosmetic,
     harborProjectOffer: X.harborProjectOffer,
     buildHarborProject: X.buildHarborProject,
     harborGoal: X.harborGoal,

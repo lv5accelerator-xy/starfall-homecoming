@@ -501,7 +501,7 @@
       can("explore") && state.starport >= D.PORT.length && ["works", "explore", "harbor-management", "星港建造", "扩建与维护", false],
       can("explore") && state.starport < D.PORT.length && ["works", "explore", "port-panel", "修复星港", `港区 ${state.starport}/${D.PORT.length}`, false],
       can("archive") && ["archive", "archive", "", "航线档案", "人物与航线记录", false],
-      can("jump") && ["jump", "jump", "", "跃迁", gain > 0 ? `可得 ${number(gain)} 星图` : "积累中", gain > 0],
+      can("jump") && ["jump", "jump", "", "跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累中", gain > 0],
     ].filter(Boolean);
     // 与港务终端一致：新档只保留最少的入口，至少解锁两个区域后才在画面上放热点。
     if (list.length < 2) return { pins: "", legend: "" };
@@ -538,7 +538,7 @@
     const lower = [
       can("explore") && state.starport >= D.PORT.length ? card("terminal-strip", "explore", "harbor-management", "星港建造", "Harbor works", "", g.port, false) : "",
       can("archive") ? card("terminal-strip", "archive", "", "航线档案", "Route archive", "", g.archive, false) : "",
-      can("jump") ? card("terminal-strip", "jump", "", "跃迁", "Jump", gain > 0 ? `<em>可得 ${number(gain)} 星图</em>` : "", g.jump, gain > 0) : "",
+      can("jump") ? card("terminal-strip", "jump", "", "跃迁", "Jump", gain > 0 ? `<em>可得 ${number(gain)} 星核</em>` : "", g.jump, gain > 0) : "",
     ].filter(Boolean);
     const ticker = [`星尘 ${number(state.dust)}`, `${number(E.productionRate(state))}/秒`, `样本 ${number(state.samples)}`, `发现 ${state.discoveries}`, `设施 ${counts.reduce((a, [, n]) => a + n, 0)}`];
     return `<section class="harbor-terminal" aria-labelledby="terminal-title">
@@ -1171,7 +1171,7 @@
   }
   function jump() {
     const gain = E.prestigeGain(state);
-    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 16, 50]], `<div class="page-header"><div><h1>星核跃迁</h1><p>用这一航次的积累换星核和永久能力。舰装、故事、样本、修好的星港和远航建设都会保留。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * 0.25)}。消费星核修复航站也不会减少这项历史加成。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>`);
+    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 16, 50]], `<div class="page-header"><div><h1>星核跃迁</h1><p>用这一航次的积累换星核和永久能力。舰装、故事、样本、修好的星港和远航建设都会保留。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * D.CORE_BOOST)}。这项加成按累计拿到的星核算，花掉星核修复航站或换装扮都不会让它变少。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>${wardrobeSection()}`);
   }
   function updateNumbers() {
     $("#dust-value").textContent = number(state.dust);
@@ -1374,8 +1374,45 @@
     }
     sync(parent, template.content);
   }
+  // 星核装扮：页面上的徽记、配色和小拾外观都跟着存档里换上的那件走。
+  const EMBLEMS = {
+    "emblem-ring": '<path d="M33.5 14A15 15 0 1 1 26 6.2" /><path class="brand-trail" d="M4 33 17 22" /><circle cx="20" cy="20" r="3" />',
+    "emblem-lighthouse": '<path d="M15 35h10l-2.5-19h-5z" /><path d="M16 16h8M17.5 11h5v5h-5z" /><path class="brand-trail" d="M23 12.5 35 8M23 14.5h13" /><circle cx="20" cy="9" r="1.2" />',
+    "emblem-seed": '<path d="M20 35c-9-6-10-17 0-29 10 12 9 23 0 29z" /><path class="brand-trail" d="M20 35V17" /><path d="M20 24l-5-4M20 28l5-4" />',
+    "emblem-sail": '<path d="M17 5v29" /><path d="M17 7l15 19H17z" /><path class="brand-trail" d="M6 34h28" /><path d="M10 34l3 3h18l3-3" />',
+  };
+  let emblemShown = "";
+  function applyWardrobe() {
+    const look = E.wardrobeLook(state), root = document.documentElement;
+    root.dataset.palette = look.palette;
+    root.dataset.helperLook = look.look;
+    if (emblemShown === look.emblem) return;
+    const svg = document.querySelector(".brand svg");
+    if (svg) svg.innerHTML = EMBLEMS[look.emblem] || EMBLEMS["emblem-ring"];
+    emblemShown = look.emblem;
+  }
+  function wardrobePreview(slot, id) {
+    if (slot === "palette") return `<span class="wardrobe-swatch" data-palette-swatch="${id}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    if (slot === "look") return `<span class="wardrobe-drone" data-look="${id}" aria-hidden="true">${window.SalvageHelper?.drone || ""}</span>`;
+    return `<span class="wardrobe-emblem" aria-hidden="true"><svg viewBox="0 0 40 40">${EMBLEMS[id] || ""}</svg></span>`;
+  }
+  function wardrobeSection() {
+    const w = E.wardrobe(state);
+    if (!w.open)
+      return `<section id="jump-wardrobe" class="wardrobe" tabindex="-1"><h2>星核装扮</h2><p class="empty">修好归航星港、建完三项永久工程以后开放。到时候攒下的星核可以换航站配色、小拾外观和航站徽记。装扮只改外观，不影响任何数值。</p></section>`;
+    const item = (slot, i) => {
+      const button = i.worn
+        ? `<button class="outline" disabled>正在使用</button>`
+        : i.owned
+          ? `<button class="outline" ${action("cosmetic-wear", i.id)}>换上</button>`
+          : `<button class="${i.buyable ? "primary" : "outline"}" ${action("cosmetic-buy", i.id)} ${i.buyable ? "" : "disabled"}>${i.buyable ? `用 ${i.cores} 星核换` : `需要 ${i.cores} 星核`}</button>`;
+      return `<article class="wardrobe-item${i.worn ? " is-worn" : ""}">${wardrobePreview(slot, i.id)}<div><h4>${escape(i.name)}${i.cores ? "" : " <small>原样</small>"}</h4><p>${escape(i.detail)}</p>${button}</div></article>`;
+    };
+    return `<section id="jump-wardrobe" class="wardrobe" tabindex="-1"><h2>星核装扮</h2><p>只改外观，不影响产量和任何数值。手上有 ${number(w.cores)} 星核，已经收下 ${w.owned} / ${w.total} 件。</p>${w.slots.map((g) => `<div class="wardrobe-slot"><h3>${escape(g.name)}</h3><div class="wardrobe-items">${g.items.map((i) => item(g.slot, i)).join("")}</div></div>`).join("")}</section>`;
+  }
   function render() {
     if (rebuilding) return;
+    applyWardrobe();
     window.SalvageCloud?.observe?.(state);
     window.SalvageHelper?.observe?.(state);
     if (!V.reachable(state, page)) page = "home";
@@ -1693,6 +1730,12 @@
     if (kind === "ship-receive") {
       const host = button.dataset.shipMode === "host";
       if (E.receiveShip(state, id, host ? "host" : "welcome")) toast(host ? "已整备接待，纪念物和回信收进港口簿。" : "已接待，来信收进港口簿。");
+      render(); save(); return;
+    }
+    if (kind === "cosmetic-buy" || kind === "cosmetic-wear") {
+      const name = D.WARDROBE.flatMap((g) => g.items).find((i) => i.id === id)?.name || "";
+      const done = kind === "cosmetic-buy" ? E.buyCosmetic(state, id) : E.wearCosmetic(state, id);
+      if (done) toast(kind === "cosmetic-buy" ? `已经用星核换下「${name}」，现在就换上了。` : `已经换上「${name}」。`);
       render(); save(); return;
     }
     if (kind === "regular-receive") {

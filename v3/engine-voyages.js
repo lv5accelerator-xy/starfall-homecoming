@@ -385,6 +385,7 @@
     if(Object.hasOwn(raw,"ships")&&s.epilogue.ending)h.ships=X.cleanShips(raw.ships,s);
     if(Object.hasOwn(raw,"tides")&&s.epilogue.ending&&X.shipsDone(h.ships))h.tides=X.cleanTides(raw.tides,s);
     if(Object.hasOwn(raw,"regulars")&&s.epilogue.ending&&X.tidesDone(h.tides))h.regulars=X.cleanRegulars(raw.regulars,s);
+    if(Object.hasOwn(raw,"wardrobe")&&X.wardrobeOpen(s))h.wardrobe=X.cleanWardrobe(raw.wardrobe);
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&
       [...a.legs, ...(a.leg ? [a.leg] : [])].every(l => l.choice === steps[l.stage].choice && sameEquipment(l.equipment, steps[l.stage].equipment)))
