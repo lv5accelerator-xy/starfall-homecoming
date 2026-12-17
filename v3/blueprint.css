@@ -774,3 +774,10 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .wardrobe-drone :is(.helper-pupil, .helper-tip) { fill: var(--lamp); stroke: none; }
 .wardrobe-emblem svg { stroke: var(--lamp); stroke-width: 1.8; }
 .wardrobe-emblem .brand-trail { stroke: var(--rust); stroke-dasharray: 2 4; }
+
+/* 3.45.0 归航简报：先讲几句发生了什么，再给账目 */
+.return-story { margin: 4px 0 14px; padding: 12px 14px; border-left: 2px solid var(--teal); background: color-mix(in srgb, var(--teal) 8%, transparent); }
+.return-story p { margin: 0 0 6px; line-height: 1.7; }
+.return-story p:first-child { font-size: 15px; color: var(--text); }
+.return-story p:last-child { margin-bottom: 0; }
+.return-meta { color: var(--muted); font-size: 13px; }

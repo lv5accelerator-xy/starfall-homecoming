@@ -98,9 +98,37 @@
         ...(s.management.stats.deliveries > (before.harborDeliveries || 0) ? [`居民需求交付 +${s.management.stats.deliveries - (before.harborDeliveries || 0)}`] : []),
         ...D.HARBOR_PROJECTS.filter(p => (s.management.projects[p.id] || 0) > (before.harborProjects?.[p.id] || 0)).map(p => `${p.name}已完成第${s.management.projects[p.id]}期`),
       ],
+      letters: Math.max(0, s.continuation.community.completed.length - (before.continuationCounts?.letters || 0)),
+      deliveries: Math.max(0, s.management.stats.deliveries - (before.harborDeliveries || 0)),
+      projectsDone: D.HARBOR_PROJECTS.filter(p => (s.management.projects[p.id] || 0) > (before.harborProjects?.[p.id] || 0)).map(p => p.id),
       pending: s.result?.id || null,
       story: s.result?.story || null,
     };
+  }
+  // 归航简报开头的几句话。只用报告里的数和回来时航站的样子，不改存档。
+  // 第一句带 {time}，由页面换成离开的时长；最多再说两件事和一件在等你的事。
+  function returnStory(s, report) {
+    if (!report || !(report.seconds > 0)) return [];
+    const T = D.RETURN_STORY, fill = (text, v) => text.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+    const pick = (list) => list[Math.floor(report.seconds / 60) % list.length];
+    const bucket = report.capped ? "capped" : report.seconds < 1800 ? "short" : report.seconds < 3 * 3600 ? "mid" : "long";
+    const lines = [pick(T.open[bucket])], events = [];
+    const research = (report.research || []).map(id => X.byId(D.RESEARCH, id)).filter(Boolean);
+    if (research.length) events.push(fill(research.length > 1 ? T.researchMany : T.research, { name: research[0].name, count: research.length }));
+    for (const id of report.projectsDone || []) { const p = X.byId(D.HARBOR_PROJECTS, id); if (p) events.push(fill(T.project, { name: p.name })); }
+    if (report.deliveries > 0) events.push(fill(T.delivery, { count: report.deliveries }));
+    if (report.letters > 0) events.push(fill(T.letters, { count: report.letters }));
+    const most = [...(report.buildings || [])].sort((a, b) => b.count - a.count)[0], ship = most && X.byId(D.BUILDINGS, most.id);
+    if (ship) events.push(fill(T.building, { count: most.count, name: ship.name }));
+    if (report.missionsCompleted > 0) events.push(fill(T.missions, { count: report.missionsCompleted }));
+    lines.push(...events.slice(0, 2));
+    const c = s.continuation || {}, waitShip = c.ships?.waiting && X.byId(D.HARBOR_SHIPS, c.ships.waiting),
+      waitTide = c.tides?.waiting && X.byId(D.TIDES, c.tides.waiting), waitRegular = c.regulars?.waiting && X.byId(D.REGULARS, c.regulars.waiting);
+    if (waitShip) lines.push(fill(T.ship, { name: waitShip.name }));
+    else if (waitTide) lines.push(fill(T.tide, { name: waitTide.name }));
+    else if (waitRegular) lines.push(fill(T.regular, { name: waitRegular.name }));
+    else if (!events.length && !s.result) lines.push(pick(T.quiet));
+    return lines;
   }
   function reachable(s, action) {
     return (
@@ -778,6 +806,7 @@
     };
   }
   Object.assign(X, {
+    returnStory,
     actionCenter, arrivalTasks, progressSnapshot, returnReport, reachable, missionPrerequisite, campaignGoal,
     councilGoal, rescueGoal, chapterGoal, onboarding, nextGoal,
   });
