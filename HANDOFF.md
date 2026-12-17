@@ -5,10 +5,10 @@
 ## 现在
 
 - 更新：2026-12-17
-- 主入口：v3《星骸归航》`3.41.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
+- 主入口：v3《星骸归航》`3.42.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
 - 云功能：v3 只有云存档。v3 读取旧云存档仍用 Firestore 的旧集合，规则里这部分要保留。
-- 进行中：结局后第二段「潮汐回来了」（3.41.0）。数据在 `v3/data.js` 的 `TIDES`，记录存 `continuation.tides`，六艘船接待完才创建。小助手小拾（3.40.0）：逻辑在 `v3/helper.js`，台词在 `v3/data.js` 的 `HELPER`，记录存本机 `stellarOutpostIdle_v3_helper`，不进存档。真人试玩先暂停（2026-12-16 仓库所有者决定）；反馈表（`feedback`）和一键评分（`quickFeedback`）仍在线上。
-- 下一步：规则自动发布要先在 GitHub 加 `FIREBASE_RULES_SERVICE_ACCOUNT` 密钥（仓库所有者来加），之后合并删 v2 排行榜规则的 PR 顺便验证。
+- 进行中：结局后第三段「常客船」（3.42.0），会一直持续。数据在 `v3/data.js` 的 `REGULARS`，记录存 `continuation.regulars`，五道潮都过去才创建。前面两段：「来港的船」（`HARBOR_SHIPS`，`continuation.ships`）和「潮汐回来了」（`TIDES`，`continuation.tides`）。小助手小拾（3.40.0）：逻辑在 `v3/helper.js`，台词在 `v3/data.js` 的 `HELPER`，记录存本机 `stellarOutpostIdle_v3_helper`，不进存档。真人试玩先暂停（2026-12-16 仓库所有者决定）；反馈表（`feedback`）和一键评分（`quickFeedback`）仍在线上。
+- 下一步：小拾跟上结局后的新内容（船、潮汐、常客），然后拆分 `v3/engine.js`。Firebase 规则自动发布暂缓（2026-12-17 仓库所有者决定）：要先在 GitHub 加 `FIREBASE_RULES_SERVICE_ACCOUNT` 密钥，之后合并删 v2 排行榜规则的 PR 顺便验证。
 - 已知小问题：部署 Firestore 规则的工作流一直失败，原因是 GitHub 里没设 `FIREBASE_RULES_SERVICE_ACCOUNT` 密钥；规则目前由仓库所有者在控制台手动发布。改 firestore.rules 里的上限或评分时刻时，tests/v3-rules-mirror.test.js 会提醒同步游戏代码。v3 新增脚本只需加到 v3/index.html，检查和 lint 会自动读取。
 
 ## 检查

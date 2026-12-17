@@ -1430,6 +1430,7 @@
     if(Object.hasOwn(raw,"asks"))h.asks=cleanAsks(raw.asks,s);
     if(Object.hasOwn(raw,"ships")&&s.epilogue.ending)h.ships=cleanShips(raw.ships,s);
     if(Object.hasOwn(raw,"tides")&&s.epilogue.ending&&shipsDone(h.ships))h.tides=cleanTides(raw.tides,s);
+    if(Object.hasOwn(raw,"regulars")&&s.epilogue.ending&&tidesDone(h.tides))h.regulars=cleanRegulars(raw.regulars,s);
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&
       [...a.legs, ...(a.leg ? [a.leg] : [])].every(l => l.choice === steps[l.stage].choice && sameEquipment(l.equipment, steps[l.stage].equipment)))
@@ -1895,6 +1896,83 @@
     if (h.logged.length >= D.TIDES.length) log(s, "五道潮都过去了，潮汐志已经写完。");
     return true;
   }
+  const tidesDone = (h) => Boolean(h && h.logged.length >= D.TIDES.length);
+  const REGULAR_MODES = ["welcome", "host"];
+  function freshRegulars(nextAt) { return { nextAt, waiting: null, visits: 0, keep: {}, log: [] }; }
+  const regularCollected = (h) => Object.values(h.keep).reduce((a, b) => a + b, 0);
+  const regularKeepsakeTotal = () => D.REGULARS.reduce((n, r) => n + r.keepsakes.length, 0);
+  function regularHostCost(collected) {
+    return { dust: D.REGULAR_HOST_DUST + D.REGULAR_HOST_DUST_STEP * collected, samples: 1 + Math.floor(collected / D.REGULARS.length) };
+  }
+  // How many times a regular has docked after `visits` arrivals: they come round in a fixed order.
+  const regularVisitsOf = (i, visits) => visits > i ? Math.floor((visits - i - 1) / D.REGULARS.length) + 1 : 0;
+  const regularLine = (r, visit) => r.lines[Math.floor(visit / D.REGULARS.length) % r.lines.length];
+  function cleanRegulars(raw, s) {
+    const h = freshRegulars(s.clock + D.REGULAR_FIRST_DELAY);
+    if (!raw || typeof raw !== "object") return h;
+    h.visits = Number.isFinite(raw.visits) ? Math.min(1e9, Math.max(0, Math.floor(raw.visits))) : 0;
+    for (const [i, r] of D.REGULARS.entries()) {
+      const n = Number(raw.keep?.[r.id]);
+      const k = Number.isFinite(n) ? Math.min(r.keepsakes.length, regularVisitsOf(i, h.visits), Math.max(0, Math.floor(n))) : 0;
+      if (k) h.keep[r.id] = k;
+    }
+    const next = D.REGULARS[h.visits % D.REGULARS.length];
+    h.waiting = raw.waiting === next.id ? next.id : null;
+    if (Number.isFinite(raw.nextAt)) h.nextAt = Math.min(Math.max(0, Math.floor(raw.nextAt)), s.clock + D.REGULAR_INTERVAL);
+    for (const e of Array.isArray(raw.log) ? raw.log.slice(0, 12) : []) {
+      const r = byId(D.REGULARS, e?.id), visit = Number(e?.visit);
+      if (!r || !REGULAR_MODES.includes(e.mode) || !Number.isInteger(visit) || visit < 0 || visit >= h.visits) continue;
+      if (D.REGULARS[visit % D.REGULARS.length] !== r) continue;
+      const item = e.mode === "host" && Number.isInteger(e.item) && e.item >= 0 && e.item < (h.keep[r.id] || 0) ? e.item : null;
+      h.log.push({ id: r.id, mode: e.mode, visit, item, clock: Math.min(s.clock, Math.floor(bounded(e.clock))) });
+    }
+    return h;
+  }
+  function updateRegulars(s) {
+    if (!tidesDone(s.continuation.tides)) return;
+    if (!s.continuation.regulars) s.continuation.regulars = freshRegulars(s.clock + D.REGULAR_FIRST_DELAY);
+    const h = s.continuation.regulars;
+    if (h.waiting || s.clock < h.nextAt || h.visits >= 1e9) return;
+    const r = D.REGULARS[h.visits % D.REGULARS.length];
+    h.waiting = r.id;
+    log(s, `常客${r.name}靠港，停在泊位上等你接待，不会离开。`);
+  }
+  function harborRegulars(s) {
+    if (!s.epilogue.ending || !tidesDone(s.continuation.tides)) return null;
+    const h = s.continuation.regulars || freshRegulars(s.clock + D.REGULAR_FIRST_DELAY), r = byId(D.REGULARS, h.waiting);
+    const collected = regularCollected(h), cost = regularHostCost(collected), total = regularKeepsakeTotal();
+    let waiting = null;
+    if (r) {
+      const have = h.keep[r.id] || 0, nextKeepsake = have < r.keepsakes.length ? clone(r.keepsakes[have]) : null;
+      const hostReason = !nextKeepsake ? `${r.name}的三件纪念物都已收齐` : s.samples < cost.samples ? `还需 ${cost.samples - s.samples} 份样本` : s.dust < cost.dust ? `还需 ${Math.ceil(cost.dust - s.dust)} 星尘` : "";
+      waiting = { ...clone(r), index: D.REGULARS.indexOf(r), visit: h.visits + 1, line: regularLine(r, h.visits), firstVisit: h.visits < D.REGULARS.length,
+        have, nextKeepsake, hostDust: cost.dust, hostSamples: cost.samples, hostAvailable: !hostReason, hostReason };
+    }
+    return {
+      waiting, nextIn: r ? null : Math.max(0, h.nextAt - s.clock), visits: h.visits, collected, total, complete: collected >= total,
+      album: D.REGULARS.map((x) => ({ id: x.id, name: x.name, kind: x.kind, items: clone(x.keepsakes.slice(0, h.keep[x.id] || 0)), total: x.keepsakes.length })),
+      log: h.log.map((e) => { const x = byId(D.REGULARS, e.id); return { ...clone(e), name: x.name, line: regularLine(x, e.visit), keepsake: e.item === null ? null : clone(x.keepsakes[e.item]) }; }),
+    };
+  }
+  function receiveRegular(s, id, mode) {
+    const h = s.continuation.regulars, r = byId(D.REGULARS, id);
+    if (!s.epilogue.ending || !h || !r || h.waiting !== id || !REGULAR_MODES.includes(mode)) return false;
+    let item = null;
+    if (mode === "host") {
+      const have = h.keep[id] || 0, cost = regularHostCost(regularCollected(h));
+      if (have >= r.keepsakes.length || s.dust < cost.dust || s.samples < cost.samples) return false;
+      s.dust -= cost.dust; s.samples -= cost.samples;
+      item = have; h.keep[id] = have + 1;
+    }
+    h.log.unshift({ id, mode, visit: h.visits, item, clock: s.clock });
+    h.log = h.log.slice(0, 12);
+    h.visits++;
+    h.waiting = null;
+    h.nextAt = s.clock + D.REGULAR_INTERVAL;
+    log(s, item === null ? `已接待常客${r.name}。` : `已整备接待常客${r.name}，「${r.keepsakes[item].name}」收进常客纪念册。`);
+    if (item !== null && regularCollected(h) === regularKeepsakeTotal()) log(s, "常客纪念册集齐了。常客们还会照常来港。");
+    return true;
+  }
   function harborGoal(s) {
     if (!s.epilogue.ending || !reachable(s, "explore")) return null;
     const task = harborStatus(s);
@@ -2175,6 +2253,8 @@
       const ship=byId(D.HARBOR_SHIPS,s.continuation.ships?.waiting);
       if(ship)add('ready','ship',`${ship.name}靠港`,'停在泊位上等你接待，不会离开。','harbor-ships');
       const tides=s.continuation.tides,tide=byId(D.TIDES,tides?.waiting||tides?.active?.id);
+      const regular=byId(D.REGULARS,s.continuation.regulars?.waiting);
+      if(regular)add('ready','regular',`常客${regular.name}靠港`,'停在泊位上等你接待，不会离开。','harbor-regulars');
       if(tide&&tides.waiting)add('ready','tide',`潮汐回来了：${tide.name}`,'选择守潮或引潮，潮会一直等你。','harbor-tides');
       else if(tide)add(s.clock>=tides.active.end?'ready':'ongoing','tide',s.clock>=tides.active.end?`${tide.name}过去了`:`正在守潮：${tide.name}`,s.clock>=tides.active.end?'记进潮汐志。':'潮过去后再记进潮汐志，星港照常生产。','harbor-tides');
       if(project)add('ready','project',`推进${project.name}`,'查看实际费用，再亲手确认建设。',`harbor-project-${project.id}`);
@@ -2254,7 +2334,7 @@
     const community=s.continuation.community.active;
     if(community) community.produced=Math.min(community.productionGoal,bounded(community.produced+produced));
     s.clock++;
-    if (s.epilogue.ending) { updateArrivals(s); updateTides(s); }
+    if (s.epilogue.ending) { updateArrivals(s); updateTides(s); updateRegulars(s); }
     if (offline) s.timing.offlineSeconds++;
     else if (active) s.timing.foregroundSeconds++;
     const returning = Boolean(s.mission && s.clock >= s.mission.end);
@@ -3739,6 +3819,8 @@
     harborTides,
     startTide,
     claimTide,
+    harborRegulars,
+    receiveRegular,
     harborProjectOffer,
     buildHarborProject,
     harborGoal,

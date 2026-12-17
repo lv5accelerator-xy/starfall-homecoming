@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.41.0 "The Tide Returns" (潮汐回来了)**
-A second post-ending chapter: once all six visiting ships have been received, the tide of the White Noise Sea returns along its old route, five times in all. Each tide can be held (free, slower) or guided in (costs dust and samples, faster, and brings up one extra keepsake), then written into the tide log. See the [3.41.0 notes](patch-notes/v3-3.41.0.md). The previous release, 3.40.0 "Xiaoshi", added a small salvage-drone helper; see the [3.40.0 notes](patch-notes/v3-3.40.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.42.0 "Regular Ships" (常客船)**
+A third post-ending chapter that keeps going: once all five tides have passed, eight regular ships take turns docking, about one every forty minutes. Each can be welcomed for free or hosted for dust and samples in exchange for a keepsake, three per ship and twenty-four in all, collected in the regulars' album. See the [3.42.0 notes](patch-notes/v3-3.42.0.md). The previous release, 3.41.0 "The Tide Returns", added five post-ending tides; see the [3.41.0 notes](patch-notes/v3-3.41.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 
