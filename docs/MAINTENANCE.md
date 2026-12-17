@@ -181,7 +181,7 @@ v2.0.0 继续收束复杂度，把既有系统组织成“看见当前航程 →
 
 - Authentication：Google 登录。
 - Firestore `saves/{uid}`：云存档。
-- Firestore `leaderboards/{uid}`：长期排行榜。
+- Firestore `leaderboards/{uid}`：v2 旧排行榜，v3 不用，规则已关闭，客户端不能读写。
 - Firestore `announcements/{id}`：开发者公告。
 - Firestore `feedback/{id}`：玩家反馈。
 - Firestore `seasonConfigs/current`：可选远程赛季定义。
