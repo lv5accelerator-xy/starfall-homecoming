@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.42.0 "Regular Ships" (常客船)**
-A third post-ending chapter that keeps going: once all five tides have passed, eight regular ships take turns docking, about one every forty minutes. Each can be welcomed for free or hosted for dust and samples in exchange for a keepsake, three per ship and twenty-four in all, collected in the regulars' album. See the [3.42.0 notes](patch-notes/v3-3.42.0.md). The previous release, 3.41.0 "The Tide Returns", added five post-ending tides; see the [3.41.0 notes](patch-notes/v3-3.41.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.43.0 "Xiaoshi Catches Up" (小拾跟上了)**
+The helper drone Xiaoshi now follows the post-ending chapters: it says a line when the first ship docks, when the tides pass, when the first regular visits and when the keepsake album fills, and its idle talk after the ending turns to the harbor. See the [3.43.0 notes](patch-notes/v3-3.43.0.md). The previous release, 3.42.0 "Regular Ships", added eight regular ships that keep visiting after the tides, with twenty-four keepsakes; see the [3.42.0 notes](patch-notes/v3-3.42.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 
