@@ -12,7 +12,7 @@ Pick up hope among the ruins of the stars, and rebuild a home over a long voyage
 
 | Station | Voyage | Residents |
 | --- | --- | --- |
-| ![Station: scanning beacon and next goal](docs/validation/v329-v332/after-89698b4/home-1280.webp) | ![Voyage: routes and expeditions](docs/validation/v329-v332/after-89698b4/voyage-1280.webp) | ![Residents: starport residents and relationships](docs/validation/v329-v332/after-89698b4/residents-1280.webp) |
+| ![Station: scanning beacon and next goal](docs/readme/home-1280.webp) | ![Voyage: routes and expeditions](docs/readme/voyage-1280.webp) | ![Residents: starport residents and relationships](docs/readme/residents-1280.webp) |
 
 ## Gameplay
 
