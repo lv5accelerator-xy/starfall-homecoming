@@ -101,6 +101,51 @@ const off = { ...rec, off: true };
 assert.equal(H.helperStep(off, facts({ ...many, rebirths: 1 }, ready), { quietMs: H.IDLE_MS, stuckMs: H.STUCK_MS }, L).say, null, "off means silent");
 ok("idle lines and pokes rotate, and off stays silent");
 
+// after the ending: ships, tides and regulars
+{
+  const late = (ships, tides, visits, keep = {}) => ({ buildings: { drone: 9 }, rebirths: 4, lifetimeDust: 1e9, discoveries: 60, research: ["a"], starport: 3,
+    chapter: ["x"], run: { routeChosen: "freight" }, result: { title: "r" }, expeditions: { completed: { a: 1 } }, epilogue: { ending: "city" },
+    continuation: { ships: { received: Array.from({ length: ships }, () => ({})) }, tides: { logged: Array.from({ length: tides }, () => ({})) },
+      ...(visits ? { regulars: { visits, keep } } : {}) } });
+  const lf = facts(late(6, 5, 14, { a: 3, b: 2, c: "x", d: -1 }), null);
+  assert.deepEqual({ ships: lf.ships, tides: lf.tides, regulars: lf.regulars, keepsakes: lf.keepsakes }, { ships: 6, tides: 5, regulars: 14, keepsakes: 5 });
+  assert.deepEqual({ ships: facts({}, null).ships, tides: facts({}, null).tides, regulars: facts({}, null).regulars, keepsakes: facts({}, null).keepsakes },
+    { ships: 0, tides: 0, regulars: 0, keepsakes: 0 }, "a save without continuation reads as zero");
+  for (const id of ["first-ship", "ships-6", "first-tide", "tides-5", "first-regular", "keepsakes-12", "keepsakes-24"]) assert.ok(L.moments.some((m) => m.id === id), `${id} exists`);
+  // A player who reaches the harbor after meeting 小拾 hears each moment in turn.
+  let rec2 = H.helperStep(null, facts(late(0, 0, 0)), { quietMs: 0 }, L).record;
+  const heard = [];
+  for (const stage of [late(1, 0, 0), late(6, 0, 0), late(6, 1, 0), late(6, 5, 0), late(6, 5, 1, { a: 1 })]) {
+    const step = H.helperStep(rec2, facts(stage), quiet, L);
+    rec2 = step.record;
+    if (step.say) heard.push(step.say.id);
+  }
+  assert.deepEqual(heard, ["first-ship", "ships-6", "first-tide", "tides-5", "first-regular"]);
+  ok("harbor moments follow the ships, the tides and the regulars");
+
+  // A record from before this update stays quiet about harbor moments already passed.
+  const legacy = { seeded: true, said: L.moments.filter((m) => !/ship|tide|regular|keepsake/.test(m.id)).map((m) => m.id) };
+  const caught = H.helperStep(legacy, facts(late(6, 5, 30, { a: 3, b: 3, c: 3, d: 3 })), quiet, L);
+  assert.notEqual(caught.say?.kind, "moment", "no catch-up line for progress made before the update");
+  assert.ok(["first-ship", "tides-5", "keepsakes-12"].every((id) => caught.record.said.includes(id)));
+  assert.equal(caught.record.known.length, L.moments.length);
+  const midway = H.helperStep({ seeded: true, said: legacy.said }, facts(late(6, 2, 0)), quiet, L);
+  assert.equal(midway.say?.kind === "moment", false);
+  const later = H.helperStep(midway.record, facts(late(6, 5, 0)), quiet, L);
+  assert.equal(later.say?.id, "tides-5", "moments reached after the update are still said");
+  ok("an older helper record skips harbor moments the player already passed");
+
+  // Idle talk after the ending is about the harbor.
+  assert.ok(L.lateIdle.length >= 3);
+  for (const text of L.lateIdle) assert.doesNotMatch(text, /[他她]/);
+  const done = { ...rec2, said: L.moments.map((m) => m.id), known: L.moments.map((m) => m.id) };
+  const idleLate = H.helperStep(done, facts(late(6, 5, 2, { a: 2 })), { quietMs: H.IDLE_MS }, L);
+  assert.ok(L.lateIdle.map((x) => x.replace("{keepsakes}", "2")).includes(idleLate.say.text));
+  const idleEarly = H.helperStep(done, facts({ buildings: { drone: 2 }, rebirths: 1, lifetimeDust: 9 }), { quietMs: H.IDLE_MS }, L);
+  assert.ok(!L.lateIdle.some((x) => x.replace("{keepsakes}", "0") === idleEarly.say.text));
+  ok("idle lines after the ending talk about the harbor");
+}
+
 // storage
 const store = new Map();
 const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };

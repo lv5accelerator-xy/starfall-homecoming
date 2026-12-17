@@ -22,6 +22,7 @@
       off: r.off === true,
       said: list(r.said, 64),
       goals: list(r.goals, GOALS_KEPT),
+      known: list(r.known, 64),
       idle: Number.isInteger(r.idle) && r.idle >= 0 ? r.idle : 0,
       poke: Number.isInteger(r.poke) && r.poke >= 0 ? r.poke : 0,
     };
@@ -37,6 +38,8 @@
   function helperFacts(state, goal) {
     const s = state || {};
     const completed = s.expeditions?.completed || {};
+    const c = s.continuation || {};
+    const count = (v) => (Array.isArray(v) ? v.length : 0);
     return {
       fresh: !(s.buildings?.drone > 0) && !(s.rebirths > 0) && !(s.lifetimeDust > 0),
       drones: s.buildings?.drone || 0,
@@ -49,6 +52,10 @@
       projects: Array.isArray(s.chapter) ? s.chapter.length : 0,
       voyages: Object.values(completed).reduce((a, n) => a + (Number(n) || 0), 0),
       ending: Boolean(s.epilogue?.ending),
+      ships: count(c.ships?.received),
+      tides: count(c.tides?.logged),
+      regulars: Number.isInteger(c.regulars?.visits) && c.regulars.visits > 0 ? c.regulars.visits : 0,
+      keepsakes: Object.values(c.regulars?.keep || {}).reduce((a, n) => a + (Number.isInteger(n) && n > 0 ? n : 0), 0),
       goal: goal ? { title: String(goal.title || ""), action: String(goal.action || ""), focus: goal.focus ? String(goal.focus) : "", now: goal.eta === 0 } : null,
     };
   }
@@ -68,8 +75,15 @@
       r.seeded = true;
       // 老存档：已经走过的时刻不再补说，只打个招呼。
       if (!facts.fresh) for (const m of lines.moments) if (reached(m.when, facts)) r.said.push(m.id);
+      r.known = lines.moments.map((m) => m.id);
       if (r.off) return { record: r, say: null };
       return { record: r, say: { id: "hello", kind: "hello", text: facts.fresh ? lines.hello.fresh : lines.hello.back } };
+    }
+    // 新版本加的时刻：玩家早已走过的，不再一句接一句地补说。
+    for (const m of lines.moments) {
+      if (r.known.includes(m.id)) continue;
+      r.known.push(m.id);
+      if (reached(m.when, facts) && !r.said.includes(m.id)) r.said.push(m.id);
     }
     if (r.off || quiet < GAP_MS) return { record: r, say: null };
     const moment = lines.moments.find((m) => !r.said.includes(m.id) && reached(m.when, facts));
@@ -83,8 +97,10 @@
       const text = fill(lines.hints[g.action] || lines.hints.other, { goal: g.title });
       return { record: r, say: { id: "hint", kind: "hint", text, go: { page: g.action, focus: g.focus } } };
     }
-    if (quiet >= IDLE_MS && lines.idle.length) {
-      const text = fill(lines.idle[r.idle % lines.idle.length], { drones: facts.drones, dronesPlusOne: facts.drones + 1 });
+    // 结局之后换一组闲聊：说港口、来港的船和潮汐，不再数无人机。
+    const pool = facts.ending && lines.lateIdle?.length ? lines.lateIdle : lines.idle;
+    if (quiet >= IDLE_MS && pool.length) {
+      const text = fill(pool[r.idle % pool.length], { drones: facts.drones, dronesPlusOne: facts.drones + 1, keepsakes: facts.keepsakes });
       r.idle += 1;
       return { record: r, say: { id: "idle", kind: "idle", text } };
     }
