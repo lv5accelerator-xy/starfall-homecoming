@@ -1429,6 +1429,7 @@
     if(Object.hasOwn(raw,"links"))h.links=cleanLinks(raw.links,{...s,continuation:h});
     if(Object.hasOwn(raw,"asks"))h.asks=cleanAsks(raw.asks,s);
     if(Object.hasOwn(raw,"ships")&&s.epilogue.ending)h.ships=cleanShips(raw.ships,s);
+    if(Object.hasOwn(raw,"tides")&&s.epilogue.ending&&shipsDone(h.ships))h.tides=cleanTides(raw.tides,s);
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&
       [...a.legs, ...(a.leg ? [a.leg] : [])].every(l => l.choice === steps[l.stage].choice && sameEquipment(l.equipment, steps[l.stage].equipment)))
@@ -1821,6 +1822,79 @@
     if (h.received.length >= D.HARBOR_SHIPS.length) log(s, "六艘来港的船都已接待，港口簿已经写满。");
     return true;
   }
+  const shipsDone = (h) => Boolean(h && h.received.length >= D.HARBOR_SHIPS.length);
+  function freshTides(nextAt) { return { nextAt, waiting: null, active: null, logged: [] }; }
+  function tideTerms(i, mode) {
+    return mode === "guide"
+      ? { mode, seconds: D.TIDE_GUIDE_SECONDS[i], dust: D.TIDE_GUIDE_DUST[i], samples: D.TIDE_GUIDE_SAMPLES[i] }
+      : { mode: "hold", seconds: D.TIDE_HOLD_SECONDS[i], dust: 0, samples: 0 };
+  }
+  function cleanTides(raw, s) {
+    const h = freshTides(s.clock + D.TIDE_FIRST_DELAY);
+    if (!raw || typeof raw !== "object") return h;
+    const list = Array.isArray(raw.logged) ? raw.logged : [];
+    for (const [i, tide] of D.TIDES.entries()) {
+      const r = list[i];
+      if (r?.id !== tide.id || !["hold", "guide"].includes(r.mode)) break;
+      h.logged.push({ id: tide.id, mode: r.mode, clock: Math.min(s.clock, Math.floor(bounded(r.clock))) });
+    }
+    const next = D.TIDES[h.logged.length], i = h.logged.length, a = raw.active;
+    if (next && a && a.id === next.id && ["hold", "guide"].includes(a.mode) && Number.isFinite(a.start) && Number.isFinite(a.end)) {
+      const start = Math.min(s.clock, Math.max(0, Math.floor(a.start)));
+      h.active = { id: next.id, mode: a.mode, start, end: Math.min(Math.max(start, Math.floor(a.end)), start + tideTerms(i, a.mode).seconds) };
+    } else h.waiting = next && raw.waiting === next.id ? next.id : null;
+    if (Number.isFinite(raw.nextAt)) h.nextAt = Math.min(Math.max(0, Math.floor(raw.nextAt)), s.clock + D.TIDE_INTERVAL);
+    return h;
+  }
+  function updateTides(s) {
+    if (!shipsDone(s.continuation.ships)) return;
+    if (!s.continuation.tides) s.continuation.tides = freshTides(s.clock + D.TIDE_FIRST_DELAY);
+    const h = s.continuation.tides;
+    if (h.waiting || h.active || h.logged.length >= D.TIDES.length || s.clock < h.nextAt) return;
+    const tide = D.TIDES[h.logged.length];
+    h.waiting = tide.id;
+    log(s, `潮汐回来了：${tide.name}。潮会一直等你决定怎么守，不会过期。`);
+  }
+  function harborTides(s) {
+    if (!s.epilogue.ending || !shipsDone(s.continuation.ships)) return null;
+    const h = s.continuation.tides || freshTides(s.clock + D.TIDE_FIRST_DELAY), ending = s.epilogue.ending;
+    const view = (tide) => ({ ...clone(tide), index: D.TIDES.indexOf(tide), line: tide.endings[ending] });
+    const waitingTide = byId(D.TIDES, h.waiting), activeTide = h.active && byId(D.TIDES, h.active.id);
+    const complete = h.logged.length >= D.TIDES.length;
+    const option = (i, mode) => {
+      const t = tideTerms(i, mode);
+      const reason = s.samples < t.samples ? `还需 ${t.samples - s.samples} 份样本` : s.dust < t.dust ? `还需 ${Math.ceil(t.dust - s.dust)} 星尘` : "";
+      return { ...t, available: !reason, reason };
+    };
+    return {
+      waiting: waitingTide ? { ...view(waitingTide), options: ["hold", "guide"].map((m) => option(D.TIDES.indexOf(waitingTide), m)) } : null,
+      active: activeTide ? { ...view(activeTide), mode: h.active.mode, end: h.active.end, remaining: Math.max(0, h.active.end - s.clock), ready: s.clock >= h.active.end } : null,
+      nextIn: waitingTide || activeTide || complete ? null : Math.max(0, h.nextAt - s.clock),
+      logged: h.logged.map((r) => { const tide = byId(D.TIDES, r.id); return { ...clone(r), tide: clone(tide), line: tide.endings[ending] }; }),
+      total: D.TIDES.length, complete, closing: complete ? D.TIDE_CLOSING[ending] : null,
+    };
+  }
+  function startTide(s, id, mode) {
+    const h = s.continuation.tides, tide = byId(D.TIDES, id);
+    if (!s.epilogue.ending || !h || !tide || h.waiting !== id || h.active || !["hold", "guide"].includes(mode)) return false;
+    const t = tideTerms(D.TIDES.indexOf(tide), mode);
+    if (s.dust < t.dust || s.samples < t.samples) return false;
+    s.dust -= t.dust; s.samples -= t.samples;
+    h.active = { id, mode, start: s.clock, end: s.clock + t.seconds };
+    h.waiting = null;
+    log(s, mode === "guide" ? `开闸引潮：${tide.name}会更快过去。` : `守住泊位：等${tide.name}自己过去。`);
+    return true;
+  }
+  function claimTide(s, id) {
+    const h = s.continuation.tides, tide = byId(D.TIDES, id);
+    if (!s.epilogue.ending || !h?.active || !tide || h.active.id !== id || s.clock < h.active.end) return false;
+    h.logged.push({ id, mode: h.active.mode, clock: s.clock });
+    h.active = null;
+    h.nextAt = s.clock + D.TIDE_INTERVAL;
+    log(s, h.logged.at(-1).mode === "guide" ? `${tide.name}过去了，「${tide.keepsake}」收进潮汐志。` : `${tide.name}过去了，记进潮汐志。`);
+    if (h.logged.length >= D.TIDES.length) log(s, "五道潮都过去了，潮汐志已经写完。");
+    return true;
+  }
   function harborGoal(s) {
     if (!s.epilogue.ending || !reachable(s, "explore")) return null;
     const task = harborStatus(s);
@@ -2100,6 +2174,9 @@
       const project=D.HARBOR_PROJECTS.find(p=>harborProjectOffer(s,p.id).available&&goal.focus!==`harbor-project-${p.id}`);
       const ship=byId(D.HARBOR_SHIPS,s.continuation.ships?.waiting);
       if(ship)add('ready','ship',`${ship.name}靠港`,'停在泊位上等你接待，不会离开。','harbor-ships');
+      const tides=s.continuation.tides,tide=byId(D.TIDES,tides?.waiting||tides?.active?.id);
+      if(tide&&tides.waiting)add('ready','tide',`潮汐回来了：${tide.name}`,'选择守潮或引潮，潮会一直等你。','harbor-tides');
+      else if(tide)add(s.clock>=tides.active.end?'ready':'ongoing','tide',s.clock>=tides.active.end?`${tide.name}过去了`:`正在守潮：${tide.name}`,s.clock>=tides.active.end?'记进潮汐志。':'潮过去后再记进潮汐志，星港照常生产。','harbor-tides');
       if(project)add('ready','project',`推进${project.name}`,'查看实际费用，再亲手确认建设。',`harbor-project-${project.id}`);
       if(!need&&goal.focus!=='harbor-management')add('prepare','next-need','下一班居民需求','比较三种方向与实际条款，再选择接单。','harbor-management');
       if(!community&&D.COMMUNITY_STORIES.some(d=>communityOffer(s,d.id)?.available)&&goal.focus!=='community-life')add('prepare','next-community','下一份居民协作','按工程与已交付记录开放。','community-life');
@@ -2177,7 +2254,7 @@
     const community=s.continuation.community.active;
     if(community) community.produced=Math.min(community.productionGoal,bounded(community.produced+produced));
     s.clock++;
-    if (s.epilogue.ending) updateArrivals(s);
+    if (s.epilogue.ending) { updateArrivals(s); updateTides(s); }
     if (offline) s.timing.offlineSeconds++;
     else if (active) s.timing.foregroundSeconds++;
     const returning = Boolean(s.mission && s.clock >= s.mission.end);
@@ -3659,6 +3736,9 @@
     deliverHarborNeed,
     harborShips,
     receiveShip,
+    harborTides,
+    startTide,
+    claimTide,
     harborProjectOffer,
     buildHarborProject,
     harborGoal,
