@@ -401,9 +401,11 @@
           `${D.MODULES.find((item) => item.id === m.id).name}升至 ${m.level} 级`,
       ),
     ];
+    const storyLines = E.returnStory(state, report);
     openDialog(
       "归航简报",
-      `<p>离开期间，航站运行了 ${duration(report.seconds)}${report.capped ? "（已达到 8 小时结算上限）" : ""}。</p>
+      `${storyLines.length ? `<div class="return-story">${storyLines.map((line) => `<p>${escape(line.replace("{time}", duration(report.seconds)))}</p>`).join("")}</div>` : ""}
+      ${storyLines.length ? "" : `<p class="return-meta">离开期间，航站运行了 ${duration(report.seconds)}${report.capped ? "（已达到 8 小时结算上限）" : ""}。</p>`}
       <dl class="return-totals"><div><dt>生产与回收收入</dt><dd>${number(report.dust)} 星尘</dd></div><div><dt>自动建造与研究支出</dt><dd>${number(report.spentDust)} 星尘</dd></div><div><dt>星尘净变化</dt><dd>${signed(report.netDust)} 星尘</dd></div></dl>
       <p>样本 ${signed(report.samples)} 份 · 探索归航 ${report.missionsCompleted} 次 · 自动领取 ${report.reportsClaimed} 次</p>
       ${changes.length ? `<ul class="return-changes">${changes.map((text) => `<li>${text}</li>`).join("")}</ul>` : "<p>舰队按原配置持续运行。</p>"}

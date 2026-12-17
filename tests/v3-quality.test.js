@@ -180,4 +180,29 @@ test('v3.44 the jump page shows the same core bonus the engine uses',()=>{
  const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/Math\.sqrt\(state\.totalCores\) \* D\.CORE_BOOST/);assert.doesNotMatch(app,/Math\.sqrt\(state\.totalCores\) \* 0\./);
 });
 
+const storyAfter=(raw,hours,opt={})=>{const s=E.sanitize(structuredClone(raw),raw.lastAt);const r=E.advance(s,s.lastAt+hours*3600000,{offline:true,report:true,...opt});return {s,r,lines:E.returnStory(s,r)};};
+const V311=require('./fixtures/v311-saves.json'),V316=require('./fixtures/v316-saves.json');
+test('v3.45 return story opens with a line for how long the player was away, and only the capped line skips {time}',()=>{
+ const raw=E.createState(0);for(const [h,bucket] of [[0.2,'short'],[2,'mid'],[5,'long'],[12,'capped']]){const {s,r,lines}=storyAfter(raw,h);assert.ok(D.RETURN_STORY.open[bucket].includes(lines[0]),`${h}h uses ${bucket}`);assert.equal(lines[0].includes('{time}'),bucket!=='capped');const again=E.returnStory(s,r);assert.deepEqual(again,lines,'same report gives the same story');}
+ assert.deepEqual(E.returnStory(E.createState(0),null),[]);assert.deepEqual(E.returnStory(E.createState(0),{seconds:0}),[]);
+});
+test('v3.45 return story names what changed, at most two events, research first, and never changes the save',()=>{
+ const s=E.createState(0),r={seconds:7200,capped:false,research:['panels','compact'],buildings:[{id:'drone',count:3}],missionsCompleted:2,deliveries:1,letters:0,projectsDone:[]};const before=structuredClone(s);const lines=E.returnStory(s,r);
+ assert.deepEqual(s,before);assert.equal(lines.length,3,'opening, two events and no quiet line');assert.match(lines[1],/研究台/);assert.match(lines[1],/等 2 项/);assert.match(lines[2],/居民需求交付了 1 次/);
+ const quiet=E.returnStory(s,{seconds:7200,research:[],buildings:[],missionsCompleted:0});assert.equal(quiet.length,2);assert.ok(D.RETURN_STORY.quiet.includes(quiet[1]));
+ const unknown=E.returnStory(s,{seconds:7200,research:['no-such'],buildings:[{id:'no-such',count:4}],projectsDone:['no-such']});assert.equal(unknown.length,2,'unknown ids are skipped, not invented');
+});
+test('v3.45 return story says which ship, tide or regular is waiting at the berth',()=>{
+ const s=E.createState(0);s.continuation={...(s.continuation||{}),ships:{waiting:D.HARBOR_SHIPS[0].id}};let lines=E.returnStory(s,{seconds:600});assert.match(lines.at(-1),new RegExp(D.HARBOR_SHIPS[0].name));
+ s.continuation.ships={};s.continuation.tides={waiting:D.TIDES[0].id};lines=E.returnStory(s,{seconds:600});assert.match(lines.at(-1),new RegExp(D.TIDES[0].name));
+ s.continuation.tides={};s.continuation.regulars={waiting:D.REGULARS[0].id};lines=E.returnStory(s,{seconds:600});assert.match(lines.at(-1),new RegExp(D.REGULARS[0].name));
+});
+test('v3.45 every story from old saves reads cleanly: no blanks, no unfilled names and no gendered pronouns',()=>{
+ let seen=0;for(const pack of [V311,V316,F])for(const row of pack.states)for(const h of [0.1,3,9]){const {lines}=storyAfter(row.state,h);assert.ok(lines.length>=1&&lines.length<=4,row.name);for(const line of lines){assert.doesNotMatch(line,/undefined|NaN|null|\{(?!time\})/,row.name);assert.doesNotMatch(line,/她|他(?!们)/);}seen++;}
+ assert.ok(seen>=90);for(const text of JSON.stringify(D.RETURN_STORY).match(/[^"]+/g))assert.doesNotMatch(text,/她|他(?!们)/);
+});
+test('v3.45 the briefing renders the story above the numbers and fills in the time',()=>{
+ const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/E\.returnStory\(state, report\)/);assert.match(app,/return-story[\s\S]*storyLines\.length \? "" : [\s\S]*return-meta[\s\S]*return-totals/,'the plain time line is only a fallback when there is no story');assert.match(app,/line\.replace\("\{time\}", duration\(report\.seconds\)\)/);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);

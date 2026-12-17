@@ -28,6 +28,7 @@
     arrivalTasks: X.arrivalTasks, actionCenter: X.actionCenter, linkOffer: X.linkOffer,acceptLink: X.acceptLink,linkStatus: X.linkStatus,linkChoiceOffer: X.linkChoiceOffer,completeLink: X.completeLink,
     progressSnapshot: X.progressSnapshot,
     returnReport: X.returnReport,
+    returnStory: X.returnStory,
     purchaseImpact: X.purchaseImpact,
     purchasePreview: X.purchasePreview,
     incomeEta: X.incomeEta,

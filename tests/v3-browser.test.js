@@ -1124,6 +1124,9 @@ async function run() {
         assert.match(body, /星尘净变化/);
         assert.match(body, /聚焦扫描/);
         assert.match(body, /最后一盏手术灯/);
+        const story = await page.locator("#dialog-body .return-story").innerText();
+        assert.match(story, /\d+ (?:分|秒|小时)/);
+        assert.doesNotMatch(story, /\{time\}|undefined|NaN/);
         assert.deepEqual(await read(page), expectedReturn);
         await page.setViewportSize({ width: 375, height: 900 });
         assert.equal(
