@@ -3487,6 +3487,29 @@ async function run() {
       await ships.locator(":scope > summary").click();
       assert.ok(await ships.locator(".ship-log summary").isVisible(), "the harbor book is still there inside");
     });
+    await scenario("v3.47 port annals: the home rail shows the current volume, writing it opens its page and adds spendable cores once", { [S.KEY]: JSON.stringify(lateSave) }, async (page) => {
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      const card = page.locator("#port-annals");
+      assert.ok(await card.isVisible());
+      assert.match(await card.locator("h2").innerText(), /第 1 \/ 6 卷/);
+      const before = await read(page);
+      await card.locator('[data-action="annals-claim"]').click();
+      assert.match(await page.locator("#dialog-title").innerText(), /星港年表 · 第 1 卷/);
+      assert.match(await page.locator("#dialog-body").innerText(), new RegExp(D.ANNALS[0].text));
+      await page.locator("#dialog-close").click();
+      const after = await read(page);
+      assert.equal(after.cores, before.cores + D.ANNALS[0].cores);
+      assert.equal(after.totalCores, before.totalCores);
+      assert.deepEqual(after.continuation.annals.claimed, ["lamp"]);
+      assert.match(await card.locator("h2").innerText(), /第 2 \/ 6 卷/);
+      await page.reload();
+      await page.locator("#next-goal-title").waitFor();
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      assert.deepEqual((await read(page)).continuation.annals.claimed, ["lamp"]);
+      assert.equal((await read(page)).cores, after.cores, "reloading never pays twice");
+      await page.setViewportSize({ width: 375, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    });
     if (shard) console.log(`V3_SHARD_RESULT ${JSON.stringify({ shard: `${shard.index}/${shard.count}`, flows: checks, declared: declaredFlows })}`);
     assert.ok(checks > 0, "At least one browser flow must execute; unmatched filters are errors");
     console.log(

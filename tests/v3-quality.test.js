@@ -221,4 +221,30 @@ test('v3.46 the page folds finished harbor parts and the home page port extras i
  assert.match(app,/h\.earned\.length>=D\.RESIDENT_LINKS\.length&&!a\) return `<details class="panel resident-links done-fold" id="resident-links" tabindex="-1" data-details-key="resident-link-stories"/);
 });
 
+test('v3.47 port annals open only after the ending and are written in order, once each, for spendable cores only',()=>{
+ assert.equal(E.annals(E.createState(0)),null);
+ const s=shipSave('city');const a=E.annals(s);assert.equal(a.total,6);assert.equal(a.written,0);assert.equal(a.current.id,'lamp');
+ const cores=s.cores,total=s.totalCores,rate=E.productionRate(s);
+ assert.equal(E.claimAnnal(s,'stay'),false,'only the current volume');assert.equal(E.claimAnnal(s,'nope'),false);
+ assert.ok(E.claimAnnal(s,'lamp'));assert.equal(E.claimAnnal(s,'lamp'),false,'once only');
+ assert.equal(s.cores,cores+D.ANNALS[0].cores);assert.equal(s.totalCores,total,'annals never raise the production bonus');assert.equal(E.productionRate(s),rate);
+ assert.match(s.journal[0].text,/第 1 卷「灯还亮着」/);
+ const back=S.inspect(JSON.stringify(s),s.lastAt).state;assert.deepEqual(back.continuation.annals,{claimed:['lamp']});
+ assert.equal(Object.hasOwn(shipSave('city').continuation,'annals'),false,'older saves gain no field on load');
+});
+test('v3.47 annal progress counts real play only; damaged or out-of-order records are trimmed, never invented',()=>{
+ const s=shipSave('watch');const ships=E.annals(s).volumes.find(v=>v.id==='ships').goals.find(g=>g.kind==='ships');assert.equal(ships.value,0);
+ assert.equal(E.annals(s).volumes.find(v=>v.id==='ships').ready,false);
+ for(const [raw,want] of [[{claimed:['stay']},undefined],[{claimed:['lamp','tides']},['lamp']],[{claimed:'lamp'},undefined],[{claimed:['lamp','stay','x']},['lamp','stay']]]){
+  const t=structuredClone(s);t.continuation.annals=raw;const c=E.sanitize(t,t.lastAt).continuation;assert.deepEqual(c.annals?.claimed,want);}
+ const pre=E.createState(0);pre.continuation.annals={claimed:['lamp']};assert.equal(Object.hasOwn(E.sanitize(pre,0).continuation,'annals'),false);
+ for(const v of D.ANNALS){assert.ok(v.goals.every(([k,n])=>D.ANNAL_GOALS[k]&&n>0),v.id);assert.doesNotMatch(v.text+v.title,/她|他(?!们)/);}
+ assert.equal(D.ANNALS.reduce((n,v)=>n+v.cores,0),28);
+});
+test('v3.47 a claimable volume shows in the action center and the home rail renders the annals card',()=>{
+ const s=shipSave('voyage');const row=E.actionCenter(s).ready.find(x=>x.key==='annals');assert.equal(row?.command,'annals-claim');assert.equal(row.id,'lamp');assert.equal(row.focus,'port-annals');
+ E.claimAnnal(s,'lamp');E.claimAnnal(s,'stay');assert.equal(E.actionCenter(s).ready.some(x=>x.key==='annals'),false,'nothing to write until the next volume is earned');
+ const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/\$\{annalsCard\(\)\}<div class="journal">/);assert.match(app,/kind === "annals-claim"/);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);

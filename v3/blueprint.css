@@ -787,3 +787,14 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .home-more > summary, .done-fold > summary { cursor: pointer; padding: 12px 0; color: var(--muted); font-size: 14px; }
 .home-more[open] > summary, .done-fold[open] > summary { color: var(--text); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .done-fold > summary::before { content: "✓ "; color: var(--teal); }
+
+/* 3.47.0 星港年表：下一个目标下面的后期主线 */
+.port-annals { margin: 18px 0 6px; padding-top: 16px; border-top: 1px solid var(--line); }
+.port-annals h3 { margin: 6px 0 10px; font-size: 16px; }
+.annal-goals { list-style: none; margin: 0 0 12px; padding: 0; }
+.annal-goals li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
+.annal-goals li.is-done { color: var(--teal); }
+.annal-reward { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.port-annals > button { width: 100%; }
+.annals-written { margin-top: 12px; font-size: 13px; }
+.annals-written article h4 { margin: 10px 0 4px; }

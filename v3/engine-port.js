@@ -493,6 +493,44 @@
       transport: s.epilogue.ending === "voyage" ? "两处地址保持补给联络" : s.epilogue.ending ? "居民按共同值班表接待来船" : firstConvoy ? "第一支船队参与两港交接" : "等待实际船队抵达" };
   }
   // 星核装扮：只改外观，不改数值。星港修好、三项工程建完后开放；记录只在第一次买下时创建。
+  // 星港年表。进度全部按已有玩法的累计数算，不另存；只存已经写下的卷。
+  function annalCount(s, kind) {
+    const m = s.management, c = s.continuation || {};
+    return kind === "deliveries" ? m.stats.deliveries
+      : kind === "projects" ? Object.values(m.projects).reduce((a, b) => a + b, 0)
+      : kind === "letters" ? c.community?.completed?.length || 0
+      : kind === "ships" ? c.ships?.received?.length || 0
+      : kind === "tides" ? c.tides?.logged?.length || 0
+      : kind === "links" ? c.links?.earned?.length || 0
+      : kind === "honors" ? c.honors?.claimed?.length || 0
+      : kind === "visits" ? c.regulars?.visits || 0
+      : kind === "keepsakes" ? harborRegulars(s)?.collected || 0
+      : 0;
+  }
+  function cleanAnnals(raw) {
+    const claimed = Array.isArray(raw?.claimed) ? raw.claimed : [], out = [];
+    for (const a of D.ANNALS) { if (claimed[out.length] !== a.id) break; out.push(a.id); }
+    return { claimed: out };
+  }
+  function annals(s) {
+    if (!s.epilogue.ending) return null;
+    const claimed = s.continuation.annals?.claimed || [];
+    const volumes = D.ANNALS.map((a, i) => {
+      const goals = a.goals.map(([kind, target]) => { const value = Math.min(target, annalCount(s, kind)); return { kind, target, value, done: value >= target, ...X.clone(D.ANNAL_GOALS[kind]) }; });
+      return { ...X.clone(a), index: i, goals, claimed: claimed.includes(a.id), ready: goals.every((g) => g.done) };
+    });
+    const current = volumes.find((v) => !v.claimed) || null;
+    return { volumes, current, claimable: current?.ready ? current : null, written: claimed.length, total: D.ANNALS.length, complete: !current };
+  }
+  function claimAnnal(s, id) {
+    const a = annals(s);
+    if (!a?.claimable || a.claimable.id !== id) return false;
+    if (!s.continuation.annals) s.continuation.annals = { claimed: [] };
+    s.continuation.annals.claimed.push(id);
+    s.cores = X.bounded(s.cores + a.claimable.cores);
+    X.log(s, `星港年表写下第 ${a.claimable.index + 1} 卷「${a.claimable.title}」，收到 ${a.claimable.cores} 星核。`);
+    return true;
+  }
   function wardrobeItem(id) {
     for (const g of D.WARDROBE) { const item = g.items.find((i) => i.id === id); if (item) return { ...item, slot: g.slot }; }
     return null;
@@ -560,5 +598,6 @@
     portFacilities, portChatter, residentAsk, residentTrust, trustLamp, acceptAsk, claimAsk, dropAsk,
     cleanAsks, portActivity,
     wardrobeOpen, cleanWardrobe, wardrobeLook, wardrobe, buyCosmetic, wearCosmetic,
+    annalCount, cleanAnnals, annals, claimAnnal,
   });
 });

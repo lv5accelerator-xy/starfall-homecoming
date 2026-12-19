@@ -450,7 +450,7 @@
       <button class="beacon-button" ${action("beacon")} ${state.beacon.expiresAt ? "" : "hidden"}>捕获金色信标<small>剩余 <span data-beacon-seconds>15</span> 秒</small></button>
       <div class="scan-area"><button id="scan-control" class="primary scan-button" ${action("scan")}>${icon("scan")}扫描信标 <strong>+<span data-scan-value>2</span> 星尘</strong></button><p>无人机启动后，离线也会继续生产。</p></div></section>
       <div class="home-side">${banner}<aside class="goal-rail"><h2 class="rail-heading">下一个目标</h2>${tutorialFeedback()}<h2 id="next-goal-title">${goal.title}</h2><p data-goal-detail>${goal.detail}</p><p class="goal-eta" data-goal-eta></p><div class="goal-meter"><div><strong data-goal-value>0</strong> / <span>${number(goal.target)}</span></div><div class="progress" role="progressbar" aria-label="下一个目标进度" aria-valuemin="0" aria-valuemax="100" data-goal-progress><span></span></div></div><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${E.actionCenter(state).primaryRepresented?"查看完整条款与进度":goal.label}</button>
-      <div class="journal"><h3>航站日志</h3>${recent.length ? `<p>${escape(recent[0].text)}</p>${recent.length > 1 ? `<details data-details-key="home-journal"><summary>更早 ${recent.length - 1} 条</summary>${recent.slice(1).map((r) => `<p>${escape(r.text)}</p>`).join("")}</details>` : ""}` : "<p>航站仍在沉默中，但远处的星光从未熄灭。</p><p>每一块漂泊的残骸，都能让航线再向前延伸一点。</p>"}</div></aside>
+      ${annalsCard()}<div class="journal"><h3>航站日志</h3>${recent.length ? `<p>${escape(recent[0].text)}</p>${recent.length > 1 ? `<details data-details-key="home-journal"><summary>更早 ${recent.length - 1} 条</summary>${recent.slice(1).map((r) => `<p>${escape(r.text)}</p>`).join("")}</details>` : ""}` : "<p>航站仍在沉默中，但远处的星光从未熄灭。</p><p>每一块漂泊的残骸，都能让航线再向前延伸一点。</p>"}</div></aside>
       ${harborTerminal()}${state.buildings.drone ? `<div class="quick-row"><h3>拾荒无人机</h3><span>${state.buildings.drone} 艘</span><span>基础每艘 +0.8 星尘/秒</span><button class="outline" ${action("buy", "drone")} data-buy-id="drone"></button></div>` : ""}${state.discoveries>=3?`<p><button class="outline" ${action("nav","explore")} data-goal-focus="sector-atlas">查看星区图谱 · ${state.atlas.nodes.length}/9</button></p>`:""}${readyActions()}${starportOverview()}${homeMore()}${sceneRecord(E.storyScene(state, "awakening"), "home-awakening")}</div></div>`;
   }
   // 电脑端一屏布局：左侧固定画面（带入口热点），右侧内容自行滚动。手机与平板保持原样。
@@ -962,6 +962,16 @@
       <div class="honor-groups">${[['budget','航海收支'],['care','补给保障'],['proof','证据收藏'],['life','居民协作']].map(([group,name])=>`<details data-details-key="honors-${group}"><summary>${name} · ${D.HONORS.filter(d=>d.group===group&&claimed.includes(d.id)).length}/3</summary>${D.HONORS.filter(d=>d.group===group).map(d=>{const q=E.honorOffer(state,d.id),focus=d.focus==='sector-reviews'&&!D.SECTORS.some(c=>E.surveyCount(state,c.id)===3)?'sector-atlas':d.focus;return `<article id="honor-${d.id}" tabindex="-1"><h3>${q.claimed?'✓ ':''}${q.name}</h3><p>${q.detail}</p><p>${q.value}/${q.target} · 只保存有限纪念</p><div class="harbor-actions"><button class="outline" ${action('honor-claim',d.id)} ${q.available?'':'disabled'}>${q.claimed?'已经陈列':'亲手陈列这份纪念'}</button><button class="text-button" ${action('nav','explore')} data-goal-focus="${focus}">${focus!==d.focus?'先完成图谱调查':'查看实际进度'}</button></div></article>`;}).join('')}</details>`).join('')}</div></section>`;
   }
 
+  // 星港年表：结局以后的主线，放在下一个目标下面。一次只看当前这一卷。
+  function annalsCard() {
+    const a = E.annals(state);
+    if (!a) return "";
+    const written = a.volumes.filter((v) => v.claimed);
+    const book = written.length ? `<details class="annals-written" data-details-key="annals-written"><summary>已写下 ${written.length} 卷</summary>${written.map((v) => `<article><h4>第 ${v.index + 1} 卷「${escape(v.title)}」</h4><p>${escape(v.text)}</p></article>`).join("")}</details>` : "";
+    if (a.complete) return `<section class="port-annals" id="port-annals" tabindex="-1" aria-label="星港年表"><h2 class="rail-heading">星港年表 · ${a.total} 卷都已写下</h2><p>年表写满了。之后的日子不用再记，港还在。</p>${book}</section>`;
+    const v = a.current, next = v.goals.find((g) => !g.done);
+    return `<section class="port-annals" id="port-annals" tabindex="-1" aria-label="星港年表"><h2 class="rail-heading">星港年表 · 第 ${v.index + 1} / ${a.total} 卷</h2><h3>「${escape(v.title)}」</h3><ul class="annal-goals">${v.goals.map((g) => `<li class="${g.done ? "is-done" : ""}" data-annal-goal="${g.kind}"><span>${g.done ? "✓ " : ""}${escape(g.label)}</span><span>${number(g.value)} / ${number(g.target)} ${g.unit}</span></li>`).join("")}</ul>${v.ready ? `<button class="primary" ${action("annals-claim", v.id)}>写下这一卷 · 收到 ${v.cores} 星核</button>` : `<p class="annal-reward">写下这一卷能收到 ${v.cores} 星核。</p>${E.reachable(state, "explore") ? `<button class="outline" ${action("nav", "explore")} data-goal-focus="${next.focus}">去${escape(next.label)}</button>` : ""}`}${book}</section>`;
+  }
   // 结局以后首页只留下一个目标、行动中心和星港图；街区、值班记录和纪念陈列收进「星港近况」，想看再展开。
   function homeMore() {
     const parts = `${V.districts(state)}${communityScene()}${honorsHome()}`;
@@ -1741,6 +1751,11 @@
     if (kind === "ship-receive") {
       const host = button.dataset.shipMode === "host";
       if (E.receiveShip(state, id, host ? "host" : "welcome")) toast(host ? "已整备接待，纪念物和回信收进港口簿。" : "已接待，来信收进港口簿。");
+      render(); save(); return;
+    }
+    if (kind === "annals-claim") {
+      const v = E.annals(state)?.claimable;
+      if (v && E.claimAnnal(state, id)) openDialog(`星港年表 · 第 ${v.index + 1} 卷`, `<h3>「${escape(v.title)}」</h3><p>${escape(v.text)}</p><p>收到 ${v.cores} 星核，可以在跃迁页的星核装扮里用。</p>`);
       render(); save(); return;
     }
     if (kind === "cosmetic-buy" || kind === "cosmetic-wear") {
