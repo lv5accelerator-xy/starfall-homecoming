@@ -195,16 +195,16 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.45.0",
+    GAME_VERSION: "3.46.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.45.0",
-      title: "归航简报会讲故事了",
+      version: "3.46.0",
+      title: "后期抓重点",
       items: Object.freeze([
-        "离开一阵再回来，归航简报会先用几句话说这段时间航站发生了什么，再列星尘收支。",
-        "研究完成、工程建好、居民交付和回信、船坞新船、探索船出航，挑最要紧的两件说。",
-        "有船、潮汐或常客停在泊位上等你时，简报会点名告诉你。",
-        "离开超过 8 小时时，简报会说明只结算了最近八小时。",
+        "结局以后，「下一个目标」改用一句话说清做完能得到什么，不再列条款里的百分比。",
+        "首页把街区、值班记录和纪念陈列收进「星港近况」，想看再展开，下一个目标和行动中心更显眼。",
+        "居民页里已经做完的部分会收起来：六艘来港的船都接待完、五道潮都过去、六封回响回信都寄出以后，只留一行，记录都还在里面。",
+        "居民页几段说明改短了。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
@@ -3056,6 +3056,7 @@
   {
     "id": "public-berths",
     "name": "公共泊位",
+    "pitch": "泊位多了，码头上一次能看到更多居民需求，接待也准备得更快。",
     "need": "reception",
     "dust": 15000,
     "samples": 5,
@@ -3065,6 +3066,7 @@
   {
     "id": "repair-dock",
     "name": "维修设施",
+    "pitch": "维修需求花的星尘更少，造船、研究的花费也能多抵一些工作量。",
     "need": "repair",
     "dust": 18000,
     "samples": 5,
@@ -3074,6 +3076,7 @@
   {
     "id": "habitat",
     "name": "居民生活区",
+    "pitch": "食物和接待需求要的样本更少，值班组准备得也更快。",
     "need": "food",
     "dust": 20000,
     "samples": 6,
@@ -3083,6 +3086,7 @@
   {
     "id": "supply-network",
     "name": "长期补给网络",
+    "pitch": "食物、能源和货运需求要做的工作量更少，交付更快。",
     "need": "cargo",
     "dust": 22000,
     "samples": 6,
@@ -3092,6 +3096,7 @@
   {
     "id": "route-station",
     "name": "航线维护站",
+    "pitch": "航线和通信需求要跑的补给趟数更少。",
     "need": "routes",
     "dust": 24000,
     "samples": 6,

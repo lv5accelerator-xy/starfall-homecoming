@@ -325,9 +325,9 @@
     if (!s.epilogue.ending || !X.reachable(s, "explore")) return null;
     const task = harborStatus(s);
     const base = { action: "explore", focus: "harbor-management", value: 0, target: 1, eta: 0 };
-    if (!task) return { ...base, title: "规划归航星港的下一班", detail: "接下一份居民需求，安排生产或航线；交付后推进有限工程与居民回信。", label: "查看港务经营" };
+    if (!task) return { ...base, title: "规划归航星港的下一班", detail: "居民在等下一份需求有人接。接下以后做完交付，就能收到回信，也能推进星港工程。", label: "查看港务经营" };
     if (s.samples < task.samplesLeft) return { ...base, title: `${task.name} · 收集交付样本`, detail: `尚需 ${task.samplesLeft} 份样本，现有 ${s.samples}；普通安全探索可以补足。`, label: "安排安全回收", focus: s.mission ? "active-mission" : "mission-belt", value: s.samples, target: Math.max(1,task.samplesLeft), eta: null, etaHint:"完成安全探索并领取样本；扫描不会增加样本" };
-    return { ...base, title: `${task.name} · ${task.available ? "可以交付" : "正在准备"}`, detail: task.reason || "交付将扣除已列明资源，回信、经营统计与下一轮目标会保存。", label: task.available ? "完成交付" : "查看需求进度", value: task.workReady ? 1 : task.produced / task.productionGoal, eta: task.workReady ? X.incomeEta(s, Math.max(0, task.dustLeft - s.dust)) : Math.max(task.preparationLeft, X.incomeEta(s, Math.max(0, task.productionGoal - task.produced)) || 0) };
+    return { ...base, title: `${task.name} · ${task.available ? "可以交付" : "正在准备"}`, detail: task.reason || (task.available ? "东西都备齐了。交付以后居民会寄来回信，星港工程也离下一期更近。" : "交付以后居民会寄来回信，星港工程也离下一期更近。"), label: task.available ? "完成交付" : "查看需求进度", value: task.workReady ? 1 : task.produced / task.productionGoal, eta: task.workReady ? X.incomeEta(s, Math.max(0, task.dustLeft - s.dust)) : Math.max(task.preparationLeft, X.incomeEta(s, Math.max(0, task.productionGoal - task.produced)) || 0) };
   }
   function residentRequests(s) {
     if (!s.epilogue.ending) return [];

@@ -205,4 +205,20 @@ test('v3.45 the briefing renders the story above the numbers and fills in the ti
  const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/E\.returnStory\(state, report\)/);assert.match(app,/return-story[\s\S]*storyLines\.length \? "" : [\s\S]*return-meta[\s\S]*return-totals/,'the plain time line is only a fallback when there is no story');assert.match(app,/line\.replace\("\{time\}", duration\(report\.seconds\)\)/);
 });
 
+test('v3.46 late-game goals say what the player gets, in plain words, with no percentages',()=>{
+ for(const p of D.HARBOR_PROJECTS){assert.ok(p.pitch&&p.pitch.length<=40,p.id);assert.doesNotMatch(p.pitch,/%|百分点|他(?!们)|她/);}
+ const V323=require('./fixtures/v323-saves.json');let projectGoals=0;
+ for(const pack of [V323,F])for(const row of pack.states){const s=E.sanitize(structuredClone(row.state),row.state.lastAt);E.advance(s,s.lastAt+600000);const g=E.nextGoal(s);
+  if(/^建设.+第\d期$/.test(g.title)){projectGoals++;assert.match(g.detail,/^材料已经备齐。建好以后，/);assert.equal(g.label,'去建设这一期');}
+  if(s.epilogue.ending)assert.doesNotMatch(g.detail,/%|百分点/,`${row.name}: ${g.title}`);}
+ assert.ok(projectGoals>=1,'at least one old save offers a harbor project');
+});
+test('v3.46 the page folds finished harbor parts and the home page port extras instead of removing them',()=>{
+ const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');
+ assert.match(app,/function homeMore\(\)[\s\S]*if \(!state\.epilogue\.ending \|\| !parts\) return parts;[\s\S]*details class="home-more" data-details-key="home-port-more"/);
+ assert.match(app,/if \(ships\.complete && !w\) return `<details class="harbor-ships done-fold" id="harbor-ships"/);
+ assert.match(app,/if \(t\.complete && !w && !a\) return `<details class="harbor-tides done-fold" id="harbor-tides"/);
+ assert.match(app,/h\.earned\.length>=D\.RESIDENT_LINKS\.length&&!a\) return `<details class="panel resident-links done-fold" id="resident-links" tabindex="-1" data-details-key="resident-link-stories"/);
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);
