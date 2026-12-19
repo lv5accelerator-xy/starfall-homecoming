@@ -5,9 +5,10 @@
 ## 现在
 
 - 更新：2026-12-17
-- 主入口：v3《星骸归航》`3.46.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
+- 主入口：v3《星骸归航》`3.47.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
 - 云功能：v3 只有云存档。v3 读取旧云存档仍用 Firestore 的旧集合，规则里这部分要保留。
 - 进行中：结局后第三段「常客船」（3.42.0），会一直持续。数据在 `v3/data.js` 的 `REGULARS`，记录存 `continuation.regulars`，五道潮都过去才创建。前面两段：「来港的船」（`HARBOR_SHIPS`，`continuation.ships`）和「潮汐回来了」（`TIDES`，`continuation.tides`）。小助手小拾（3.40.0，3.43.0 跟上结局后的船、潮汐和常客）：逻辑在 `v3/helper.js`，台词在 `v3/data.js` 的 `HELPER`，记录存本机 `stellarOutpostIdle_v3_helper`，不进存档；加新时刻时不用担心老玩家被补话，`known` 会把早已走过的时刻直接记为说过。真人试玩先暂停（2026-12-16 仓库所有者决定）；反馈表（`feedback`）和一键评分（`quickFeedback`）仍在线上。
+- 星港年表（3.47.0）：结局后的主线，数据在 `v3/data.js` 的 `ANNALS` 和 `ANNAL_GOALS`，规则在 `v3/engine-port.js`（`annals`、`claimAnnal`），只存 `continuation.annals.claimed`。进度全部现算自已有累计数（`annalCount`），奖励只加 `cores`。以后加新的后期玩法，可以在 `ANNAL_GOALS` 加一种条件、在 `ANNALS` 末尾加卷。首页卡片是 `annalsCard()`，在下一个目标下面。
 - 后期收拢（3.46.0）：结局后首页的街区、值班记录和纪念陈列收在 `homeMore()` 的「星港近况」里；居民页的来港的船、潮汐和回响做完后用 `.done-fold` 收成一行。新加后期系统时，做完的状态也照这个办法收起，目标说明写「做完能得到什么」，条款数字留在面板里。
 - 归航简报的故事（3.45.0）：句子在 `v3/data.js` 的 `RETURN_STORY`，`v3/engine-goals.js` 的 `returnStory(s, report)` 按报告挑开头、最多两件事和一句泊位等待，只读不写；`{time}` 由 `v3/app.js` 的 `showReturn` 填。加新事件时把句子加进 `RETURN_STORY`，并在 `returnStory` 的事件列表里排好位置。
 - 星核装扮（3.44.0）：星港和三项工程都建完后，星核用来换外观。数据在 `v3/data.js` 的 `WARDROBE`，规则在 `v3/engine-port.js`，记录存 `continuation.wardrobe`，第一次换装扮才创建。只扣 `cores`，产量加成按 `totalCores` 算（系数 `CORE_BOOST`），所以装扮不影响数值。配色写在 `<html data-palette>`，样式在 `v3/blueprint.css` 末尾；新加配色要同时覆盖图纸变量和 `depth.css` 的 `--chrome`、`--rail`、`--hair`。

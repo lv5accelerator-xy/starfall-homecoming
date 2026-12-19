@@ -195,16 +195,16 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.46.0",
+    GAME_VERSION: "3.47.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.46.0",
-      title: "后期抓重点",
+      version: "3.47.0",
+      title: "星港年表",
       items: Object.freeze([
-        "结局以后，「下一个目标」改用一句话说清做完能得到什么，不再列条款里的百分比。",
-        "首页把街区、值班记录和纪念陈列收进「星港近况」，想看再展开，下一个目标和行动中心更显眼。",
-        "居民页里已经做完的部分会收起来：六艘来港的船都接待完、五道潮都过去、六封回响回信都寄出以后，只留一行，记录都还在里面。",
-        "居民页几段说明改短了。",
+        "结局以后，首页「下一个目标」下面多了星港年表：六卷按顺序写，每卷两三个条件，都来自交付、工程、来港的船、潮汐、回响和常客这些已有玩法。",
+        "条件做到以后就能写下这一卷，读到一段星港的小记，并收到星核（六卷一共 28 个），可以拿去换星核装扮。",
+        "年表只算已经做到的进度，老存档打开就能接着写；写下的星核不改变产量。",
+        "行动中心在一卷可以写下时会提醒你；可建设的工程也改叫「建设某某第几期」。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
@@ -3592,6 +3592,33 @@
       },
     ],
     // 星核装扮：只换外观，不影响任何数值。每格第一件不花星核，是原来的样子。
+    // 星港年表：结局以后的一条主线，六卷按顺序写。每卷两三个条件都来自已有玩法的累计进度，
+    // 写下一卷拿星核（只加可花的 cores，不加 totalCores，所以不改产量）。
+    ANNALS: [
+      { id: "lamp", title: "灯还亮着", cores: 2, goals: [["deliveries", 5], ["projects", 3]],
+        text: "第一卷只记了几件小事：需求有人接，泊位有人修，夜里那盏灯一直没灭。" },
+      { id: "stay", title: "居民留下来", cores: 3, goals: [["letters", 6], ["projects", 6]],
+        text: "值班表上的名字不再是临时的。有人在食堂墙上钉了第一张排班。" },
+      { id: "ships", title: "来港的船", cores: 4, goals: [["ships", 6], ["deliveries", 20]],
+        text: "港口簿写满了一本。别处的船开始知道，这里可以靠。" },
+      { id: "tides", title: "潮水记得", cores: 5, goals: [["tides", 5], ["projects", 10]],
+        text: "五道潮都过去了。潮汐志的最后一页，有人画了一道浪。" },
+      { id: "echo", title: "回响", cores: 6, goals: [["links", 6], ["honors", 4]],
+        text: "旧的发现和新的居民接上了线。纪念陈列柜开始不够放。" },
+      { id: "regulars", title: "常客的港口", cores: 8, goals: [["visits", 8], ["projects", 15], ["keepsakes", 8]],
+        text: "常客们不再问能不能靠港，只问泊位还在不在。年表写满了，港还在。" },
+    ],
+    ANNAL_GOALS: {
+      deliveries: { label: "交付居民需求", unit: "份", focus: "harbor-management" },
+      projects: { label: "建成星港工程", unit: "期", focus: "harbor-management" },
+      letters: { label: "收到居民协作回信", unit: "封", focus: "community-life" },
+      ships: { label: "接待来港的船", unit: "艘", focus: "harbor-ships" },
+      tides: { label: "等潮过去", unit: "道", focus: "harbor-tides" },
+      links: { label: "寄出回响回信", unit: "封", focus: "resident-links" },
+      honors: { label: "陈列长期纪念", unit: "件", focus: "long-term-honors" },
+      visits: { label: "常客来港", unit: "次", focus: "harbor-regulars" },
+      keepsakes: { label: "收下常客纪念物", unit: "件", focus: "harbor-regulars" },
+    },
     // 归航简报开头的几句话：先说这段时间发生了什么，再给账目。{time} 由页面换成离开的时长。
     RETURN_STORY: {
       open: {

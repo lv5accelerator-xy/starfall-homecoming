@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.46.0 "Late-Game Focus" (后期抓重点)**
-After the ending, the next goal now says in one sentence what you get for doing it, and the home and residents pages fold away finished parts, so it is easier to see what to do next. See the [3.46.0 notes](patch-notes/v3-3.46.0.md). The previous release, 3.45.0 "The Return Briefing Tells a Story", opened the return briefing with a few sentences about what happened while you were away; see the [3.45.0 notes](patch-notes/v3-3.45.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.47.0 "Port Annals" (星港年表)**
+After the ending there is now one main line: six volumes of port annals, written in order. Each volume asks for progress you already make in deliveries, projects, visiting ships, tides, echoes and regulars, and writing it gives a short entry and some star cores. See the [3.47.0 notes](patch-notes/v3-3.47.0.md). The previous release, 3.46.0 "Late-Game Focus", made goals say what you get and folded away finished parts; see the [3.46.0 notes](patch-notes/v3-3.46.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 
