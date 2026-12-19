@@ -70,6 +70,8 @@ Then open <http://localhost:8000/v3/>. Double-clicking `v3/index.html` also runs
 
 ## Development and testing
 
+The [public-site acceptance script](scripts/verify-public-v324.cjs) writes screenshots and reports to local `public-audit/` by default. Do not commit this generated directory; curated validation records stay in `docs/validation/`.
+
 The maintenance tools need Node.js; it is not needed to play.
 
 ```bash
