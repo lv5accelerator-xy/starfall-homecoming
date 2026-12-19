@@ -665,8 +665,8 @@
     const readyProject = D.HARBOR_PROJECTS.find(p => X.harborProjectOffer(s, p.id).available);
     const harbor = X.harborGoal(s);
     if (X.harborStatus(s)?.available) return harbor;
-    if (readyProject) return { title: `推进${readyProject.name}`, detail: X.harborProjectOffer(s, readyProject.id).benefit,
-      action: "explore", label: "查看工程条款", focus: `harbor-project-${readyProject.id}`, value: 1, target: 1, eta: 0 };
+    if (readyProject) return { title: `建设${readyProject.name}第${X.harborProjectOffer(s, readyProject.id).next}期`, detail: `材料已经备齐。建好以后，${readyProject.pitch}`,
+      action: "explore", label: "去建设这一期", focus: `harbor-project-${readyProject.id}`, value: 1, target: 1, eta: 0 };
     if (harbor) return harbor;
 
     if (

@@ -3456,6 +3456,37 @@ async function run() {
       const entries=await page.evaluate(()=>SalvageStorage.backups(localStorage).entries);
       assert.ok(entries.some(entry=>entry.valid&&entry.text===target),"the recovery source is still recoverable");
     });
+    const lateSave = (() => {
+      const raw = require("./fixtures/v324-saves.json").states.find((x) => x.name === "city-v324-mature").state;
+      const late = E.sanitize(structuredClone(raw), raw.lastAt);
+      for (let i = 0; i < D.HARBOR_SHIPS.length; i++) {
+        E.advance(late, late.lastAt + (D.SHIP_FIRST_DELAY + D.SHIP_INTERVAL + 10) * 1000);
+        const w = E.harborShips(late).waiting;
+        assert.ok(w, "a ship arrives");
+        assert.ok(E.receiveShip(late, w.id, "welcome"));
+      }
+      assert.ok(E.harborShips(late).complete);
+      late.lastAt = TIME;
+      return late;
+    })();
+    await scenario("v3.46 late game: home keeps one goal in view and folds the port extras; finished visiting ships fold on the residents page", { [S.KEY]: JSON.stringify(lateSave) }, async (page) => {
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      const more = page.locator("details.home-more");
+      assert.equal(await more.count(), 1);
+      assert.equal(await more.evaluate((el) => el.open), false, "port extras start folded");
+      assert.match(await more.locator("summary").innerText(), /星港近况/);
+      assert.ok(await page.locator("#next-goal-title").isVisible());
+      assert.doesNotMatch(await page.locator("[data-goal-detail]").innerText(), /%|百分点/);
+      await more.locator("summary").click();
+      assert.ok(await more.locator(".community-scene").isVisible());
+      await page.locator('#navigation [data-id="residents"]').click();
+      const ships = page.locator("details#harbor-ships.done-fold");
+      assert.equal(await ships.count(), 1);
+      assert.equal(await ships.evaluate((el) => el.open), false);
+      assert.match(await ships.locator(":scope > summary").innerText(), /都已接待/);
+      await ships.locator(":scope > summary").click();
+      assert.ok(await ships.locator(".ship-log summary").isVisible(), "the harbor book is still there inside");
+    });
     if (shard) console.log(`V3_SHARD_RESULT ${JSON.stringify({ shard: `${shard.index}/${shard.count}`, flows: checks, declared: declaredFlows })}`);
     assert.ok(checks > 0, "At least one browser flow must execute; unmatched filters are errors");
     console.log(

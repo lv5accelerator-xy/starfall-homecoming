@@ -82,7 +82,7 @@ module.exports=async function({scenario,read,E,D,S,TIME,openDetails,fs,path,scre
    }
    assert.equal(await page.locator('#community-life .community-scene svg rect.is-built').count(),12);
    for(const width of [1280,375]){await page.setViewportSize({width,height:900});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);if(screenshotDir)await page.locator('#community-life').screenshot({path:path.join(screenshotDir,`v323-${ending.id}-${width}.png`)});}
-   const done=await read(page);await page.reload();await close();assert.deepEqual((await read(page)).continuation.community,done.continuation.community);await nav(page,'home');assert.equal(await page.locator('.community-scene svg rect.is-built').count(),12);await page.locator('.community-scene [data-goal-focus="community-group-signals"]').click();assert.ok(await page.locator('#community-group-signals').isVisible());
+   const done=await read(page);await page.reload();await close();assert.deepEqual((await read(page)).continuation.community,done.continuation.community);await nav(page,'home');assert.equal(await page.locator('.community-scene svg rect.is-built').count(),12);await openDetails(page,'[data-details-key="home-port-more"]');await page.locator('.community-scene [data-goal-focus="community-group-signals"]').click();assert.ok(await page.locator('#community-group-signals').isVisible());
   });
  }
  for(const ending of D.ENDINGS){

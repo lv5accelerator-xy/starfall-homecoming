@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.45.0 "The Return Briefing Tells a Story" (归航简报会讲故事了)**
-When you come back after a while, the return briefing now opens with a few sentences about what happened at the station, names any ship waiting at the berth, and then shows the numbers. See the [3.45.0 notes](patch-notes/v3-3.45.0.md). The previous release, 3.44.0 "Core Wardrobe", let spare star cores buy station colour schemes, new looks for Xiaoshi and new station emblems; see the [3.44.0 notes](patch-notes/v3-3.44.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.46.0 "Late-Game Focus" (后期抓重点)**
+After the ending, the next goal now says in one sentence what you get for doing it, and the home and residents pages fold away finished parts, so it is easier to see what to do next. See the [3.46.0 notes](patch-notes/v3-3.46.0.md). The previous release, 3.45.0 "The Return Briefing Tells a Story", opened the return briefing with a few sentences about what happened while you were away; see the [3.45.0 notes](patch-notes/v3-3.45.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

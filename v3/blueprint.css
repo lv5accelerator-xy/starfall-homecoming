@@ -781,3 +781,9 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .return-story p:first-child { font-size: 15px; color: var(--text); }
 .return-story p:last-child { margin-bottom: 0; }
 .return-meta { color: var(--muted); font-size: 13px; }
+
+/* 3.46.0 后期收拢：做完的部分和首页的星港近况默认收起 */
+.home-more, .done-fold { margin: 16px 0; border: 1px solid var(--line); border-radius: 8px; padding: 0 14px; }
+.home-more > summary, .done-fold > summary { cursor: pointer; padding: 12px 0; color: var(--muted); font-size: 14px; }
+.home-more[open] > summary, .done-fold[open] > summary { color: var(--text); border-bottom: 1px solid var(--line); margin-bottom: 8px; }
+.done-fold > summary::before { content: "✓ "; color: var(--teal); }
