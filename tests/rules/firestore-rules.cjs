@@ -108,10 +108,11 @@ async function main() {
     await check("v3 permission does not reach v2 saves of others", async () => {
       await assertFails(setDoc(doc(alice(), "saves/bob"), { revision: 1, snapshot: "{}" }));
     });
-    await check("v2 leaderboards still readable when signed in only", async () => {
+    await check("retired v2 leaderboards are closed to every client", async () => {
       await seed("leaderboards/bob", { playerName: "Bob" });
-      await assertSucceeds(getDoc(doc(alice(), "leaderboards/bob")));
+      await assertFails(getDoc(doc(alice(), "leaderboards/bob")));
       await assertFails(getDoc(doc(guest(), "leaderboards/bob")));
+      await assertFails(setDoc(doc(alice(), "leaderboards/alice"), { playerName: "Alice" }));
     });
     // ---- season contributions cannot reach the long-term beacon or invented seasons ----
     const contribution = (seasonId, score = 10) => ({ userId: "alice", seasonId, score, updatedAt: serverTimestamp() });
