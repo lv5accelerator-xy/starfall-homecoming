@@ -450,7 +450,7 @@
       <button class="beacon-button" ${action("beacon")} ${state.beacon.expiresAt ? "" : "hidden"}>捕获金色信标<small>剩余 <span data-beacon-seconds>15</span> 秒</small></button>
       <div class="scan-area"><button id="scan-control" class="primary scan-button" ${action("scan")}>${icon("scan")}扫描信标 <strong>+<span data-scan-value>2</span> 星尘</strong></button><p>无人机启动后，离线也会继续生产。</p></div></section>
       <div class="home-side">${banner}<aside class="goal-rail"><h2 class="rail-heading">下一个目标</h2>${tutorialFeedback()}<h2 id="next-goal-title">${goal.title}</h2><p data-goal-detail>${goal.detail}</p><p class="goal-eta" data-goal-eta></p><div class="goal-meter"><div><strong data-goal-value>0</strong> / <span>${number(goal.target)}</span></div><div class="progress" role="progressbar" aria-label="下一个目标进度" aria-valuemin="0" aria-valuemax="100" data-goal-progress><span></span></div></div><button class="outline" ${action("nav", goal.action)} data-goal-focus="${goal.focus || ""}">${E.actionCenter(state).primaryRepresented?"查看完整条款与进度":goal.label}</button>
-      ${annalsCard()}<div class="journal"><h3>航站日志</h3>${recent.length ? `<p>${escape(recent[0].text)}</p>${recent.length > 1 ? `<details data-details-key="home-journal"><summary>更早 ${recent.length - 1} 条</summary>${recent.slice(1).map((r) => `<p>${escape(r.text)}</p>`).join("")}</details>` : ""}` : "<p>航站仍在沉默中，但远处的星光从未熄灭。</p><p>每一块漂泊的残骸，都能让航线再向前延伸一点。</p>"}</div></aside>
+      ${annalsCard()}${driftCard()}<div class="journal"><h3>航站日志</h3>${recent.length ? `<p>${escape(recent[0].text)}</p>${recent.length > 1 ? `<details data-details-key="home-journal"><summary>更早 ${recent.length - 1} 条</summary>${recent.slice(1).map((r) => `<p>${escape(r.text)}</p>`).join("")}</details>` : ""}` : "<p>航站仍在沉默中，但远处的星光从未熄灭。</p><p>每一块漂泊的残骸，都能让航线再向前延伸一点。</p>"}</div></aside>
       ${harborTerminal()}${state.buildings.drone ? `<div class="quick-row"><h3>拾荒无人机</h3><span>${state.buildings.drone} 艘</span><span>基础每艘 +0.8 星尘/秒</span><button class="outline" ${action("buy", "drone")} data-buy-id="drone"></button></div>` : ""}${state.discoveries>=3?`<p><button class="outline" ${action("nav","explore")} data-goal-focus="sector-atlas">查看星区图谱 · ${state.atlas.nodes.length}/9</button></p>`:""}${readyActions()}${starportOverview()}${homeMore()}${sceneRecord(E.storyScene(state, "awakening"), "home-awakening")}</div></div>`;
   }
   // 电脑端一屏布局：左侧固定画面（带入口热点），右侧内容自行滚动。手机与平板保持原样。
@@ -962,6 +962,13 @@
       <div class="honor-groups">${[['budget','航海收支'],['care','补给保障'],['proof','证据收藏'],['life','居民协作']].map(([group,name])=>`<details data-details-key="honors-${group}"><summary>${name} · ${D.HONORS.filter(d=>d.group===group&&claimed.includes(d.id)).length}/3</summary>${D.HONORS.filter(d=>d.group===group).map(d=>{const q=E.honorOffer(state,d.id),focus=d.focus==='sector-reviews'&&!D.SECTORS.some(c=>E.surveyCount(state,c.id)===3)?'sector-atlas':d.focus;return `<article id="honor-${d.id}" tabindex="-1"><h3>${q.claimed?'✓ ':''}${q.name}</h3><p>${q.detail}</p><p>${q.value}/${q.target} · 只保存有限纪念</p><div class="harbor-actions"><button class="outline" ${action('honor-claim',d.id)} ${q.available?'':'disabled'}>${q.claimed?'已经陈列':'亲手陈列这份纪念'}</button><button class="text-button" ${action('nav','explore')} data-goal-focus="${focus}">${focus!==d.focus?'先完成图谱调查':'查看实际进度'}</button></div></article>`;}).join('')}</details>`).join('')}</div></section>`;
   }
 
+  // 港口公告板：一次一份漂流委托，不过期，做完马上换下一份。
+  function driftCard() {
+    const d = E.drift(state);
+    if (!d) return "";
+    const next = d.goals.find((g) => !g.done && g.kind !== "dust");
+    return `<section class="drift-board" id="drift-board" tabindex="-1" aria-label="港口公告板"><h2 class="rail-heading">港口公告板 · 漂流委托第 ${d.serial} 份</h2><p class="drift-note">${escape(d.note)}</p><ul class="annal-goals">${d.goals.map((g) => `<li class="${g.done ? "is-done" : ""}" data-drift-goal="${g.kind}"><span>${g.done ? "✓ " : ""}${escape(g.label)}</span><span>${number(g.value)} / ${number(g.target)} ${g.unit}</span></li>`).join("")}</ul>${d.ready ? `<button class="primary" ${action("drift-claim", String(d.serial))}>交上委托 · 收到 ${d.cores} 星核</button>` : `<p class="annal-reward">做完能收到 ${d.cores} 星核。没有期限，下一份会在交上以后挂出来。</p>${next && E.reachable(state, "explore") ? `<button class="outline" ${action("nav", "explore")} data-goal-focus="${next.focus}">去${escape(next.label)}</button>` : ""}`}</section>`;
+  }
   // 星港年表：结局以后的主线，放在下一个目标下面。一次只看当前这一卷。
   function annalsCard() {
     const a = E.annals(state);
@@ -1751,6 +1758,11 @@
     if (kind === "ship-receive") {
       const host = button.dataset.shipMode === "host";
       if (E.receiveShip(state, id, host ? "host" : "welcome")) toast(host ? "已整备接待，纪念物和回信收进港口簿。" : "已接待，来信收进港口簿。");
+      render(); save(); return;
+    }
+    if (kind === "drift-claim") {
+      const d = E.drift(state);
+      if (d && E.claimDrift(state, Number(id))) toast(`委托交上了，收到 ${d.cores} 星核。公告板上挂出了下一份。`);
       render(); save(); return;
     }
     if (kind === "annals-claim") {

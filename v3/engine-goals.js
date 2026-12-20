@@ -36,6 +36,8 @@
       if(regular)add('ready','regular',`常客${regular.name}靠港`,'停在泊位上等你接待，不会离开。','harbor-regulars');
       if(tide&&tides.waiting)add('ready','tide',`潮汐回来了：${tide.name}`,'选择守潮或引潮，潮会一直等你。','harbor-tides');
       else if(tide)add(s.clock>=tides.active.end?'ready':'ongoing','tide',s.clock>=tides.active.end?`${tide.name}过去了`:`正在守潮：${tide.name}`,s.clock>=tides.active.end?'记进潮汐志。':'潮过去后再记进潮汐志，星港照常生产。','harbor-tides');
+      const drift=X.drift(s);
+      if(drift?.ready)add('ready','drift',`交上漂流委托第 ${drift.serial} 份`,`条件都做到了，交上能收到 ${drift.cores} 星核。`,'drift-board','drift-claim',String(drift.serial));
       const annal=X.annals(s)?.claimable;
       if(annal)add('ready','annals',`写下星港年表第 ${annal.index+1} 卷`,`「${annal.title}」的条件都做到了，写下能收到 ${annal.cores} 星核。`,'port-annals','annals-claim',annal.id);
       if(project)add('ready','project',`建设${project.name}第${X.harborProjectOffer(s,project.id).next}期`,'材料已经备齐，看过费用再亲手确认建设。',`harbor-project-${project.id}`);

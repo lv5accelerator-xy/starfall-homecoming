@@ -195,16 +195,16 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.47.0",
+    GAME_VERSION: "3.48.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.47.0",
-      title: "星港年表",
+      version: "3.48.0",
+      title: "港口公告板",
       items: Object.freeze([
-        "结局以后，首页「下一个目标」下面多了星港年表：六卷按顺序写，每卷两三个条件，都来自交付、工程、来港的船、潮汐、回响和常客这些已有玩法。",
-        "条件做到以后就能写下这一卷，读到一段星港的小记，并收到星核（六卷一共 28 个），可以拿去换星核装扮。",
-        "年表只算已经做到的进度，老存档打开就能接着写；写下的星核不改变产量。",
-        "行动中心在一卷可以写下时会提醒你；可建设的工程也改叫「建设某某第几期」。",
+        "结局以后，首页星港年表下面多了港口公告板，一次挂一份漂流委托。",
+        "每份委托从交付需求、建成工程、接待常客、完成长期远航、攒下星尘里抽两种，从挂出那一刻起算进度。",
+        "委托没有期限，离线也照常算；交上能收到 1 到 2 星核，下一份马上挂出来。",
+        "星核只加到可花的那部分，不改变全舰队产量加成。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
@@ -3619,6 +3619,22 @@
       visits: { label: "常客来港", unit: "次", focus: "harbor-regulars" },
       keepsakes: { label: "收下常客纪念物", unit: "件", focus: "harbor-regulars" },
     },
+    // 漂流委托：结局以后港口公告板一次挂一份，条件从已有玩法里抽两种，从挂出那一刻起算进度。
+    // 不过期，做完领星核，下一份马上挂上来。
+    DRIFT_KINDS: {
+      deliveries: { label: "交付居民需求", unit: "份", focus: "harbor-management", min: 1, max: 3, cores: 1 },
+      projects: { label: "建成星港工程", unit: "期", focus: "harbor-management", min: 1, max: 1, cores: 1 },
+      visits: { label: "接待常客", unit: "次", focus: "harbor-regulars", min: 1, max: 2, cores: 1 },
+      voyages: { label: "完成长期远航", unit: "趟", focus: "long-voyages", min: 1, max: 1, cores: 2 },
+      dust: { label: "攒下星尘", unit: "星尘", focus: "scan-control", min: 30, max: 60, cores: 1 },
+    },
+    DRIFT_NOTES: [
+      "一张被潮水泡软的告示，字还看得清。",
+      "公告板背面压着一张没署名的纸条。",
+      "过路的船留下的委托，钉得有点歪。",
+      "值班组手抄了一份，贴在最显眼的地方。",
+      "旧信标里录下的一段请求，有人誊在了板上。",
+    ],
     // 归航简报开头的几句话：先说这段时间发生了什么，再给账目。{time} 由页面换成离开的时长。
     RETURN_STORY: {
       open: {

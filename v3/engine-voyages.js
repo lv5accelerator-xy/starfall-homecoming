@@ -386,6 +386,7 @@
     if(Object.hasOwn(raw,"tides")&&s.epilogue.ending&&X.shipsDone(h.ships))h.tides=X.cleanTides(raw.tides,s);
     if(Object.hasOwn(raw,"regulars")&&s.epilogue.ending&&X.tidesDone(h.tides))h.regulars=X.cleanRegulars(raw.regulars,s);
     if(Object.hasOwn(raw,"wardrobe")&&X.wardrobeOpen(s))h.wardrobe=X.cleanWardrobe(raw.wardrobe);
+    if(Object.hasOwn(raw,"drift")&&s.epilogue?.ending){const d=X.cleanDrift(raw.drift,{...s,continuation:h});if(d)h.drift=d;}
     if(Object.hasOwn(raw,"annals")&&s.epilogue?.ending){const n=X.cleanAnnals(raw.annals);if(n.claimed.length)h.annals=n;}
     const q = raw.sequence, a = s.expeditions.active, steps = cleanPlanSteps(s, q?.steps);
     if (a && q?.token === a.token && q.id === a.id && s.expeditions.completed[a.id] && steps &&

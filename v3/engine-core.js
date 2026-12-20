@@ -339,7 +339,7 @@
     const community=s.continuation.community.active;
     if(community) community.produced=Math.min(community.productionGoal,bounded(community.produced+produced));
     s.clock++;
-    if (s.epilogue.ending) { X.updateArrivals(s); X.updateTides(s); X.updateRegulars(s); }
+    if (s.epilogue.ending) { X.updateArrivals(s); X.updateTides(s); X.updateRegulars(s); X.updateDrift(s); }
     if (offline) s.timing.offlineSeconds++;
     else if (active) s.timing.foregroundSeconds++;
     const returning = Boolean(s.mission && s.clock >= s.mission.end);

@@ -798,3 +798,8 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .port-annals > button { width: 100%; }
 .annals-written { margin-top: 12px; font-size: 13px; }
 .annals-written article h4 { margin: 10px 0 4px; }
+
+/* 3.48.0 港口公告板：漂流委托 */
+.drift-board { margin: 6px 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.drift-note { margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
+.drift-board > button { width: 100%; }
