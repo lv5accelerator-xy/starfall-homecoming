@@ -3536,6 +3536,26 @@ async function run() {
       await page.setViewportSize({ width: 375, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     });
+    await scenario("v3.49 jump kit: the jump page lets one ship type ride along for cores, and the confirmation names it", { [S.KEY]: JSON.stringify(lateSave) }, async (page) => {
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      await page.locator('#navigation [data-id="jump"]').click();
+      const kit = page.locator("#jump-keep");
+      assert.ok(await kit.isVisible());
+      assert.equal(await kit.locator('[data-action="jump-keep"][aria-pressed="true"]').innerText(), "不带，从 1 艘无人机开始");
+      await kit.locator('[data-action="jump-keep"][data-id="forge"]').click();
+      assert.equal(await kit.locator('[data-action="jump-keep"][data-id="forge"]').getAttribute("aria-pressed"), "true");
+      const before = await read(page), gain = E.prestigeGain(before);
+      await page.locator('[data-action="jump"]').click();
+      assert.match(await page.locator("#dialog-body").innerText(), /跃迁行装：花 8 星核，带上 \d+ 艘轨道熔铸站/);
+      await page.locator('[data-action="confirm-jump"]').click();
+      const after = await read(page);
+      assert.equal(after.rebirths, before.rebirths + 1);
+      assert.equal(after.buildings.forge >= before.buildings.forge, true, "the whole forge fleet rode along");
+      assert.equal(after.cores, before.cores + gain - 8);
+      assert.equal(after.totalCores, before.totalCores + gain);
+      await page.locator('#navigation [data-id="jump"]').click();
+      assert.equal(await page.locator('#jump-keep [data-action="jump-keep"][aria-pressed="true"]').innerText(), "不带，从 1 艘无人机开始", "the choice is for one jump only");
+    });
     if (shard) console.log(`V3_SHARD_RESULT ${JSON.stringify({ shard: `${shard.index}/${shard.count}`, flows: checks, declared: declaredFlows })}`);
     assert.ok(checks > 0, "At least one browser flow must execute; unmatched filters are errors");
     console.log(

@@ -29,8 +29,8 @@ Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the fu
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.48.0 "Harbor Board" (港口公告板)**
-After the ending, a harbor board under the port annals posts one drift commission at a time. Each picks two conditions from existing play, never expires, and pays star cores; the next one is posted as soon as you hand it in. See the [3.48.0 notes](patch-notes/v3-3.48.0.md). The previous release, 3.47.0 "Port Annals", added a six-volume main line after the ending; see the [3.47.0 notes](patch-notes/v3-3.47.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.49.0 "Jump Kit" (跃迁行装)**
+After the ending, a jump can spend star cores to bring one whole ship type into the next run, trading cores for a faster start. See the [3.49.0 notes](patch-notes/v3-3.49.0.md). The previous release, 3.48.0 "Harbor Board", added drift commissions that never expire; see the [3.48.0 notes](patch-notes/v3-3.48.0.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

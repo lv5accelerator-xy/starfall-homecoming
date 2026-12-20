@@ -536,9 +536,18 @@
           Math.floor(4 * Math.sqrt(s.run.dust / D.PRESTIGE_DUST)),
         );
   }
-  function prestige(s) {
+  // 跃迁行装：结局以后可以花星核把一种船整队带走。只在这次跃迁生效，不存进存档。
+  function jumpKeepOffer(s, id) {
+    const b = D.BUILDINGS.find((x) => x.id === id), count = b ? s.buildings[id] || 0 : 0;
+    const cost = D.JUMP_KEEP_CORES[id] || 0, base = id === "drone" ? 1 : 0, gain = prestigeGain(s);
+    const reason = !s.epilogue.ending ? "结局以后开放" : !b || !cost ? "没有这种船" : count <= base ? "数量太少，不用带" : s.cores + gain < cost ? `还差 ${cost - s.cores - gain} 星核` : "";
+    return { id, name: b?.name || "", count, keep: count, cost, available: !reason, reason };
+  }
+  function prestige(s, options = {}) {
     const gain = prestigeGain(s);
     if (!gain || s.mission || s.result || s.atlas.active || s.expeditions.active || X.reviewBusy(s)) return false;
+    const keep = options.keep ? jumpKeepOffer(s, options.keep) : null;
+    if (keep && !keep.available) return false;
     X.recordTiming(s, "prestige");
     s.records.unshift({
       seconds: s.clock - s.run.startedClock,
@@ -552,6 +561,7 @@
     s.buildings = Object.fromEntries(
       D.BUILDINGS.map((b) => [b.id, b.id === "drone" ? 1 : 0]),
     );
+    if (keep) { s.cores = X.bounded(s.cores - keep.cost); s.buildings[keep.id] = keep.keep; }
     s.research = [];
     s.dust = 12;
     s.run = {
@@ -568,11 +578,13 @@
       s,
       `第 ${s.rebirths + 1} 航次启航，获得 ${gain} 星核。舰装、故事和星港修复保留。`,
     );
+    if (keep) X.log(s, `花 ${keep.cost} 星核带上了 ${keep.keep} 艘${keep.name}。`);
     const newly = D.CAPABILITIES.find((c) => c.run === s.rebirths);
     if (newly) X.log(s, `解锁${newly.name}：${newly.detail}`);
     return gain;
   }
   Object.assign(X, {
+    jumpKeepOffer,
     routeArchive, missionLock, missionOptions, missionFit, missionPreview, encounterCandidates,
     encounterOffer, settleEncounter, chooseEncounter, cleanEncounter, startMission, completeMission,
     moduleOffer, buildModule, claimMission, equip, validLoadout, saveLoadout, applyLoadout, loadoutPreview,

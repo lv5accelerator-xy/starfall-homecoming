@@ -91,6 +91,7 @@
     chapterGoal: X.chapterGoal,
     prestigeGain: X.prestigeGain,
     prestige: X.prestige,
+    jumpKeepOffer: X.jumpKeepOffer,
     reachable: X.reachable,
     nextGoal: X.nextGoal,
     onboarding: X.onboarding,

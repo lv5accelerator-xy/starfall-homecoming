@@ -274,4 +274,23 @@ test('v3.48 damaged drift records are dropped or clamped, never invented, and su
  for(const n of D.DRIFT_NOTES)assert.doesNotMatch(n,/她|他(?!们)/);
 });
 
+test('v3.49 jump kit: after the ending one ship type can ride into the next run for cores; the main story is untouched',()=>{
+ const early=E.createState(0);assert.equal(E.jumpKeepOffer(early,'relay').available,false);
+ assert.deepEqual(D.BUILDINGS.map(b=>D.JUMP_KEEP_CORES[b.id]),[3,5,8,12],'pricier ships cost more cores');
+ const s=shipSave('city');s.cores=0;const gain=E.prestigeGain(s),relays=s.buildings.relay,total=s.totalCores;assert.ok(gain>=12&&relays>0);
+ const o=E.jumpKeepOffer(s,'relay');assert.ok(o.available);assert.equal(o.keep,relays);assert.equal(o.cost,12);
+ assert.equal(E.prestige(s,{keep:'nope'}),false,'an unknown kit never jumps');assert.equal(s.rebirths,shipSave('city').rebirths);
+ assert.ok(E.prestige(s,{keep:'relay'}));assert.equal(s.buildings.relay,relays);assert.equal(s.buildings.forge,0);assert.equal(s.buildings.drone,1);
+ assert.equal(s.cores,gain-12);assert.equal(s.totalCores,total+gain,'the bonus counts every core earned, spent or not');assert.match(s.journal[0].text,/花 12 星核带上了/);
+ const poor=shipSave('watch');poor.cores=0;poor.run.dust=D.PRESTIGE_DUST;assert.equal(E.prestigeGain(poor),4);assert.match(E.jumpKeepOffer(poor,'forge').reason,/还差 4 星核/);assert.equal(E.prestige(poor,{keep:'forge'}),false,'not enough cores means no jump, not a silent plain jump');
+ const plain=shipSave('voyage'),b=structuredClone(plain);assert.ok(E.prestige(plain));assert.ok(E.prestige(b,{}));assert.deepEqual(plain,b,'no kit is the same jump as before');
+});
+test('v3.49 the kit saves time but costs more cores than it wins back in the first ten minutes',()=>{
+ const run=keep=>{const s=shipSave('city');s.cores=50;const c=s.cores+E.prestigeGain(s);assert.ok(E.prestige(s,keep?{keep}:{}));let first=0;
+  for(let t=1;t<=600;t++){E.advance(s,s.lastAt+1000);if(t%15===0){const b=E.affordableBest(s);if(b)E.buy(s,b.id,10);if(!s.run.routeChosen)E.chooseRoute(s,'industry');}if(!first&&E.prestigeGain(s)>0)first=t;}
+  return {first,net:s.cores+E.prestigeGain(s)-c};};
+ const none=run(null);let last=none.first;
+ for(const id of ['drone','sail','forge','relay']){const r=run(id);assert.ok(r.first<last,`${id} reaches the next jump sooner`);assert.ok(r.net<none.net,`${id} is not a free core farm`);last=r.first;}
+});
+
 console.log(`v3 quality ok: ${checks} behavioral checks`);

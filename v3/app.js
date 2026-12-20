@@ -84,6 +84,7 @@
     recentStory = null,
     portBuilt = null,
     projectBuilt = null,
+    jumpKeep = null,
     chatWith = null,
     heard = null,
     askThanks = null,
@@ -1199,7 +1200,7 @@
   }
   function jump() {
     const gain = E.prestigeGain(state);
-    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 16, 50]], `<div class="page-header"><div><h1>星核跃迁</h1><p>用这一航次的积累换星核和永久能力。舰装、故事、样本、修好的星港和远航建设都会保留。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * D.CORE_BOOST)}。这项加成按累计拿到的星核算，花掉星核修复航站或换装扮都不会让它变少。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>${wardrobeSection()}`);
+    return staged("jump-page", "jump", [["jump-console", "星核跃迁", gain > 0 ? `可得 ${number(gain)} 星核` : "积累星尘中", 42, 42, gain > 0], ["jump-history", "最近的航次", `${state.records.length} 条记录`, 16, 50]], `<div class="page-header"><div><h1>星核跃迁</h1><p>用这一航次的积累换星核和永久能力。舰装、故事、样本、修好的星港和远航建设都会保留。</p></div></div>${stageMode ? "" : V.media("jump",state,{eager:true})}<div class="jump-layout" id="jump-console" tabindex="-1"><div><div class="jump-number">${gain || 4} <small>星核${gain ? "可获得" : "起"}</small></div><p>本航次收集 <strong data-run-dust>${number(state.run.dust)}</strong> / ${number(D.PRESTIGE_DUST)} 星尘</p><div class="progress" role="progressbar" aria-label="跃迁进度" aria-valuemin="0" aria-valuemax="100" data-jump-progress><span></span></div><p>星核带来的全舰队产量：×${number(1 + Math.sqrt(state.totalCores) * D.CORE_BOOST)}。这项加成按累计拿到的星核算，花掉星核修复航站或换装扮都不会让它变少。</p><p><small>新航次从 1 艘无人机与 12 星尘开始。临时设施与研究需要重新建设。</small></p>${state.mission || state.result || state.atlas.active || state.expeditions.active || state.continuation.reviews.active ? '<p class="save-warning">请先等待探索或调查归航，并处理报告。</p>' : ""}<button class="primary" ${action("jump")} ${gain && !state.mission && !state.result && !state.atlas.active && !state.expeditions.active ? "" : "disabled"}>${gain ? "开启下一航次" : "尚在积累能量"}</button></div><div><h2>每次都能解锁新工作</h2>${D.CAPABILITIES.map((c) => `<div class="capability-row ${E.capability(state, c.id) ? "unlocked" : ""}"><span>${E.capability(state, c.id) ? "已解锁" : `第 ${c.run} 次跃迁`}</span><div><h3>${c.name}</h3><p>${c.detail}</p></div></div>`).join("")}</div></div><section id="jump-history" tabindex="-1"><h2>最近的航次</h2>${state.records.map((r, i) => `<div class="history-row"><span>${D.ROUTES.find((route) => route.id === r.route).name}</span><span>${duration(r.seconds)}</span><span>+${number(r.gain)} 星核</span></div>`).join("") || '<p class="empty">第一条航线正在由你写下。</p>'}</section>${jumpKeepSection()}${wardrobeSection()}`);
   }
   function updateNumbers() {
     $("#dust-value").textContent = number(state.dust);
@@ -1423,6 +1424,13 @@
     if (slot === "palette") return `<span class="wardrobe-swatch" data-palette-swatch="${id}" aria-hidden="true"><i></i><i></i><i></i></span>`;
     if (slot === "look") return `<span class="wardrobe-drone" data-look="${id}" aria-hidden="true">${window.SalvageHelper?.drone || ""}</span>`;
     return `<span class="wardrobe-emblem" aria-hidden="true"><svg viewBox="0 0 40 40">${EMBLEMS[id] || ""}</svg></span>`;
+  }
+  // 跃迁行装：结局以后，这次跃迁可以花星核把一种船整队带走。选择只在这次跃迁有效。
+  function jumpKeepSection() {
+    if (!state.epilogue.ending) return "";
+    const offers = D.BUILDINGS.map((b) => E.jumpKeepOffer(state, b.id));
+    if (jumpKeep && !offers.find((o) => o.id === jumpKeep)?.available) jumpKeep = null;
+    return `<section class="jump-keep" id="jump-keep" tabindex="-1" aria-label="跃迁行装"><h2>跃迁行装</h2><p>这次跃迁可以花星核，把一种船整队带进下一航次，开局更快。越贵的船省下的时间越多。只管这一次，下次跃迁再选。</p><div class="jump-keep-options"><button class="outline" ${action("jump-keep", "")} aria-pressed="${!jumpKeep}">不带，从 1 艘无人机开始</button>${offers.map((o) => `<button class="outline" ${action("jump-keep", o.id)} aria-pressed="${jumpKeep === o.id}" ${o.available ? "" : "disabled"}><strong>带上 ${number(o.count)} 艘${escape(o.name)}</strong><small>${o.available ? `${o.cost} 星核` : escape(o.reason)}</small></button>`).join("")}</div></section>`;
   }
   function wardrobeSection() {
     const w = E.wardrobe(state);
@@ -1985,11 +1993,16 @@
     } else if (kind === "jump") {
       openDialog(
         "开启下一航次？",
-        `<p>获得 ${E.prestigeGain(state)} 星核，并解锁${D.CAPABILITIES.find((c) => c.run === state.rebirths + 1)?.name || "新航次"}。</p><p>临时设施、研究和本轮星尘重置。舰装、故事、样本、星核、星港修复与远航建设保留，新航次携带 1 艘无人机与 12 星尘。</p><div class="dialog-actions"><button ${action("cancel")}>继续这一航次</button><button class="primary" ${action("confirm-jump")}>启航</button></div>`,
+        `<p>获得 ${E.prestigeGain(state)} 星核，并解锁${D.CAPABILITIES.find((c) => c.run === state.rebirths + 1)?.name || "新航次"}。</p><p>临时设施、研究和本轮星尘重置。舰装、故事、样本、星核、星港修复与远航建设保留，新航次携带 1 艘无人机与 12 星尘。</p>${(o => o?.available ? `<p>跃迁行装：花 ${o.cost} 星核，带上 ${number(o.count)} 艘${escape(o.name)}。</p>` : "")(jumpKeep && E.jumpKeepOffer(state, jumpKeep))}<div class="dialog-actions"><button ${action("cancel")}>继续这一航次</button><button class="primary" ${action("confirm-jump")}>启航</button></div>`,
       );
       return;
+    } else if (kind === "jump-keep") {
+      jumpKeep = id || null;
+      signature = "";
     } else if (kind === "confirm-jump") {
-      if (E.prestige(state)) {
+      const keep = jumpKeep && E.jumpKeepOffer(state, jumpKeep)?.available ? jumpKeep : null;
+      if (E.prestige(state, keep ? { keep } : {})) {
+        jumpKeep = null;
         recentStory = null;
         closeDialog();
         page = "fleet";
