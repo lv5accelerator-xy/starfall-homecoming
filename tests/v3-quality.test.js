@@ -244,7 +244,34 @@ test('v3.47 annal progress counts real play only; damaged or out-of-order record
 test('v3.47 a claimable volume shows in the action center and the home rail renders the annals card',()=>{
  const s=shipSave('voyage');const row=E.actionCenter(s).ready.find(x=>x.key==='annals');assert.equal(row?.command,'annals-claim');assert.equal(row.id,'lamp');assert.equal(row.focus,'port-annals');
  E.claimAnnal(s,'lamp');E.claimAnnal(s,'stay');assert.equal(E.actionCenter(s).ready.some(x=>x.key==='annals'),false,'nothing to write until the next volume is earned');
- const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/\$\{annalsCard\(\)\}<div class="journal">/);assert.match(app,/kind === "annals-claim"/);
+ const app=require('fs').readFileSync(require('path').join(__dirname,'../v3/app.js'),'utf8');assert.match(app,/\$\{annalsCard\(\)\}\$\{driftCard\(\)\}<div class="journal">/);assert.match(app,/kind === "annals-claim"/);
+});
+
+test('v3.48 the harbor board hangs one drift commission after the ending; progress counts from when it was posted',()=>{
+ assert.equal(E.drift(E.createState(0)),null);
+ const s=shipSave('city');assert.equal(Object.hasOwn(s.continuation,'drift'),false,'older saves gain no field on load');assert.equal(E.drift(s),null);
+ E.advance(s,s.lastAt+2000);const d=E.drift(s);assert.equal(d.serial,1);assert.equal(d.goals.length,2);assert.notEqual(d.goals[0].kind,d.goals[1].kind);
+ assert.ok(d.goals.every(g=>g.value===0||g.kind==='dust'),'old progress never counts');assert.ok(D.DRIFT_NOTES.includes(d.note));
+ const again=shipSave('city');E.advance(again,again.lastAt+2000);assert.deepEqual(again.continuation.drift,s.continuation.drift,'the same serial always draws the same commission');
+ E.advance(s,s.lastAt+30*86400*1000);assert.equal(E.drift(s).serial,1,'a commission never expires or rotates by itself');
+});
+test('v3.48 a finished commission pays its cores once, leaves totalCores alone and posts the next one',()=>{
+ const s=shipSave('watch');E.advance(s,s.lastAt+2000);
+ s.continuation.drift.goals=[{kind:'deliveries',start:0,target:1},{kind:'dust',start:0,target:1}];const ready=E.drift(s);assert.ok(ready.ready);
+ assert.equal(E.actionCenter(s).ready.find(x=>x.key==='drift')?.command,'drift-claim');
+ const cores=s.cores,total=s.totalCores;assert.equal(E.claimDrift(s,ready.serial+1),false);assert.ok(E.claimDrift(s,ready.serial));assert.equal(E.claimDrift(s,ready.serial),false,'once only');
+ assert.equal(s.cores,cores+ready.cores);assert.equal(s.totalCores,total);assert.match(s.journal[0].text,/漂流委托第 1 份完成/);
+ const next=E.drift(s);assert.equal(next.serial,2);assert.equal(next.done,1);assert.ok(next.goals.every(g=>g.value===0||g.kind==='dust'),'the next one starts from now');
+ assert.equal(E.actionCenter(s).ready.some(x=>x.key==='drift'),false);
+});
+test('v3.48 damaged drift records are dropped or clamped, never invented, and survive a reload unchanged',()=>{
+ const s=shipSave('voyage');E.advance(s,s.lastAt+2000);const good=structuredClone(s.continuation.drift);
+ assert.deepEqual(S.inspect(JSON.stringify(s),s.lastAt).state.continuation.drift,good);
+ for(const bad of [null,'x',{...good,goals:[]},{...good,cores:9},{...good,serial:0},{...good,note:99},{...good,goals:[{kind:'nope',start:0,target:1}]},{...good,goals:[good.goals[0],good.goals[0]]}]){
+  const t=structuredClone(s);t.continuation.drift=bad;assert.equal(Object.hasOwn(E.sanitize(t,t.lastAt).continuation,'drift'),false,JSON.stringify(bad));}
+ const t=structuredClone(s);t.continuation.drift.goals[0].start=1e30;const c=E.sanitize(t,t.lastAt).continuation.drift;assert.ok(c.goals[0].start<=1e30&&E.drift({...t,continuation:{...t.continuation,drift:c}}).goals[0].value>=0);
+ const pre=E.createState(0);pre.continuation.drift=good;assert.equal(Object.hasOwn(E.sanitize(pre,0).continuation,'drift'),false);
+ for(const n of D.DRIFT_NOTES)assert.doesNotMatch(n,/她|他(?!们)/);
 });
 
 console.log(`v3 quality ok: ${checks} behavioral checks`);

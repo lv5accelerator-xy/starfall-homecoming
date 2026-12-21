@@ -531,6 +531,67 @@
     X.log(s, `星港年表写下第 ${a.claimable.index + 1} 卷「${a.claimable.title}」，收到 ${a.claimable.cores} 星核。`);
     return true;
   }
+  // 漂流委托。进度 = 现在的累计数 − 挂出时记下的起点，所以离线和跃迁都照算，也不会倒退。
+  function driftCount(s, kind) {
+    const m = s.management;
+    return kind === "deliveries" ? m.stats.deliveries
+      : kind === "projects" ? Object.values(m.projects).reduce((a, b) => a + b, 0)
+      : kind === "visits" ? s.continuation.regulars?.visits || 0
+      : kind === "voyages" ? D.VOYAGES.reduce((n, v) => n + (s.expeditions.completed[v.id] || 0), 0)
+      : kind === "dust" ? s.lifetimeDust
+      : 0;
+  }
+  function driftKinds(s) {
+    const built = Object.values(s.management.projects).reduce((a, b) => a + b, 0);
+    return Object.keys(D.DRIFT_KINDS).filter((k) => k !== "projects" || built < D.HARBOR_PROJECTS.length * 3)
+      .filter((k) => k !== "visits" || Boolean(harborRegulars(s)))
+      .filter((k) => k !== "voyages" || D.VOYAGES.some((v) => s.expeditions.completed[v.id]));
+  }
+  // 同一个编号总是抽出同一份委托，不动存档里的随机数。
+  function driftRoll(serial, n) { let x = (serial * 2654435761 + n * 40503) >>> 0; x ^= x >>> 15; x = Math.imul(x, 2246822519) >>> 0; x ^= x >>> 13; return x >>> 0; }
+  function makeDrift(s, serial) {
+    const pool = driftKinds(s), picks = [];
+    for (let n = 0; picks.length < 2 && pool.length; n++) picks.push(pool.splice(driftRoll(serial, n) % pool.length, 1)[0]);
+    const goals = picks.map((kind, i) => {
+      const k = D.DRIFT_KINDS[kind], span = k.max - k.min + 1, step = k.min + (driftRoll(serial, 10 + i) % span);
+      const target = kind === "dust" ? Math.max(1, Math.round(X.productionRate(s) * step * 60)) : step;
+      return { kind, start: driftCount(s, kind), target };
+    });
+    return { serial, note: driftRoll(serial, 99) % D.DRIFT_NOTES.length, goals, cores: Math.max(...picks.map((k) => D.DRIFT_KINDS[k].cores)), done: 0 };
+  }
+  function updateDrift(s) {
+    if (!s.epilogue.ending || s.continuation.drift) return;
+    s.continuation.drift = makeDrift(s, 1);
+  }
+  function cleanDrift(raw, s) {
+    if (!raw || typeof raw !== "object" || !Array.isArray(raw.goals) || !raw.goals.length || raw.goals.length > 2) return null;
+    const serial = Math.floor(Number(raw.serial)), done = Math.floor(Number(raw.done)), cores = Math.floor(Number(raw.cores)), note = Math.floor(Number(raw.note));
+    if (!(serial >= 1) || !(done >= 0) || !(cores >= 1 && cores <= 2) || !(note >= 0 && note < D.DRIFT_NOTES.length)) return null;
+    const goals = [];
+    for (const g of raw.goals) {
+      if (!D.DRIFT_KINDS[g?.kind] || goals.some((x) => x.kind === g.kind)) return null;
+      const target = Number(g.target), start = Number(g.start);
+      if (!Number.isFinite(target) || target < 1 || !Number.isFinite(start) || start < 0) return null;
+      goals.push({ kind: g.kind, start: Math.min(start, driftCount(s, g.kind)), target: g.kind === "dust" ? Math.ceil(target) : Math.min(10, Math.floor(target)) });
+    }
+    return { serial, note, goals, cores, done };
+  }
+  function drift(s) {
+    const d = s.epilogue.ending && s.continuation.drift;
+    if (!d) return null;
+    const goals = d.goals.map((g) => { const value = Math.floor(Math.max(0, Math.min(g.target, driftCount(s, g.kind) - g.start))); return { kind: g.kind, value, target: g.target, done: value >= g.target, ...X.clone(D.DRIFT_KINDS[g.kind]) }; });
+    return { serial: d.serial, note: D.DRIFT_NOTES[d.note], goals, cores: d.cores, done: d.done, ready: goals.every((g) => g.done) };
+  }
+  function claimDrift(s, serial) {
+    const d = drift(s);
+    if (!d?.ready || d.serial !== serial) return false;
+    s.cores = X.bounded(s.cores + d.cores);
+    X.log(s, `漂流委托第 ${d.serial} 份完成，收到 ${d.cores} 星核。公告板上挂出了下一份。`);
+    const next = makeDrift(s, d.serial + 1);
+    next.done = d.done + 1;
+    s.continuation.drift = next;
+    return true;
+  }
   function wardrobeItem(id) {
     for (const g of D.WARDROBE) { const item = g.items.find((i) => i.id === id); if (item) return { ...item, slot: g.slot }; }
     return null;
@@ -598,6 +659,7 @@
     portFacilities, portChatter, residentAsk, residentTrust, trustLamp, acceptAsk, claimAsk, dropAsk,
     cleanAsks, portActivity,
     wardrobeOpen, cleanWardrobe, wardrobeLook, wardrobe, buyCosmetic, wearCosmetic,
+    updateDrift, cleanDrift, drift, claimDrift,
     annalCount, cleanAnnals, annals, claimAnnal,
   });
 });

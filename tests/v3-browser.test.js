@@ -3510,6 +3510,32 @@ async function run() {
       await page.setViewportSize({ width: 375, height: 900 });
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     });
+    const driftSave = (() => {
+      const d = structuredClone(lateSave);
+      E.advance(d, d.lastAt + 2000);
+      d.continuation.drift.goals = [{ kind: "deliveries", start: 0, target: 1 }, { kind: "dust", start: 0, target: 1 }];
+      d.lastAt = TIME;
+      return d;
+    })();
+    await scenario("v3.48 harbor board: a finished drift commission is handed in from the home rail once, and the next one is posted", { [S.KEY]: JSON.stringify(driftSave) }, async (page) => {
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      const board = page.locator("#drift-board");
+      assert.ok(await board.isVisible());
+      assert.match(await board.locator("h2").innerText(), /漂流委托第 1 份/);
+      const before = await read(page);
+      await board.locator('[data-action="drift-claim"]').click();
+      const after = await read(page);
+      assert.equal(after.cores, before.cores + before.continuation.drift.cores);
+      assert.equal(after.totalCores, before.totalCores);
+      assert.equal(after.continuation.drift.serial, 2);
+      assert.match(await board.locator("h2").innerText(), /漂流委托第 2 份/);
+      assert.equal(await board.locator('[data-action="drift-claim"]').count(), 0, "the new one starts from zero");
+      await page.reload();
+      await page.locator("#next-goal-title").waitFor();
+      assert.equal((await read(page)).cores, after.cores, "reloading never pays twice");
+      await page.setViewportSize({ width: 375, height: 900 });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    });
     if (shard) console.log(`V3_SHARD_RESULT ${JSON.stringify({ shard: `${shard.index}/${shard.count}`, flows: checks, declared: declaredFlows })}`);
     assert.ok(checks > 0, "At least one browser flow must execute; unmatched filters are errors");
     console.log(
