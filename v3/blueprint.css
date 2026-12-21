@@ -803,3 +803,11 @@ dialog[data-presentation="letter"] h3 + p { font-size: 1.08em; color: var(--bp-p
 .drift-board { margin: 6px 0; padding-top: 16px; border-top: 1px solid var(--line); }
 .drift-note { margin: 6px 0 10px; font-size: 13px; color: var(--muted); }
 .drift-board > button { width: 100%; }
+
+/* 3.49.0 跃迁行装 */
+.jump-keep { margin: 24px 0; }
+.jump-keep-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.jump-keep-options button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.jump-keep > p { text-align: left; }
+.jump-keep-options button[aria-pressed="true"] { border-color: var(--teal) !important; color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, transparent) !important; }
+.jump-keep-options small { color: var(--muted); }

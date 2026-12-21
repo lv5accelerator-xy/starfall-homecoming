@@ -5,9 +5,10 @@
 ## 现在
 
 - 更新：2026-12-17
-- 主入口：v3《星骸归航》`3.48.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
+- 主入口：v3《星骸归航》`3.49.0`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
 - 云功能：v3 只有云存档。v3 读取旧云存档仍用 Firestore 的旧集合，规则里这部分要保留。
 - 进行中：结局后第三段「常客船」（3.42.0），会一直持续。数据在 `v3/data.js` 的 `REGULARS`，记录存 `continuation.regulars`，五道潮都过去才创建。前面两段：「来港的船」（`HARBOR_SHIPS`，`continuation.ships`）和「潮汐回来了」（`TIDES`，`continuation.tides`）。小助手小拾（3.40.0，3.43.0 跟上结局后的船、潮汐和常客）：逻辑在 `v3/helper.js`，台词在 `v3/data.js` 的 `HELPER`，记录存本机 `stellarOutpostIdle_v3_helper`，不进存档；加新时刻时不用担心老玩家被补话，`known` 会把早已走过的时刻直接记为说过。真人试玩先暂停（2026-12-16 仓库所有者决定）；反馈表（`feedback`）和一键评分（`quickFeedback`）仍在线上。
+- 跃迁行装（3.49.0）：`v3/data.js` 的 `JUMP_KEEP_CORES`，`v3/engine-missions.js` 的 `jumpKeepOffer` 和 `prestige(s, { keep })`。选择只在页面变量 `jumpKeep` 里，不进存档。改价格时跑 v3-quality 的 v3.49 平衡测试：每种船都要更快开局，但都不能净赚星核。
 - 港口公告板（3.48.0）：结局后的漂流委托，数据在 `v3/data.js` 的 `DRIFT_KINDS`、`DRIFT_NOTES`，规则在 `v3/engine-port.js`（`updateDrift`、`drift`、`claimDrift`），存 `continuation.drift`。进度是现在的累计数减挂出时的起点；抽签只用委托编号，不动 `s.rng`。加新条件就在 `DRIFT_KINDS` 加一项，并在 `driftCount`、`driftKinds` 里接上。
 - 星港年表（3.47.0）：结局后的主线，数据在 `v3/data.js` 的 `ANNALS` 和 `ANNAL_GOALS`，规则在 `v3/engine-port.js`（`annals`、`claimAnnal`），只存 `continuation.annals.claimed`。进度全部现算自已有累计数（`annalCount`），奖励只加 `cores`。以后加新的后期玩法，可以在 `ANNAL_GOALS` 加一种条件、在 `ANNALS` 末尾加卷。首页卡片是 `annalsCard()`，在下一个目标下面。
 - 后期收拢（3.46.0）：结局后首页的街区、值班记录和纪念陈列收在 `homeMore()` 的「星港近况」里；居民页的来港的船、潮汐和回响做完后用 `.done-fold` 收成一行。新加后期系统时，做完的状态也照这个办法收起，目标说明写「做完能得到什么」，条款数字留在面板里。

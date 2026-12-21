@@ -195,19 +195,21 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.48.0",
+    GAME_VERSION: "3.49.0",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.48.0",
-      title: "港口公告板",
+      version: "3.49.0",
+      title: "跃迁行装",
       items: Object.freeze([
-        "结局以后，首页星港年表下面多了港口公告板，一次挂一份漂流委托。",
-        "每份委托从交付需求、建成工程、接待常客、完成长期远航、攒下星尘里抽两种，从挂出那一刻起算进度。",
-        "委托没有期限，离线也照常算；交上能收到 1 到 2 星核，下一份马上挂出来。",
-        "星核只加到可花的那部分，不改变全舰队产量加成。",
+        "结局以后，跃迁页多了「跃迁行装」：这次跃迁可以花星核，把一种船整队带进下一航次。",
+        "四种船价格不同：拾荒无人机 3、光帆采集器 5、轨道熔铸站 8、深空中继环 12 星核。越贵的船开局越快。",
+        "选择只管这一次跃迁，确认跃迁的对话框里会写清花多少、带上多少。",
+        "花掉的星核不影响全舰队产量加成；带船能省时间，但花的星核比开局几分钟多赚的要多。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
+    // 跃迁行装：结局以后，跃迁时花星核把一种船整队带到下一航次。越贵的船越省时间，也越费星核。
+    JUMP_KEEP_CORES: { drone: 3, sail: 5, forge: 8, relay: 12 },
     // 每份累计星核带来的全舰队产量：×(1 + √累计星核 × CORE_BOOST)。花掉星核不影响累计。
     CORE_BOOST: 0.4,
     OFFLINE_SECONDS: 8 * 3600,
