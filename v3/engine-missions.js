@@ -536,12 +536,13 @@
           Math.floor(4 * Math.sqrt(s.run.dust / D.PRESTIGE_DUST)),
         );
   }
-  // 跃迁行装：结局以后可以花星核把一种船整队带走。只在这次跃迁生效，不存进存档。
+  // 跃迁行装：结局以后可以花星核把一种船带走（中继环有数量上限）。只在这次跃迁生效，不存进存档。
   function jumpKeepOffer(s, id) {
     const b = D.BUILDINGS.find((x) => x.id === id), count = b ? s.buildings[id] || 0 : 0;
-    const cost = D.JUMP_KEEP_CORES[id] || 0, base = id === "drone" ? 1 : 0, gain = prestigeGain(s);
+    const scale = D.JUMP_KEEP_SCALE[id], keep = scale ? Math.min(count, scale.max) : count;
+    const cost = (D.JUMP_KEEP_CORES[id] || 0) + (scale ? Math.floor(Math.max(0, keep - scale.free) / scale.per) : 0), base = id === "drone" ? 1 : 0, gain = prestigeGain(s);
     const reason = !s.epilogue.ending ? "结局以后开放" : !b || !cost ? "没有这种船" : count <= base ? "数量太少，不用带" : s.cores + gain < cost ? `还差 ${cost - s.cores - gain} 星核` : "";
-    return { id, name: b?.name || "", count, keep: count, cost, available: !reason, reason };
+    return { id, name: b?.name || "", count, keep, cost, available: !reason, reason };
   }
   function prestige(s, options = {}) {
     const gain = prestigeGain(s);
