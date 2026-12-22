@@ -6,7 +6,7 @@
 
 - 更新：2026-12-22
 - 主入口：v3《星骸归航》`3.49.1`。网站根地址和旧的 `/v2.html` 都转到 `/v3/`；旧版 v2.3.0 已退役，源代码已移出仓库，旧存档在 v3 设置里继承（本机和云端）。
-- 本次交接（3.49.1 中继环行装调价）：分支 `claude/gracious-thompson-jwts57`，草稿 PR 待仓库所有者审核。全量 `node scripts/check.cjs` 通过（127 个浏览器流程，0 失败）；本地没跑 WebKit，由 PR 的 CI 跑。下一步：审核合并；熔铸站在极大船队（约 100 艘、累计 1000 星核以上）的长航次里也会略微净赚，要不要同样加价待定。
+- 本次交接：3.49.1 中继环行装调价已合并（PR 107）。首次部署被 WebKit 里“按 Esc 后焦点回到设置按钮”的测试竞态挡下，分支 `claude/gracious-thompson-jwts57` 的草稿 PR 修测试（只改测试，等焦点回来再断言）；`--quick` 和 v3-visual 通过，本地没有 WebKit，由 CI 跑。下一步：审核合并；熔铸站在极大船队（约 100 艘、累计 1000 星核以上）的长航次里也会略微净赚，要不要同样加价待定。
 - 云功能：v3 只有云存档。v3 读取旧云存档仍用 Firestore 的旧集合，规则里这部分要保留。
 - 进行中：结局后第三段「常客船」（3.42.0），会一直持续。数据在 `v3/data.js` 的 `REGULARS`，记录存 `continuation.regulars`，五道潮都过去才创建。前面两段：「来港的船」（`HARBOR_SHIPS`，`continuation.ships`）和「潮汐回来了」（`TIDES`，`continuation.tides`）。小助手小拾（3.40.0，3.43.0 跟上结局后的船、潮汐和常客）：逻辑在 `v3/helper.js`，台词在 `v3/data.js` 的 `HELPER`，记录存本机 `stellarOutpostIdle_v3_helper`，不进存档；加新时刻时不用担心老玩家被补话，`known` 会把早已走过的时刻直接记为说过。真人试玩先暂停（2026-12-16 仓库所有者决定）；反馈表（`feedback`）和一键评分（`quickFeedback`）仍在线上。
 - 跃迁行装（3.49.0，3.49.1 中继环调价）：`v3/data.js` 的 `JUMP_KEEP_CORES` 和 `JUMP_KEEP_SCALE`（中继环按数量加价，最多带 80 艘），`v3/engine-missions.js` 的 `jumpKeepOffer` 和 `prestige(s, { keep })`。选择只在页面变量 `jumpKeep` 里，不进存档。改价格时跑 v3-quality 的 v3.49 和 v3.49.1 平衡测试：每种船都要更快开局，但都不能净赚星核。
