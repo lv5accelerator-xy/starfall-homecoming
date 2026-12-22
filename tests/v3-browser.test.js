@@ -3544,14 +3544,15 @@ async function run() {
       assert.equal(await kit.locator('[data-action="jump-keep"][aria-pressed="true"]').innerText(), "不带，从 1 艘无人机开始");
       await kit.locator('[data-action="jump-keep"][data-id="forge"]').click();
       assert.equal(await kit.locator('[data-action="jump-keep"][data-id="forge"]').getAttribute("aria-pressed"), "true");
-      const before = await read(page), gain = E.prestigeGain(before);
+      const before = await read(page), gain = E.prestigeGain(before), cost = E.jumpKeepOffer(before, "forge").cost;
+      assert.equal(cost, 8 + Math.floor(Math.max(0, before.buildings.forge - 40) / 10));
       await page.locator('[data-action="jump"]').click();
-      assert.match(await page.locator("#dialog-body").innerText(), /跃迁行装：花 8 星核，带上 \d+ 艘轨道熔铸站/);
+      assert.match(await page.locator("#dialog-body").innerText(), new RegExp(`跃迁行装：花 ${cost} 星核，带上 ${before.buildings.forge} 艘轨道熔铸站`));
       await page.locator('[data-action="confirm-jump"]').click();
       const after = await read(page);
       assert.equal(after.rebirths, before.rebirths + 1);
       assert.equal(after.buildings.forge >= before.buildings.forge, true, "the whole forge fleet rode along");
-      assert.equal(after.cores, before.cores + gain - 8);
+      assert.equal(after.cores, before.cores + gain - cost);
       assert.equal(after.totalCores, before.totalCores + gain);
       await page.locator('#navigation [data-id="jump"]').click();
       assert.equal(await page.locator('#jump-keep [data-action="jump-keep"][aria-pressed="true"]').innerText(), "不带，从 1 艘无人机开始", "the choice is for one jump only");
