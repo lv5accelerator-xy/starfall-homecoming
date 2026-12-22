@@ -28,8 +28,8 @@ Pick up hope among the ruins of the stars, and rebuild a home over a long voyage
 
 ## Current version
 
-**v3 "Scavenger Route" (拾荒航线) 3.49.1 "Relay Kit Repricing" (中继环行装调价)**
-In the jump kit, the price of bringing deep-space relays now rises with their number, with at most 80 per jump, so the kit can no longer earn cores. See the [3.49.1 notes](patch-notes/v3-3.49.1.md). The previous release, 3.49.0 "Jump Kit", let a jump after the ending spend star cores to bring one ship type along; see the [3.49.0 notes](patch-notes/v3-3.49.0.md).
+**v3 "Scavenger Route" (拾荒航线) 3.49.2 "Forge Kit Repricing" (熔铸站行装调价)**
+In the jump kit, the price of bringing orbital forges now also rises with their number, with at most 100 per jump, so the kit can no longer earn cores. See the [3.49.2 notes](patch-notes/v3-3.49.2.md). The previous release, 3.49.1 "Relay Kit Repricing", did the same for deep-space relays; see the [3.49.1 notes](patch-notes/v3-3.49.1.md).
 
 v3 is the only game entry: the site root and the old `v2.html` both lead to v3. The source of the old **v2.3.0 "Promise of Homecoming" (归航之约)** has been removed from the repository; it can still be downloaded from the history archive on GitHub Releases.
 

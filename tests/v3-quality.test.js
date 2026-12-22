@@ -282,7 +282,7 @@ test('v3.49 jump kit: after the ending one ship type can ride into the next run 
  assert.equal(E.prestige(s,{keep:'nope'}),false,'an unknown kit never jumps');assert.equal(s.rebirths,shipSave('city').rebirths);
  assert.ok(E.prestige(s,{keep:'relay'}));assert.equal(s.buildings.relay,relays);assert.equal(s.buildings.forge,0);assert.equal(s.buildings.drone,1);
  assert.equal(s.cores,gain-12);assert.equal(s.totalCores,total+gain,'the bonus counts every core earned, spent or not');assert.match(s.journal[0].text,/花 12 星核带上了/);
- const poor=shipSave('watch');poor.cores=0;poor.run.dust=D.PRESTIGE_DUST;assert.equal(E.prestigeGain(poor),4);assert.match(E.jumpKeepOffer(poor,'forge').reason,/还差 4 星核/);assert.equal(E.prestige(poor,{keep:'forge'}),false,'not enough cores means no jump, not a silent plain jump');
+ const poor=shipSave('watch');poor.cores=0;poor.buildings.forge=40;poor.run.dust=D.PRESTIGE_DUST;assert.equal(E.prestigeGain(poor),4);assert.match(E.jumpKeepOffer(poor,'forge').reason,/还差 4 星核/);assert.equal(E.prestige(poor,{keep:'forge'}),false,'not enough cores means no jump, not a silent plain jump');
  const plain=shipSave('voyage'),b=structuredClone(plain);assert.ok(E.prestige(plain));assert.ok(E.prestige(b,{}));assert.deepEqual(plain,b,'no kit is the same jump as before');
 });
 test('v3.49 the kit saves time but costs more cores than it wins back in the first ten minutes',()=>{
@@ -296,7 +296,7 @@ test('v3.49 the kit saves time but costs more cores than it wins back in the fir
 test('v3.49.1 relay kit: the price grows with the fleet and stops at the cap, other ships keep a flat price',()=>{
  const s=shipSave('city');s.cores=100;const at=(id,n)=>{s.buildings[id]=n;const o=E.jumpKeepOffer(s,id);return [o.keep,o.cost];};
  for(const [n,keep,cost] of [[1,1,12],[40,40,12],[41,41,12],[42,42,13],[50,50,17],[80,80,32],[81,80,32],[10000,80,32]])assert.deepEqual(at('relay',n),[keep,cost],`${n} relays`);
- for(const [id,cost] of [['drone',3],['sail',5],['forge',8]])assert.deepEqual(at(id,120),[120,cost],id);
+ for(const [id,cost] of [['drone',3],['sail',5]])assert.deepEqual(at(id,120),[120,cost],id);
  s.buildings.relay=100;const gain=E.prestigeGain(s);assert.ok(E.prestige(s,{keep:'relay'}));assert.equal(s.buildings.relay,80);assert.equal(s.cores,100+gain-32);assert.match(s.journal[0].text,/花 32 星核带上了 80 艘/);
  const poor=shipSave('city');poor.cores=0;poor.run.dust=D.PRESTIGE_DUST;poor.buildings.relay=80;assert.match(E.jumpKeepOffer(poor,'relay').reason,/还差 28 星核/);assert.equal(E.prestige(poor,{keep:'relay'}),false);
 });
@@ -305,6 +305,18 @@ test('v3.49.1 a large relay fleet never wins back its price, for any run length 
   const step=seconds>600?30:10;for(let t=step;t<=seconds;t+=step){E.advance(s,s.lastAt+step*1000);for(const r of D.RESEARCH)E.research(s,r.id);for(let i=0;i<20;i++){const b=E.affordableBest(s);if(!b||!E.buy(s,b.id,10)&&!E.buy(s,b.id,1))break;}}
   return s.cores+E.prestigeGain(s)-c;};
  for(const total of [28,1000,5000])for(const seconds of [60,600,3600]){const none=run(total,41,seconds,null);for(const relays of [41,50,60,70,80,120]){const net=run(total,relays,seconds,'relay');assert.ok(net<none,`${relays} relays, ${total} cores, ${seconds} s: ${net} < ${none}`);}}
+});
+
+test('v3.49.2 forge kit: the price grows by one core per ten ships past forty and stops at a hundred',()=>{
+ const s=shipSave('city');s.cores=100;const at=n=>{s.buildings.forge=n;const o=E.jumpKeepOffer(s,'forge');return [o.keep,o.cost];};
+ for(const [n,keep,cost] of [[1,1,8],[40,40,8],[49,49,8],[50,50,9],[99,99,13],[100,100,14],[101,100,14],[10000,100,14]])assert.deepEqual(at(n),[keep,cost],`${n} forges`);
+ s.buildings.forge=120;const gain=E.prestigeGain(s);assert.ok(E.prestige(s,{keep:'forge'}));assert.equal(s.buildings.forge,100);assert.equal(s.cores,100+gain-14);
+});
+test('v3.49.2 a large forge fleet never wins back its price, for any run length or core total',()=>{
+ const run=(total,forges,seconds,keep)=>{const s=shipSave('city');s.cores=100;s.totalCores=total;s.run.dust=D.PRESTIGE_DUST;s.buildings.forge=forges;const c=s.cores+E.prestigeGain(s);assert.ok(E.prestige(s,keep?{keep}:{}));E.chooseRoute(s,'industry');
+  const step=seconds>3600?60:seconds>600?30:10;for(let t=step;t<=seconds;t+=step){E.advance(s,s.lastAt+step*1000);for(const r of D.RESEARCH)E.research(s,r.id);for(let i=0;i<20;i++){const b=E.affordableBest(s);if(!b||!E.buy(s,b.id,10)&&!E.buy(s,b.id,1))break;}}
+  return s.cores+E.prestigeGain(s)-c;};
+ for(const total of [28,1000,5000])for(const seconds of [60,600,1800,28800]){const none=run(total,50,seconds,null);for(const forges of [50,80,100,140]){const net=run(total,forges,seconds,'forge');assert.ok(net<none,`${forges} forges, ${total} cores, ${seconds} s: ${net} < ${none}`);}}
 });
 
 console.log(`v3 quality ok: ${checks} behavioral checks`);

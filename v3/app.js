@@ -1436,7 +1436,7 @@
     if (!state.epilogue.ending) return "";
     const offers = D.BUILDINGS.map((b) => E.jumpKeepOffer(state, b.id));
     if (jumpKeep && !offers.find((o) => o.id === jumpKeep)?.available) jumpKeep = null;
-    return `<section class="jump-keep" id="jump-keep" tabindex="-1" aria-label="跃迁行装"><h2>跃迁行装</h2><p>这次跃迁可以花星核，把一种船带进下一航次，开局更快。越贵的船省下的时间越多。深空中继环超过 ${D.JUMP_KEEP_SCALE.relay.free} 艘后，每多 ${D.JUMP_KEEP_SCALE.relay.per} 艘加 1 星核，最多带 ${D.JUMP_KEEP_SCALE.relay.max} 艘。只管这一次，下次跃迁再选。</p><div class="jump-keep-options"><button class="outline" ${action("jump-keep", "")} aria-pressed="${!jumpKeep}">不带，从 1 艘无人机开始</button>${offers.map((o) => `<button class="outline" ${action("jump-keep", o.id)} aria-pressed="${jumpKeep === o.id}" ${o.available ? "" : "disabled"}><strong>带上 ${number(o.keep)} 艘${escape(o.name)}</strong><small>${o.available ? `${o.cost} 星核` : escape(o.reason)}</small></button>`).join("")}</div></section>`;
+    return `<section class="jump-keep" id="jump-keep" tabindex="-1" aria-label="跃迁行装"><h2>跃迁行装</h2><p>这次跃迁可以花星核，把一种船带进下一航次，开局更快。越贵的船省下的时间越多。${D.BUILDINGS.filter((b) => D.JUMP_KEEP_SCALE[b.id]).map((b) => { const k = D.JUMP_KEEP_SCALE[b.id]; return `${b.name}超过 ${k.free} 艘后，每多 ${k.per} 艘加 1 星核，最多带 ${k.max} 艘。`; }).join("")}只管这一次，下次跃迁再选。</p><div class="jump-keep-options"><button class="outline" ${action("jump-keep", "")} aria-pressed="${!jumpKeep}">不带，从 1 艘无人机开始</button>${offers.map((o) => `<button class="outline" ${action("jump-keep", o.id)} aria-pressed="${jumpKeep === o.id}" ${o.available ? "" : "disabled"}><strong>带上 ${number(o.keep)} 艘${escape(o.name)}</strong><small>${o.available ? `${o.cost} 星核` : escape(o.reason)}</small></button>`).join("")}</div></section>`;
   }
   function wardrobeSection() {
     const w = E.wardrobe(state);

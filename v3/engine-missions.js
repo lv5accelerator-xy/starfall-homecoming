@@ -536,7 +536,7 @@
           Math.floor(4 * Math.sqrt(s.run.dust / D.PRESTIGE_DUST)),
         );
   }
-  // 跃迁行装：结局以后可以花星核把一种船带走（中继环有数量上限）。只在这次跃迁生效，不存进存档。
+  // 跃迁行装：结局以后可以花星核把一种船带走（熔铸站和中继环有数量上限）。只在这次跃迁生效，不存进存档。
   function jumpKeepOffer(s, id) {
     const b = D.BUILDINGS.find((x) => x.id === id), count = b ? s.buildings[id] || 0 : 0;
     const scale = D.JUMP_KEEP_SCALE[id], keep = scale ? Math.min(count, scale.max) : count;
