@@ -195,21 +195,24 @@
   }
 ],
     VERSION: 32,
-    GAME_VERSION: "3.49.0",
+    GAME_VERSION: "3.49.1",
     // Shown in settings as this version's update notes. Plain player-facing lines, newest version only.
     RELEASE_NOTES: Object.freeze({
-      version: "3.49.0",
-      title: "跃迁行装",
+      version: "3.49.1",
+      title: "中继环行装调价",
       items: Object.freeze([
-        "结局以后，跃迁页多了「跃迁行装」：这次跃迁可以花星核，把一种船整队带进下一航次。",
-        "四种船价格不同：拾荒无人机 3、光帆采集器 5、轨道熔铸站 8、深空中继环 12 星核。越贵的船开局越快。",
-        "选择只管这一次跃迁，确认跃迁的对话框里会写清花多少、带上多少。",
-        "花掉的星核不影响全舰队产量加成；带船能省时间，但花的星核比开局几分钟多赚的要多。",
+        "跃迁行装里，深空中继环的价格改为随数量变化：40 艘以内仍是 12 星核，超过后每多 2 艘加 1 星核。",
+        "中继环一次最多带 80 艘。其他三种船的价格不变，仍然整队带走。",
+        "以前中继环很多时，带船跃迁反而净赚星核；现在它和设计的一样，是用星核换开局时间。",
+        "确认跃迁时如果价格刚好变了，会先给你看新的价格，再由你决定。",
       ]),
     }),
     PRESTIGE_DUST: 30000000,
     // 跃迁行装：结局以后，跃迁时花星核把一种船整队带到下一航次。越贵的船越省时间，也越费星核。
     JUMP_KEEP_CORES: { drone: 3, sail: 5, forge: 8, relay: 12 },
+    // 中继环越多，每次跃迁多赚的星核越多，所以价格跟着数量涨：超过 free 艘后每多 per 艘加 1 星核；
+    // 最多带 max 艘，再多的收益会追上价格。
+    JUMP_KEEP_SCALE: { relay: { free: 40, per: 2, max: 80 } },
     // 每份累计星核带来的全舰队产量：×(1 + √累计星核 × CORE_BOOST)。花掉星核不影响累计。
     CORE_BOOST: 0.4,
     OFFLINE_SECONDS: 8 * 3600,

@@ -85,6 +85,7 @@
     portBuilt = null,
     projectBuilt = null,
     jumpKeep = null,
+    jumpQuote = "",
     chatWith = null,
     heard = null,
     askThanks = null,
@@ -1426,11 +1427,16 @@
     return `<span class="wardrobe-emblem" aria-hidden="true"><svg viewBox="0 0 40 40">${EMBLEMS[id] || ""}</svg></span>`;
   }
   // 跃迁行装：结局以后，这次跃迁可以花星核把一种船整队带走。选择只在这次跃迁有效。
+  // 确认框里写过的行装和价格。自动购买会在确认框打开时加船，价格变了就要重新确认。
+  function jumpKeepQuote() {
+    const o = jumpKeep && E.jumpKeepOffer(state, jumpKeep);
+    return o?.available ? `${o.id}:${o.cost}` : "";
+  }
   function jumpKeepSection() {
     if (!state.epilogue.ending) return "";
     const offers = D.BUILDINGS.map((b) => E.jumpKeepOffer(state, b.id));
     if (jumpKeep && !offers.find((o) => o.id === jumpKeep)?.available) jumpKeep = null;
-    return `<section class="jump-keep" id="jump-keep" tabindex="-1" aria-label="跃迁行装"><h2>跃迁行装</h2><p>这次跃迁可以花星核，把一种船整队带进下一航次，开局更快。越贵的船省下的时间越多。只管这一次，下次跃迁再选。</p><div class="jump-keep-options"><button class="outline" ${action("jump-keep", "")} aria-pressed="${!jumpKeep}">不带，从 1 艘无人机开始</button>${offers.map((o) => `<button class="outline" ${action("jump-keep", o.id)} aria-pressed="${jumpKeep === o.id}" ${o.available ? "" : "disabled"}><strong>带上 ${number(o.count)} 艘${escape(o.name)}</strong><small>${o.available ? `${o.cost} 星核` : escape(o.reason)}</small></button>`).join("")}</div></section>`;
+    return `<section class="jump-keep" id="jump-keep" tabindex="-1" aria-label="跃迁行装"><h2>跃迁行装</h2><p>这次跃迁可以花星核，把一种船带进下一航次，开局更快。越贵的船省下的时间越多。深空中继环超过 ${D.JUMP_KEEP_SCALE.relay.free} 艘后，每多 ${D.JUMP_KEEP_SCALE.relay.per} 艘加 1 星核，最多带 ${D.JUMP_KEEP_SCALE.relay.max} 艘。只管这一次，下次跃迁再选。</p><div class="jump-keep-options"><button class="outline" ${action("jump-keep", "")} aria-pressed="${!jumpKeep}">不带，从 1 艘无人机开始</button>${offers.map((o) => `<button class="outline" ${action("jump-keep", o.id)} aria-pressed="${jumpKeep === o.id}" ${o.available ? "" : "disabled"}><strong>带上 ${number(o.keep)} 艘${escape(o.name)}</strong><small>${o.available ? `${o.cost} 星核` : escape(o.reason)}</small></button>`).join("")}</div></section>`;
   }
   function wardrobeSection() {
     const w = E.wardrobe(state);
@@ -1990,10 +1996,12 @@
     } else if (kind === "dispatch-stop") {
       E.configure(state, { dispatch: false });
       toast("本次探索继续。归航后将等待你的下一次安排。");
-    } else if (kind === "jump") {
+    } else if (kind === "jump" || (kind === "confirm-jump" && jumpKeepQuote() !== jumpQuote)) {
+      if (kind === "confirm-jump") toast("跃迁行装的价格刚刚变了，请再确认一次。");
+      jumpQuote = jumpKeepQuote();
       openDialog(
         "开启下一航次？",
-        `<p>获得 ${E.prestigeGain(state)} 星核，并解锁${D.CAPABILITIES.find((c) => c.run === state.rebirths + 1)?.name || "新航次"}。</p><p>临时设施、研究和本轮星尘重置。舰装、故事、样本、星核、星港修复与远航建设保留，新航次携带 1 艘无人机与 12 星尘。</p>${(o => o?.available ? `<p>跃迁行装：花 ${o.cost} 星核，带上 ${number(o.count)} 艘${escape(o.name)}。</p>` : "")(jumpKeep && E.jumpKeepOffer(state, jumpKeep))}<div class="dialog-actions"><button ${action("cancel")}>继续这一航次</button><button class="primary" ${action("confirm-jump")}>启航</button></div>`,
+        `<p>获得 ${E.prestigeGain(state)} 星核，并解锁${D.CAPABILITIES.find((c) => c.run === state.rebirths + 1)?.name || "新航次"}。</p><p>临时设施、研究和本轮星尘重置。舰装、故事、样本、星核、星港修复与远航建设保留，新航次携带 1 艘无人机与 12 星尘。</p>${(o => o?.available ? `<p>跃迁行装：花 ${o.cost} 星核，带上 ${number(o.keep)} 艘${escape(o.name)}。</p>` : "")(jumpKeep && E.jumpKeepOffer(state, jumpKeep))}<div class="dialog-actions"><button ${action("cancel")}>继续这一航次</button><button class="primary" ${action("confirm-jump")}>启航</button></div>`,
       );
       return;
     } else if (kind === "jump-keep") {

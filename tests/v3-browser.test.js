@@ -3556,6 +3556,24 @@ async function run() {
       await page.locator('#navigation [data-id="jump"]').click();
       assert.equal(await page.locator('#jump-keep [data-action="jump-keep"][aria-pressed="true"]').innerText(), "不带，从 1 艘无人机开始", "the choice is for one jump only");
     });
+    await scenario("v3.49.1 relay kit: a price that moved while the confirmation was open is shown again before any cores are spent", { [S.KEY]: JSON.stringify((() => { const s = structuredClone(lateSave); s.buildings.relay = 49; s.dust = 0; s.cores = 50; s.automation.enabled = false; return s; })()) }, async (page) => {
+      for (let i = 0; i < 4 && (await page.locator("#dialog[open]").count()); i++) await page.locator("#dialog-close").click();
+      await page.locator('#navigation [data-id="jump"]').click();
+      await page.locator('#jump-keep [data-action="jump-keep"][data-id="relay"]').click();
+      await page.locator('[data-action="jump"]').click();
+      assert.match(await page.locator("#dialog-body").innerText(), /花 16 星核，带上 49 艘深空中继环/);
+      const before = await read(page);
+      // Stands in for auto-buy adding ships behind the open dialog: the price moves by one core.
+      await page.evaluate(() => { SalvageData.JUMP_KEEP_CORES.relay += 1; });
+      await page.locator('[data-action="confirm-jump"]').click();
+      assert.match(await page.locator("#dialog-body").innerText(), /花 17 星核，带上 49 艘深空中继环/);
+      assert.equal((await read(page)).rebirths, before.rebirths, "nothing jumped at a price the player had not seen");
+      await page.locator('[data-action="confirm-jump"]').click();
+      const after = await read(page);
+      assert.equal(after.rebirths, before.rebirths + 1);
+      assert.ok(after.buildings.relay >= 49);
+      assert.equal(after.cores, before.cores + after.totalCores - before.totalCores - 17);
+    });
     if (shard) console.log(`V3_SHARD_RESULT ${JSON.stringify({ shard: `${shard.index}/${shard.count}`, flows: checks, declared: declaredFlows })}`);
     assert.ok(checks > 0, "At least one browser flow must execute; unmatched filters are errors");
     console.log(
