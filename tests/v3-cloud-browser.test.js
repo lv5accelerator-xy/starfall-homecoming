@@ -143,6 +143,19 @@ async function main() {
   const closeDialog = async (d) => { if (await d.page.locator("#dialog[open]").count()) await d.page.keyboard.press("Escape"); };
   async function cloudText() { return Core.decode(cloud.docs.get("player-1")); }
   async function play(d, ms = 12000) { await d.page.clock.runFor(ms); } // the game saves every 5 s while visible
+  // The installed page clock keeps flowing in real time, so on a slow machine the 5 s autosave can land between
+  // an upload finishing and the test looking at it: "synced" is already "pending" again and the local save is
+  // newer than the cloud. Hold this device's clock still while syncing and comparing; uploads need no timers.
+  async function still(d, work) {
+    await d.page.clock.pauseAt((await d.page.evaluate(() => Date.now())) + 1000);
+    try { return await work(); } finally { await d.page.clock.resume(); }
+  }
+  // Over a long play a device uploads more than once. Stop its clock and let the last upload finish before
+  // recording what the cloud holds; the caller resumes the clock once nothing depends on that copy any more.
+  async function settle(d) {
+    await d.page.clock.pauseAt((await d.page.evaluate(() => Date.now())) + 1000);
+    await until(d, () => !SalvageCloud.state().busy);
+  }
   async function signIn(d) { const panel = await settings(d); await panel.locator('[data-cloud-action="sign-in"]').click(); }
   async function backups(d) {
     return d.page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("stellarOutpostIdle_v3_backup_"))
@@ -184,13 +197,15 @@ async function main() {
     // 3. Device A signs in with an empty cloud: creates revision 1 from its own save.
     const A = await device("A");
     await play(A);
-    await signIn(A);
-    await status(A, "synced");
-    assert.equal(cloud.docs.get("player-1").revision, 1);
-    assert.equal(cloud.docs.get("player-1").encoding, "gzip-base64");
-    assert.equal(await cloudText(), await local(A));
-    assert.match(await A.page.locator("[data-cloud-status]").innerText(), /已同步 · 测试指挥官/);
-    assert.equal(await A.page.locator('[data-cloud-action="sync"]').isEnabled(), true, "sync now is available once idle");
+    await still(A, async () => {
+      await signIn(A);
+      await status(A, "synced");
+      assert.equal(cloud.docs.get("player-1").revision, 1);
+      assert.equal(cloud.docs.get("player-1").encoding, "gzip-base64");
+      assert.equal(await cloudText(), await local(A));
+      assert.match(await A.page.locator("[data-cloud-status]").innerText(), /已同步 · 测试指挥官/);
+      assert.equal(await A.page.locator('[data-cloud-action="sync"]').isEnabled(), true, "sync now is available once idle");
+    });
     ok("first sign-in uploads this device's save as revision 1 (gzip)");
 
     // 4. Play on A: autosave schedules an upload 30 s later.
@@ -205,11 +220,13 @@ async function main() {
 
     // 5. New device B with no save of its own: signs in and takes the cloud progress.
     const B = await device("B");
-    await signIn(B);
-    await status(B, "synced");
-    const bText = JSON.parse(await local(B)), cText = JSON.parse(await cloudText());
-    assert.equal(bText.createdAt, cText.createdAt, "B now continues A's voyage");
-    assert.equal(bText.dust, cText.dust);
+    await still(B, async () => {
+      await signIn(B);
+      await status(B, "synced");
+      const bText = JSON.parse(await local(B)), cText = JSON.parse(await cloudText());
+      assert.equal(bText.createdAt, cText.createdAt, "B now continues A's voyage");
+      assert.equal(bText.dust, cText.dust);
+    });
     ok("a device without its own progress picks up the cloud save");
 
     // 6. A plays on and uploads; B reopens without having played: loads the newer cloud save.
@@ -218,15 +235,18 @@ async function main() {
     const revBefore = cloud.docs.get("player-1").revision;
     await play(B, 20000); // a little idle time on B; the reload also saves on close
     await open(B);
-    await until(B, (r) => SalvageCloud.state().status === "synced" && SalvageCloud.state().revision === r, revBefore);
-    assert.equal(JSON.parse(await local(B)).createdAt, JSON.parse(await cloudText()).createdAt);
-    assert.ok(Math.abs(JSON.parse(await local(B)).clock - JSON.parse(await cloudText()).clock) < 1, "B continues from A's latest point");
+    await still(B, async () => {
+      await until(B, (r) => SalvageCloud.state().status === "synced" && SalvageCloud.state().revision === r, revBefore);
+      assert.equal(JSON.parse(await local(B)).createdAt, JSON.parse(await cloudText()).createdAt);
+      assert.ok(Math.abs(JSON.parse(await local(B)).clock - JSON.parse(await cloudText()).clock) < 1, "B continues from A's latest point");
+    });
     assert.ok((await backups(B)).some((b) => b.kind === "restore"), "B's own copy was backed up first");
     ok("reopening an unplayed device loads the newer cloud progress, after a backup");
 
     // 7. Both devices progress: A's upload meets B's newer revision -> A must choose, nothing overwritten.
     await play(B, 70000); // B plays over a minute and uploads
     await until(B, (r) => SalvageCloud.state().revision > r, revBefore);
+    await settle(B);
     const bRevision = cloud.docs.get("player-1").revision;
     const bCloud = await cloudText();
     await play(A, 70000); // A also plays over a minute, then tries to upload on an older revision
@@ -238,14 +258,17 @@ async function main() {
     assert.match(await A.page.locator("#dialog-body").innerText(), /两台设备在上次同步后都有新进度[\s\S]*这台设备[\s\S]*云端/);
     await play(A, 60000);
     assert.equal(cloud.docs.get("player-1").revision, bRevision, "no uploads while a choice is pending");
+    await B.page.clock.resume();
     ok("progress on both devices asks the player; neither side is overwritten meanwhile");
 
     // 8. A chooses the cloud copy: preview, confirm, A's own copy kept as a backup.
     const aBefore = await local(A);
-    await A.page.locator('[data-cloud-action="use-cloud"]').click();
-    await A.page.locator("#confirm-cloud").click();
-    await status(A, "synced");
-    assert.equal(JSON.parse(await local(A)).clock, JSON.parse(bCloud).clock);
+    await still(A, async () => {
+      await A.page.locator('[data-cloud-action="use-cloud"]').click();
+      await A.page.locator("#confirm-cloud").click();
+      await status(A, "synced");
+      assert.equal(JSON.parse(await local(A)).clock, JSON.parse(bCloud).clock);
+    });
     // The restore backs up A's in-memory state, which can be a few ticks newer than its last stored copy.
     const aClock = JSON.parse(aBefore).clock;
     assert.ok((await backups(A)).some((b) => b.kind === "restore" && JSON.parse(b.text).clock >= aClock && b.text !== bCloud), "A's replaced progress is in its backups");
@@ -254,13 +277,17 @@ async function main() {
     // 9. Next conflict, B keeps its own copy: cloud copy backed up on B first.
     await play(A, 70000);
     await until(A, (r) => SalvageCloud.state().revision > r, bRevision);
+    await settle(A);
     const aCloud = await cloudText();
     await play(B, 70000);
     await status(B, "choose");
-    await B.page.locator('[data-cloud-action="keep-local"]').click();
-    await status(B, "synced");
-    assert.equal(await cloudText(), await local(B), "cloud now holds B's progress");
+    await still(B, async () => {
+      await B.page.locator('[data-cloud-action="keep-local"]').click();
+      await status(B, "synced");
+      assert.equal(await cloudText(), await local(B), "cloud now holds B's progress");
+    });
     assert.ok((await backups(B)).some((b) => b.label === "云端进度（选择本机前）" && b.text === aCloud), "replaced cloud copy kept on B");
+    await A.page.clock.resume();
     ok("keeping this device's copy backs up the cloud copy before replacing it");
 
     // 10. Offline: upload fails softly and retries.
@@ -441,8 +468,10 @@ async function main() {
 
     // 13b. Sync stopped for size: inheriting keeps the "too large" status instead of promising an upload.
     const L = await device("L");
-    await signIn(L);
-    await status(L, "synced");
+    await still(L, async () => {
+      await signIn(L);
+      await status(L, "synced");
+    });
     const json = Array.from({ length: 126 - 32 }, (_, i) => String.fromCharCode(32 + i)).filter((c) => c !== '"' && c !== "\\").join("");
     let seed = 7; // xorshift32: incompressible enough that the gzip snapshot exceeds the cloud limit
     const next = () => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; return seed >>> 0; };
@@ -491,8 +520,10 @@ async function main() {
     ok("signed out: the feedback form can be written and copied, never sent");
 
     // 16. Sign in from the feedback form: the typed text stays; the sent document matches the rules.
-    await form.locator('[data-cloud-action="sign-in"]').click();
-    await status(F, "synced");
+    await still(F, async () => {
+      await form.locator('[data-cloud-action="sign-in"]').click();
+      await status(F, "synced");
+    });
     assert.equal(await form.locator("[data-feedback-text]").inputValue(), "第二章等星尘的时间有点长，不知道该干什么。", "typing survives the sign-in redraw");
     assert.equal(await form.locator("[data-feedback-category]").inputValue(), "balance");
     await form.locator("[data-feedback-contact]").fill("discord: tester");
