@@ -38,6 +38,10 @@ const server = http.createServer((req, res) => {
           assert.equal(await page.locator('#'+id).getAttribute('aria-selected'), 'true');
           assert.equal(await page.locator('#panel-'+id.slice(4)).isVisible(), true);
           assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+          // Small labels stay readable on phones and still fit their own box.
+          assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getClientRects().length
+            && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 10).map(el => el.textContent.trim())), []);
+          assert.deepEqual(await page.locator('.tab-main > span').evaluateAll(els => els.filter(el => el.scrollWidth > el.clientWidth || el.offsetHeight > 20).map(el => el.textContent)), []);
         }
         await page.locator('#tab-repair').press('ArrowRight');
         assert.equal(await page.locator('#panel-code').isVisible(), true);
