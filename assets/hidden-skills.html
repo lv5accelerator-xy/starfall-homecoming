@@ -3,98 +3,253 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111613">
-  <meta name="description" content="你发现了一个隐藏款同事。点击解锁 Jeff 的维修、编程与游戏技能，还有一点维修工程师的冷幽默。">
+  <meta name="theme-color" content="#141414">
+  <meta name="description" content="Jeff 的个人技术档案：现场维修、自动化开发与业余项目。">
   <meta name="robots" content="noindex, nofollow">
-  <meta property="og:title" content="Jeff 的隐藏技能，等你解锁。">
-  <meta property="og:description" content="白天让设备正常运行，晚上让想法变成游戏。这里还有一点说明书没写的东西。">
+  <meta property="og:title" content="Jeff · 个人技术档案">
+  <meta property="og:description" content="维修、编程与游戏开发。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lv5accelerator-xy.github.io/starfall-homecoming/assets/hidden-skills.html">
-  <title>Jeff 的隐藏技能实验室</title>
+  <title>Jeff · 个人技术档案</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxMTE2MTMiLz48cGF0aCBkPSJNMzggMTR2MjVjMCAxMS0xNyAxNC0yMCAzIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmMxN2QiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNDciIHI9IjUiIGZpbGw9IiNmZmMxN2QiLz48L3N2Zz4K" type="image/svg+xml">
   <style>
-@charset "UTF-8";
-:root{color-scheme:dark;--bg:#111613;--panel:#1c221d;--paper:#f1f0e8;--muted:#a4ada4;--subtle:#747f74;--line:#343c33;--amber:#ffc17d;--lime:#c1dc94;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--sans:Inter,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:25px}body{margin:0;background:var(--bg);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased;line-height:1.6}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:6px}button:disabled{cursor:default}a{color:inherit;text-decoration:none}[hidden]{display:none!important}button{border:0;background:none}h1,h2,h3,p{margin:0}::selection{background:var(--amber);color:var(--bg)}.ambient{position:absolute;inset:0 0 auto;height:1000px;pointer-events:none;background-image:linear-gradient(#8b998306 1px,transparent 1px),linear-gradient(90deg,#8b998306 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(#000,transparent)}.site-shell{max-width:1280px;margin:auto;padding:0 62px;position:relative}.site-header{height:108px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:20px}.wordmark{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:750;line-height:1.25;letter-spacing:1px}.brand-icon{height:43px;width:43px;background:var(--amber);color:var(--bg);font-size:34px;line-height:39px;font-weight:850;text-align:center;letter-spacing:-5px;padding-right:6px}.brand-icon span{font-size:37px}.wordmark-sub{display:block;font-size:8px;font-family:var(--mono);font-weight:400;letter-spacing:1.8px;margin-top:5px;color:var(--muted)}.header-meta{display:flex;align-items:center;gap:24px}.location{font-family:var(--mono);font-size:10px;letter-spacing:1.3px;color:var(--muted)}.status-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border:1px solid #4a4d35;font-size:10px;color:var(--amber);border-radius:3px;white-space:nowrap}.status-chip i{width:5px;height:5px;border-radius:50%;background:currentColor}.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(330px,1fr);gap:56px;align-items:center;padding:68px 0 58px;min-height:644px}.eyebrow{font-size:11px;letter-spacing:1.3px;line-height:1.7;color:var(--muted);font-weight:400}.index-mark{font-family:var(--mono);color:var(--amber);margin-right:8px}.hero-copy>.eyebrow{margin-bottom:30px}h1{font-size:clamp(45px,4.6vw,66px);font-weight:750;letter-spacing:-2.5px;line-height:1.24}.accent-text{color:var(--amber)}.hero-description{color:var(--muted);font-size:16px;line-height:1.95;margin-top:28px;letter-spacing:.3px}.scan-progress{max-width:395px;height:3px;background:#31382d;margin-top:36px;overflow:hidden}.scan-progress>span{display:block;height:100%;width:0;background:var(--amber)}.progress-caption{display:flex;max-width:395px;justify-content:space-between;font-family:var(--mono);font-size:9px;letter-spacing:.65px;margin-top:10px;color:var(--subtle)}.progress-caption #percent{color:var(--amber);font-size:11px}.text-button{display:inline-flex;align-items:center;gap:15px;padding:0;border-bottom:1px solid #536047;font-size:12px;line-height:2;color:var(--paper);transition:color .2s}.text-button:hover{color:var(--amber)}.skip-button{margin-top:28px;color:var(--muted);font-size:11px}.hero-actions{display:flex;gap:12px;align-items:center;margin-top:35px}.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:14px;min-height:54px;padding:13px 22px;background:var(--amber);color:#211b12;font-size:14px;font-weight:650;border:1px solid transparent;transition:background .2s,transform .2s}.primary-button:hover{background:#ffd5a2;transform:translateY(-2px)}.primary-button>span:last-child{font-size:18px}.gamepad-icon{font-size:22px!important;font-weight:400}.icon-button{height:54px;width:54px;border:1px solid var(--line);display:grid;place-items:center;border-radius:0}.icon-button svg{width:20px;height:20px}.icon-button:hover{background:var(--panel);color:var(--amber);border-color:#6b755b}.game-caption{font-size:10px;margin-top:14px;color:var(--muted)}.game-caption span{font-size:9px;color:var(--subtle);margin-left:12px}.instrument-wrap{min-width:0;position:relative}.instrument{position:relative;width:100%;max-width:428px;margin:auto;padding:25px 24px 21px;border:1px solid #535b45;border-radius:16px;background:linear-gradient(135deg,#343b2e,#242b21 50%,#2c3427);box-shadow:0 22px 50px #0005,inset 0 1px #b6c49723,inset 0 0 0 5px #1e271935;transform:rotate(2deg)}.instrument-top,.instrument-bottom{display:flex;justify-content:space-between;align-items:center;gap:15px}.tiny-label{font-family:var(--mono);font-size:8px;letter-spacing:1.2px;color:#a5b293}.model-number{font-size:9px}.screw{position:absolute;width:7px;height:7px;transform:rotate(45deg);border-radius:50%;background:linear-gradient(90deg,#182012 42%,#6c755d 44%,#6c755d 55%,#1a2315 57%);box-shadow:0 1px 2px #0008}.screw-tl{top:11px;left:11px}.screw-tr{top:11px;right:11px}.screw-bl{bottom:11px;left:11px}.screw-br{bottom:11px;right:11px}.gauge{position:relative;width:min(100%,290px);aspect-ratio:1;margin:12px auto 17px}.gauge-ring{width:100%;height:100%;overflow:visible}.gauge-ring circle{fill:none}.gauge-guide{stroke:#79876332;stroke-width:.75}.gauge-ticks{stroke:#8d9a7270;stroke-width:5;stroke-dasharray:1 5.77}.gauge-track{stroke:#172013;stroke-width:7}.gauge-progress{stroke:var(--amber);stroke-width:7;stroke-linecap:round;stroke-dasharray:697.43;stroke-dashoffset:697.43;transform:rotate(-90deg);transform-origin:center}.gauge-core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(ellipse at 50% 20%,#30392b,#22291e 75%);box-shadow:inset 0 2px 16px #0005,0 1px #8f9d6a30;display:flex;flex-direction:column;align-items:center;justify-content:center}.gauge-core>.tiny-label{font-size:8px;letter-spacing:2px}.gauge-number{font-family:var(--mono);font-size:65px;font-weight:400;color:var(--amber);letter-spacing:-4px;line-height:1.2;margin:10px 0}.gauge-number span{font-size:18px;letter-spacing:0;padding-left:3px}.gauge-bottom{font-size:9px;color:#a6b391;letter-spacing:1px}.gauge-point{position:absolute;font-family:var(--mono);font-size:7px;color:#98a782;left:50%;transform:translateX(-50%)}.point-n{top:-3px}.point-s{bottom:-3px}.device-screen{background:#171e14;border:1px solid #525e3b;border-radius:3px;padding:12px 10px;display:flex;align-items:flex-start;gap:9px;font-size:10px;line-height:1.6;min-height:44px;color:#c3d49f;box-shadow:inset 0 2px 3px #0003}.terminal-prompt{font-family:var(--mono);color:var(--amber);flex-shrink:0}.nameplate{display:grid;grid-template-columns:1fr 70px;position:relative;gap:3px 12px;width:100%;text-align:left;margin-top:18px;padding:12px 14px 9px;color:#25301c;background:#b2bd9b;border:1px solid #cbd5b6;border-radius:2px;box-shadow:0 2px 3px #0003;transition:background .2s}.nameplate:hover{background:#cbd4b6}.nameplate strong{font-family:var(--mono);font-size:22px;line-height:1;letter-spacing:1px;font-weight:800}.plate-role{display:block;font-size:8px;letter-spacing:1px;margin-top:6px}.barcode{display:block;width:70px;height:30px;background:repeating-linear-gradient(90deg,#243019 0 1px,transparent 1px 3px,#243019 3px 5px,transparent 5px 7px,#243019 7px 8px,transparent 8px 9px);opacity:.8}.plate-id{grid-column:2;font:6px var(--mono);letter-spacing:.2px;margin-top:-5px;white-space:nowrap}.instrument-bottom{margin-top:15px}.power-led{display:inline-block;width:5px;height:5px;background:#c0da8e;border-radius:50%;box-shadow:0 0 8px #c0da8e65;margin-right:5px}.vent{width:50px;height:10px;background:repeating-linear-gradient(90deg,#172211 0 2px,transparent 2px 5px);border-bottom:1px solid #74855a30}.instrument-note{font-size:10px;color:var(--subtle);margin-top:21px;margin-left:10px;letter-spacing:.3px}.instrument-note span{color:var(--amber);font-size:16px;margin-right:6px}.unlock-strip{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11px;color:var(--muted)}.unlock-strip>span:first-child{color:var(--lime);letter-spacing:1px;font-weight:500;white-space:nowrap}.unlock-strip i{font-style:normal;margin-right:9px}.mono{font-family:var(--mono);font-size:9px;letter-spacing:1px;color:var(--subtle)}.skills-section{padding:77px 0 68px}.section-heading{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:19px 20px}.section-heading>.eyebrow{grid-column:1/-1}.section-heading h2{font-size:32px;letter-spacing:-.8px;font-weight:600;line-height:1.4}.section-heading>p:last-child{text-align:right;color:var(--muted);font-size:12px;padding-bottom:7px}.mobile-break{display:none}.skills-layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:40px;margin-top:33px}.skill-tabs{display:flex;flex-direction:column;gap:5px}.skill-tab{display:flex;align-items:center;gap:20px;min-height:110px;width:100%;padding:20px 15px;text-align:left;border-left:2px solid transparent;transition:background .2s,border-color .2s}.skill-tab[aria-selected="true"]{background:#242a20;border-left-color:var(--amber)}.skill-tab:hover{background:#20261c}.tab-number{font-family:var(--mono);font-size:10px;color:var(--subtle);align-self:flex-start;margin-top:7px}.tab-main{font-size:22px;line-height:1.25;font-weight:500}.tab-main>span{display:block;font:9px var(--mono);letter-spacing:.4px;color:var(--subtle);margin-top:12px}.tab-arrow{margin-left:auto;color:var(--subtle);font-size:20px}.skill-tab[aria-selected="true"] .tab-arrow,.skill-tab[aria-selected="true"] .tab-number{color:var(--amber)}.skill-content{background:#1b211a;border:1px solid var(--line);min-height:340px;position:relative;overflow:hidden}.skill-panel{min-height:340px;padding:31px 34px;position:relative}.module-label{font:9px var(--mono);color:var(--amber);letter-spacing:1.5px}.skill-panel h3{font-size:36px;letter-spacing:-1px;line-height:1.3;font-weight:550;margin-top:15px}.skill-panel>p{color:var(--muted);font-size:13px;line-height:1.85;margin-top:18px;max-width:70%}.note-line{font-size:10px;line-height:1.75;margin-top:27px;color:var(--subtle);padding-right:5px;position:relative;z-index:1}.note-line>span{color:var(--amber);margin-right:6px}.panel-illustration{position:absolute;width:128px;height:163px;right:33px;top:87px;color:#9cab83;opacity:.6;transform:rotate(9deg)}.game-illustration{width:151px;right:24px;transform:rotate(-9deg)}.panel-art{position:absolute;right:27px;top:75px;transform:rotate(5deg);color:#c3d7a4;opacity:.6}.code-art{display:flex;flex-direction:column;font:10px/1.8 var(--mono);letter-spacing:-.2px;padding:15px 11px;border:1px solid #72815b}.code-art strong{font-weight:400;color:var(--amber)}.code-dim{color:#889777;margin-top:7px}.quick-test{padding:40px 0 44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.quiz-intro h2{font-size:24px;font-weight:500;line-height:1.55;margin-top:15px}.quiz-intro>p{font-size:11px;color:var(--muted);margin-top:10px}.quiz-options{display:flex;flex-direction:column;gap:9px}.quiz-options>button{display:flex;align-items:center;gap:17px;width:100%;text-align:left;border:1px solid var(--line);font-size:12px;padding:13px 16px;transition:border-color .2s,background .2s}.quiz-options>button>span{font-family:var(--mono);font-size:10px;color:var(--subtle)}.quiz-options>button:hover{background:var(--panel);border-color:#728160}.quiz-options>button.chosen{border-color:#9aab7b;background:#252e1d}.quiz-options>button.correct{border-color:var(--lime);color:var(--lime)}.quiz-result{color:var(--muted);font-size:11px;min-height:34px;margin-top:15px;line-height:1.75}.quiz-result.is-correct{color:var(--lime)}.closing-note{display:flex;justify-content:space-between;align-items:flex-end;gap:35px;padding:61px 0 63px}.closing-note .eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:1.8px}.closing-note h2{font-size:32px;line-height:1.45;margin-top:18px;font-weight:550;letter-spacing:-.5px}.closing-right p{font-size:12px;color:var(--muted);line-height:1.85}.closing-right .text-button{margin-top:21px;font-size:11px}.site-footer{padding:23px 0 27px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;color:var(--subtle);font-size:9px;gap:12px}.site-footer>span:first-child,.footer-coordinate{font-family:var(--mono);letter-spacing:1.2px}.site-footer>span:nth-child(2){letter-spacing:1px}body[data-phase="revealed"] .status-chip{border-color:#485639;color:var(--lime)}body[data-phase="revealed"] .gauge-number{color:var(--lime);font-size:80px}body[data-phase="revealed"] .gauge-progress{stroke:var(--lime)}body[data-phase="revealed"] .gauge-bottom{color:var(--lime)}body[data-phase="revealed"] .instrument{box-shadow:0 22px 50px #0005,0 0 55px #aacb7108,inset 0 1px #b6c49723,inset 0 0 0 5px #1e271935}.no-script{padding:30px;background:var(--panel);margin:20px 0}.no-script a{display:block;color:var(--amber);margin-top:12px}dialog{width:min(430px,calc(100vw - 36px));border:1px solid #687152;background:#242c20;color:var(--paper);border-radius:6px;padding:36px;box-shadow:0 25px 90px #0009}dialog::backdrop{background:#050906d9;backdrop-filter:blur(6px)}.dialog-close{position:absolute;right:14px;top:9px;font-size:27px;color:var(--muted);width:38px;height:38px}.dialog-close:hover{color:var(--amber)}dialog>.eyebrow{font-size:9px;letter-spacing:1.2px;color:var(--lime)}.easter-symbol{color:var(--amber);font-size:42px;line-height:1.2;margin:25px 0 18px}dialog h2{font-size:38px;line-height:1.3;letter-spacing:-1px;font-weight:550}dialog>p{font-size:14px;line-height:1.9;color:#b9c1af;margin-top:20px}.easter-footnote{font-size:10px;color:#88957d;margin-top:25px;padding-top:17px;border-top:1px solid #424e37}.dialog-button{margin-top:22px;width:100%;font-size:12px;min-height:46px}.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,15px);opacity:0;pointer-events:none;background:#dce6cb;color:#23301a;padding:12px 20px;border-radius:3px;font-size:12px;max-width:calc(100vw - 36px);width:max-content;box-shadow:0 10px 40px #0006;transition:opacity .2s,transform .2s;z-index:10}.toast.visible{opacity:1;transform:translate(-50%,0)}.loading-dots{display:inline-block;animation:blink 1.4s ease-in-out infinite}.revealing{animation:reveal .6s both}@keyframes blink{50%{opacity:.3}}@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@media(min-width:1500px){.site-shell{max-width:1350px}.hero{gap:85px;padding-top:85px;padding-bottom:74px}.instrument{max-width:435px}h1{font-size:71px}.hero-description{font-size:17px}}
-@media(max-width:1020px){.site-shell{padding:0 34px}.hero{grid-template-columns:1.1fr 1fr;gap:30px;padding-top:50px;min-height:570px}h1{font-size:48px}.instrument{padding:22px 20px 18px}.gauge{max-width:245px}.gauge-number{font-size:55px}.hero-description{font-size:14px}.primary-button{font-size:12px;padding:12px 16px;gap:10px}.game-caption span{display:none}.skills-layout{grid-template-columns:225px 1fr;gap:25px}.panel-illustration{width:108px;right:16px;opacity:.45}.code-art{font-size:8px;right:18px}.skill-panel{padding:28px}.skill-panel>p{max-width:75%}.skill-panel h3{font-size:33px}.skill-panel .note-line{max-width:100%;font-size:9px}}
-@media(max-width:760px){.site-shell{padding:0 24px}.site-header{height:82px}.header-meta{gap:12px}.location{font-size:8px;letter-spacing:.5px}.wordmark{font-size:14px;gap:9px}.brand-icon{width:34px;height:34px;font-size:27px;line-height:30px;padding-right:5px}.brand-icon span{font-size:29px}.wordmark-sub{font-size:6px;letter-spacing:1px;margin-top:4px}.status-chip{font-size:8px;padding:5px 7px;gap:5px}.hero{grid-template-columns:1fr;gap:36px;padding:42px 0 36px;min-height:0}.hero-copy>.eyebrow{margin-bottom:23px}h1{font-size:clamp(38px,8.3vw,61px);letter-spacing:-1.4px;line-height:1.28}.hero-description{margin-top:21px;font-size:14px;line-height:1.9}.hero-actions{margin-top:26px}.primary-button{font-size:13px;min-height:50px;padding:11px 18px;gap:13px}.icon-button{width:50px;height:50px}.game-caption{font-size:9px;margin-top:12px}.game-caption span{display:inline;font-size:8px}.instrument-wrap{max-width:365px;width:100%;justify-self:center;padding:0 10px}.instrument{transform:rotate(1.5deg);padding:22px 22px 19px}.gauge{max-width:250px;margin:8px auto 14px}.instrument-note{margin-top:18px;font-size:9px;text-align:center;margin-left:0}.gauge-number{font-size:59px}.scan-progress{margin-top:28px;max-width:none}.progress-caption{max-width:none}.skip-button{margin-top:19px}.unlock-strip{flex-wrap:wrap;gap:7px 12px;font-size:10px;padding:17px 0}.unlock-strip>span:nth-child(2){font-size:9px}.unlock-strip .mono{display:none}.skills-section{padding:44px 0 37px}.section-heading{display:block}.section-heading h2{font-size:27px;margin-top:15px}.section-heading>p:last-child{text-align:left;margin-top:11px;font-size:11px;padding:0}.skills-layout{display:block;margin-top:25px}.skill-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.skill-tab{min-height:92px;align-items:center;gap:10px;padding:15px 13px;border-left:0;border-top:2px solid transparent}.skill-tab[aria-selected="true"]{border-left:0;border-top-color:var(--amber)}.tab-number{font-size:9px;align-self:auto;margin:0}.tab-main{font-size:18px}.tab-main>span{font-size:7px;letter-spacing:0;margin-top:8px}.tab-arrow{display:none}.skill-content{min-height:329px}.skill-panel{padding:26px 24px;min-height:329px}.skill-panel h3{font-size:34px;margin-top:14px}.skill-panel>p{font-size:12px;max-width:78%;margin-top:15px}.skill-panel .note-line{margin-top:23px;font-size:10px}.panel-illustration{width:105px;height:155px;right:16px;top:87px;opacity:.44}.code-art{font-size:8px;top:97px;right:16px;opacity:.47}.game-illustration{width:115px}.quick-test{grid-template-columns:1fr;gap:23px;padding:35px 0 26px}.quiz-intro h2{font-size:23px;line-height:1.5;margin-top:14px}.quiz-intro>p{font-size:11px}.quiz-options>button{padding:13px 15px;font-size:12px}.quiz-result{margin-top:12px;min-height:36px}.closing-note{padding:39px 0 40px;display:block}.closing-note h2{font-size:29px;margin-top:13px}.closing-right{margin-top:24px}.closing-right p{font-size:12px}.closing-right .text-button{margin-top:15px}.site-footer{padding:21px 0 25px;font-size:8px}.footer-coordinate{display:none}body[data-phase="revealed"] .gauge-number{font-size:68px}}
-@media(max-width:380px){.site-shell{padding:0 19px}.location{display:none}.hero-actions{gap:9px}.primary-button{font-size:12px;gap:10px;padding:12px 14px}.tab-number{display:none}.skill-tab{justify-content:center;text-align:center}.skill-panel>p{max-width:84%}.panel-illustration{right:7px;opacity:.2}.code-art{right:9px;opacity:.25}.quick-test h2{font-size:21px}.unlock-strip>span:nth-child(2){display:none}}
-@media(max-width:760px){.mobile-break{display:block}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.instrument{transform:none}}
-
+:root {
+  color-scheme: dark;
+  --bg: #141414; --plate: #22211f; --paper: #ede9df; --muted: #b1ada3;
+  --subtle: #9b978d; --line: #393731; --amber: #e6b36d;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  --motion: 200ms ease-out;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 24px; }
+body {
+  margin: 0; color: var(--paper); background: var(--bg); isolation: isolate;
+  font: 400 15px/1.75 var(--sans); -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 28%, transparent 45%, #000 100%);
+  opacity: .17; z-index: -1;
+}
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; }
+[hidden] { display: none !important; }
+h1,h2,h3,p { margin: 0; font-weight: 400; }
+::selection { background: var(--amber); color: var(--bg); }
+.site-shell { width: min(1120px, 100% - 112px); margin-inline: auto; }
+.site-header { min-height: 84px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--line); }
+.wordmark { display: flex; align-items: center; gap: 14px; font: 500 21px/1 var(--mono); letter-spacing: .04em; }
+.brand-icon { font: 500 13px/1 var(--mono); color: var(--amber); padding: 10px 8px; border: 1px solid var(--amber); }
+.wordmark-sub { display: block; font: 400 10px/1.5 var(--mono); color: var(--subtle); margin-top: 7px; letter-spacing: .08em; }
+.header-meta { display: flex; gap: 22px; align-items: center; font: 400 10px/1.5 var(--mono); letter-spacing: .08em; }
+.location { color: var(--subtle); }
+.status-chip { color: var(--amber); white-space: nowrap; }
+.status-chip i { display: inline-block; width: 6px; height: 6px; margin-right: 7px; background: var(--amber); }
+.hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(300px, .85fr); gap: 66px; align-items: center; padding: 82px 0 76px; }
+.eyebrow { color: var(--subtle); font: 400 11px/1.65 var(--mono); letter-spacing: .1em; }
+.index-mark { color: var(--amber); margin-right: 8px; }
+.hero-copy > .eyebrow { margin-bottom: 25px; }
+h1 { font-size: clamp(40px, 5.3vw, 70px); line-height: 1.21; letter-spacing: -.035em; }
+.accent-text { color: var(--amber); }
+.hero-description { margin-top: 24px; color: var(--muted); line-height: 1.95; font-size: 15px; }
+.hero-description .lead { display: block; color: var(--paper); font-family: var(--serif); font-size: 20px; margin-bottom: 9px; }
+.hero-actions { margin-top: 30px; }
+.primary-button { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 46px; padding: 11px 15px; color: var(--bg); background: var(--amber); font-size: 13px; font-weight: 500; transition: background var(--motion), color var(--motion); }
+.primary-button:hover { background: #f5cc95; }
+.game-caption { margin-top: 10px; color: var(--subtle); font-size: 11px; }
+.game-caption span { margin-left: 10px; font: 400 10px var(--mono); }
+.instrument-wrap { min-width: 0; }
+.instrument { position: relative; border: 1px solid #535047; background: var(--plate); padding: 27px 29px 25px; box-shadow: 5px 5px 0 #080808; }
+.screw { position: absolute; width: 7px; height: 7px; border-radius: 50%; border: 1px solid #6a655c; background: #131313; }
+.screw::after { content: ""; position: absolute; left: 1px; right: 1px; top: 2px; height: 1px; background: #8d887d; transform: rotate(-35deg); }
+.screw-tl { top: 9px; left: 9px; } .screw-tr { top: 9px; right: 9px; }
+.screw-bl { bottom: 9px; left: 9px; } .screw-br { bottom: 9px; right: 9px; }
+.instrument-top, .instrument-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tiny-label { color: var(--subtle); font: 400 10px/1.5 var(--mono); letter-spacing: .075em; }
+.nameplate { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px; text-align: left; width: 100%; margin: 22px 0 16px; border-top: 1px solid #5b564b; border-bottom: 1px solid #5b564b; padding: 18px 0; transition: color var(--motion), border-color var(--motion); }
+.nameplate:hover { color: var(--amber); border-color: var(--amber); }
+.nameplate strong { font: 400 clamp(40px, 5vw, 58px)/1 var(--mono); letter-spacing: -.05em; }
+.plate-role { display: block; color: var(--muted); font-size: 12px; margin-top: 9px; }
+.plate-count { padding-left: 18px; border-left: 1px solid #5b564b; font: 400 41px/1 var(--mono); color: var(--amber); text-align: right; }
+.plate-count small { display: block; color: var(--subtle); font: 400 10px/1 var(--mono); letter-spacing: .05em; margin-top: 9px; }
+.plate-spec { display: grid; grid-template-columns: minmax(60px, auto) 1fr; gap: 8px 13px; margin: 0 0 20px; font-size: 11px; }
+.plate-spec dt { font: 400 10px/1.8 var(--mono); color: var(--subtle); }
+.plate-spec dd { margin: 0; color: var(--paper); }
+.instrument-bottom { border-top: 1px solid var(--line); padding-top: 13px; }
+.power-led { display: inline-block; width: 5px; height: 5px; background: var(--amber); margin-right: 5px; }
+.plate-arrow { font: 400 14px/1 var(--mono); color: var(--amber); }
+.unlock-strip { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-block: 1px solid var(--line); font: 400 11px/1.5 var(--mono); letter-spacing: .09em; }
+.unlock-strip > span:first-child { color: var(--amber); }
+.unlock-strip > span:last-child { color: var(--subtle); }
+.skills-section { padding: 65px 0 61px; }
+.section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.section-heading h2 { font-size: 30px; letter-spacing: -.025em; }
+.skills-layout { display: grid; grid-template-columns: 242px minmax(0, 1fr); gap: 42px; margin-top: 26px; }
+.skill-tabs { display: flex; flex-direction: column; }
+.skill-tab { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 86px; text-align: left; border-top: 1px solid var(--line); padding: 13px 10px 13px 0; transition: background var(--motion), color var(--motion); }
+.skill-tab:last-child { border-bottom: 1px solid var(--line); }
+.skill-tab[aria-selected="true"] { color: var(--amber); }
+.skill-tab:hover { background: #1d1c1a; }
+.tab-number { font: 400 11px var(--mono); color: var(--subtle); align-self: flex-start; margin-top: 7px; }
+.tab-main { min-width: 0; font-size: 19px; line-height: 1.35; font-weight: 500; }
+.tab-main > span { display: block; font: 400 10px/1.45 var(--mono); color: var(--subtle); letter-spacing: .035em; margin-top: 7px; }
+.tab-arrow { margin-left: auto; color: var(--subtle); font-size: 15px; }
+.skill-tab[aria-selected="true"] .tab-arrow, .skill-tab[aria-selected="true"] .tab-number { color: var(--amber); }
+.skill-content { min-width: 0; border-top: 1px solid var(--amber); position: relative; }
+.skill-content::before { content: ""; position: absolute; top: 0; left: 0; height: 21px; border-left: 1px solid var(--amber); pointer-events: none; }
+.skill-panel { min-height: 265px; position: relative; padding: 19px 0 10px 24px; }
+.module-label { font: 400 10px var(--mono); color: var(--amber); letter-spacing: .1em; }
+.skill-panel h3 { font: 400 33px/1.45 var(--serif); margin-top: 14px; letter-spacing: .015em; }
+.skill-panel > p { color: var(--muted); font-size: 14px; line-height: 1.9; margin-top: 13px; max-width: 68%; }
+.note-line { font-size: 12px; color: var(--subtle); border-top: 1px solid var(--line); margin-top: 27px; padding-top: 12px; line-height: 1.75; }
+.note-line > span { color: var(--amber); margin-right: 5px; }
+.panel-illustration { position: absolute; right: 8px; top: 44px; width: 105px; height: 125px; color: #a19a89; opacity: .8; }
+.game-illustration { width: 126px; height: auto; top: 62px; }
+.panel-art { position: absolute; right: 0; top: 57px; color: var(--muted); }
+.code-art { display: flex; flex-direction: column; font: 400 10px/1.7 var(--mono); border-left: 1px solid var(--line); padding-left: 12px; }
+.code-art strong { font-weight: 400; color: var(--amber); }
+.code-dim { color: var(--subtle); margin-top: 4px; }
+.quick-test { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 48px; padding: 35px 0; border-block: 1px solid var(--line); }
+.quiz-intro h2 { font: 400 25px/1.6 var(--serif); margin-top: 12px; }
+.quiz-options { display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+.quiz-options > button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 46px; padding: 10px 7px; border-top: 1px solid var(--line); text-align: left; font-size: 14px; transition: color var(--motion), background var(--motion); }
+.quiz-options > button > span { font: 400 11px var(--mono); color: var(--subtle); }
+.quiz-options > button:hover { background: #1d1c1a; }
+.quiz-options > button.chosen { background: #22201b; color: var(--paper); }
+.quiz-options > button.chosen > span, .quiz-options > button.correct { color: var(--amber); }
+.quiz-options > button.chosen::after { content: "—"; color: var(--amber); margin-left: auto; }
+.quiz-options > button.correct::after { content: "✓"; }
+.quiz-result { margin-top: 14px; font-size: 12px; color: var(--muted); min-height: 24px; }
+.quiz-result.is-correct { color: var(--amber); }
+.closing-note { display: flex; justify-content: space-between; align-items: end; gap: 36px; padding: 52px 0; }
+.closing-note h2 { font: 400 25px/1.6 var(--serif); margin-top: 10px; }
+.closing-right p { font-size: 13px; color: var(--muted); }
+.text-button { padding: 0; border-bottom: 1px solid var(--line); color: var(--paper); line-height: 2; font-size: 13px; transition: color var(--motion), border-color var(--motion); }
+.text-button:hover { color: var(--amber); border-color: var(--amber); }
+.closing-right .text-button { margin-top: 12px; }
+.site-footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 12px; padding: 17px 0 26px; color: var(--subtle); font: 400 10px/1.5 var(--mono); letter-spacing: .08em; }
+.no-script { color: var(--muted); padding: 20px 0; }
+dialog { width: min(430px, calc(100vw - 32px)); color: var(--paper); border: 1px solid #625b4e; background: var(--plate); padding: 32px; box-shadow: 6px 6px 0 #090909; }
+dialog::backdrop { background: #000b; }
+.dialog-close { position: absolute; right: 10px; top: 8px; width: 38px; height: 38px; font-size: 25px; color: var(--muted); transition: color var(--motion); }
+.dialog-close:hover { color: var(--amber); }
+dialog h2 { font: 400 32px/1.45 var(--serif); margin-top: 15px; }
+dialog > p { font-size: 14px; margin-top: 16px; color: var(--muted); }
+.easter-footnote { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; font-size: 11px; color: var(--subtle); }
+.dialog-button { margin-top: 18px; width: 100%; }
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); opacity: 0; pointer-events: none; z-index: 10; max-width: calc(100% - 32px); width: max-content; background: var(--plate); color: var(--paper); padding: 11px 16px; border: 1px solid var(--amber); font-size: 12px; transition: opacity var(--motion); }
+.toast.visible { opacity: 1; }
+@media (max-width: 950px) {
+  .site-shell { width: calc(100% - 64px); }
+  .hero { gap: 36px; padding: 64px 0; }
+  .skills-layout { grid-template-columns: 200px minmax(0,1fr); gap: 25px; }
+  .instrument { padding: 25px 23px; }
+  .panel-illustration { width: 89px; }
+  .game-illustration { width: 105px; }
+  .code-art { font-size: 9px; }
+}
+@media (max-width: 760px) {
+  .site-shell { width: calc(100% - 40px); }
+  .site-header { min-height: 69px; }
+  .header-meta { gap: 10px; font-size: 9px; }
+  .location { display: none; }
+  .hero { grid-template-columns: 1fr; gap: 33px; padding: 40px 0; }
+  h1 { font-size: clamp(37px, 9vw, 58px); }
+  .hero-copy > .eyebrow { margin-bottom: 18px; }
+  .hero-description { margin-top: 19px; }
+  .hero-actions { margin-top: 20px; }
+  .instrument { max-width: 480px; }
+  .skills-section { padding: 38px 0 35px; }
+  .section-heading h2 { font-size: 25px; }
+  .skills-layout { display: block; margin-top: 20px; }
+  .skill-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .skill-tab { display: block; border-top: 1px solid var(--line); padding: 10px 7px; min-height: 84px; }
+  .skill-tab:last-child { border-bottom: 0; }
+  .skill-tab[aria-selected="true"] { box-shadow: inset 0 2px var(--amber); }
+  .tab-number { display: block; margin: 0 0 5px; font-size: 9px; }
+  .tab-main { font-size: 17px; }
+  .tab-main > span { font-size: 9px; overflow-wrap: normal; margin-top: 5px; }
+  .tab-arrow { display: none; }
+  .skill-panel { padding-left: 15px; min-height: 0; }
+  .skill-panel h3 { font-size: 29px; }
+  .skill-panel > p { font-size: 13px; max-width: 70%; }
+  .panel-illustration { width: 80px; height: 100px; right: 0; top: 54px; }
+  .game-illustration { width: 94px; height: auto; }
+  .code-art { font-size: 8px; padding-left: 6px; }
+  .quick-test { grid-template-columns: 1fr; gap: 20px; padding: 28px 0; }
+  .quiz-intro h2 { font-size: 22px; }
+  .closing-note { display: block; padding: 35px 0; }
+  .closing-note h2 { font-size: 22px; }
+  .closing-right { margin-top: 22px; }
+}
+@media (max-width: 380px) {
+  .site-shell { width: calc(100% - 32px); }
+  .wordmark { gap: 9px; }
+  .instrument { padding: 23px 19px; }
+  .skill-tab { padding-inline: 4px; }
+  .tab-main > span { font-size: 8px; }
+  .panel-art, .panel-illustration { position: static; margin-top: 14px; }
+  .panel-illustration { height: 78px; }
+  .skill-panel > p { max-width: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style>
 </head>
-<body data-phase="scanning">
-  <div class="ambient" aria-hidden="true"></div>
+<body>
   <div class="site-shell">
     <header class="site-header">
-      <a class="wordmark" href="#top" aria-label="Jeff 隐藏技能实验室，回到顶部"><span class="brand-icon" aria-hidden="true">J<span>·</span></span><span>JEFF<span class="wordmark-sub">HIDDEN SKILLS LAB</span></span></a>
-      <div class="header-meta"><span class="location">TORONTO / MKS智选</span><span class="status-chip"><i aria-hidden="true"></i><span id="top-status">检测中</span></span></div>
+      <a class="wordmark" href="#top" aria-label="Jeff 个人技术档案，回到顶部"><span class="brand-icon" aria-hidden="true">JL</span><span>JEFF<span class="wordmark-sub">TECHNICAL ARCHIVE</span></span></a>
+      <div class="header-meta"><span class="location">TORONTO / MKS智选</span><span class="status-chip"><i aria-hidden="true"></i><span>OPERATIONAL</span></span></div>
     </header>
 
     <main id="top">
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="index-mark">01 —</span> 个人说明书 · 隐藏章节</p>
-          <div id="scan-copy">
-            <h1 id="hero-title">正在读取 Jeff 的<br><span class="accent-text">隐藏技能<span class="loading-dots" aria-hidden="true">…</span></span></h1>
-            <p class="hero-description">你发现了一个隐藏款同事。<br>请稍等，让万用表先说话。</p>
-            <div class="scan-progress" role="progressbar" aria-label="趣味检测进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scan-progress"><span id="progress-fill"></span></div>
-            <div class="progress-caption"><span>趣味扫描 / HIDDEN CONFIGURATION</span><span id="percent">00%</span></div>
-            <button class="text-button skip-button" id="skip-scan">性子急？直接看结果 <span aria-hidden="true">↗</span></button>
+          <p class="eyebrow"><span class="index-mark">01 —</span> 个人说明书 / TECHNICAL FILE</p>
+          <h1 id="hero-title">Jeff 的<br><span class="accent-text">技术档案</span></h1>
+          <p class="hero-description"><span class="lead">会修机器。也会造游戏。</span>白天研究机器为什么不动，<br>晚上研究玩家为什么不按套路动。</p>
+          <div class="hero-actions">
+            <a class="primary-button" id="game-link" href="https://lv5accelerator-xy.github.io/starfall-homecoming/" target="_blank" rel="noopener noreferrer">进入我的游戏实验室 <span aria-hidden="true">↗</span></a>
           </div>
-          <div id="reveal-copy" hidden>
-            <h1 id="reveal-title" tabindex="-1">会修机器。<br><span class="accent-text">也会造游戏。</span></h1>
-            <p class="hero-description">白天研究机器为什么不动，<br>晚上研究玩家为什么不按套路动。</p>
-            <div class="hero-actions">
-              <a class="primary-button" id="game-link" href="https://lv5accelerator-xy.github.io/starfall-homecoming/" target="_blank" rel="noopener noreferrer"><span class="gamepad-icon" aria-hidden="true">⌘</span>进入我的游戏实验室 <span aria-hidden="true">↗</span></a>
-              <button class="icon-button" id="replay" aria-label="重新播放隐藏技能检测" title="再检测一次"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
-            <p class="game-caption">试玩《星港拾荒者》<span>新窗口打开</span></p>
-          </div>
+          <p class="game-caption">试玩《星骸归航》 <span>EXT. LINK</span></p>
         </div>
-
         <div class="instrument-wrap">
           <div class="instrument" id="instrument">
             <span class="screw screw-tl" aria-hidden="true"></span><span class="screw screw-tr" aria-hidden="true"></span><span class="screw screw-bl" aria-hidden="true"></span><span class="screw screw-br" aria-hidden="true"></span>
-            <div class="instrument-top"><span class="tiny-label">PERSONNEL ANALYZER</span><span class="tiny-label model-number">JL—001</span></div>
-            <div class="gauge">
-              <svg class="gauge-ring" viewBox="0 0 300 300" aria-hidden="true">
-                <circle class="gauge-guide" cx="150" cy="150" r="138"/>
-                <circle class="gauge-ticks" cx="150" cy="150" r="129"/>
-                <circle class="gauge-track" cx="150" cy="150" r="111"/>
-                <circle class="gauge-progress" id="gauge-progress" cx="150" cy="150" r="111"/>
-              </svg>
-              <div class="gauge-core"><span class="tiny-label" id="gauge-caption">SCANNING</span><span class="gauge-number" id="gauge-number">00<span>%</span></span><span class="gauge-bottom" id="gauge-bottom">发现更多可能</span></div>
-              <span class="gauge-point point-n" aria-hidden="true">N</span><span class="gauge-point point-s" aria-hidden="true">S</span>
-            </div>
-            <div class="device-screen" id="device-screen" aria-live="polite" aria-atomic="true"><span class="terminal-prompt" aria-hidden="true">&gt;_</span><span id="scan-message">检查电压 · 让万用表先说话。</span></div>
-            <button class="nameplate" id="nameplate" aria-label="Jeff 铭牌，打开额外彩蛋"><span><strong>JEFF</strong><span class="plate-role">产线技术支持</span></span><span class="barcode" aria-hidden="true"></span><span class="plate-id">HIDDEN CONFIG.</span></button>
-            <div class="instrument-bottom"><span class="tiny-label"><span class="power-led" aria-hidden="true"></span> CURIOSITY ON</span><span class="vent" aria-hidden="true"></span></div>
+            <div class="instrument-top"><span class="tiny-label">PERSONNEL / ID PLATE</span><span class="tiny-label">JL–001</span></div>
+            <button class="nameplate" id="nameplate" aria-label="Jeff 铭牌，打开额外彩蛋"><span><strong>JEFF</strong><span class="plate-role">产线技术支持</span></span><span class="plate-count">03<small>MODULES</small></span></button>
+            <dl class="plate-spec">
+              <dt>FIELD</dt><dd>收货 · 检测 · 维修</dd>
+              <dt>CONFIG</dt><dd>维修工程 / 编程 / 游戏</dd>
+              <dt>STATUS</dt><dd>自检完成</dd>
+            </dl>
+            <div class="instrument-bottom"><span class="tiny-label"><span class="power-led" aria-hidden="true"></span> OPERATIONAL</span><span class="plate-arrow" aria-hidden="true">↗</span></div>
           </div>
-          <p class="instrument-note"><span aria-hidden="true">↖</span> 铭牌上的名字，好像还能点。</p>
         </div>
       </section>
 
-      <div id="unlocked-content" hidden>
-        <div class="unlock-strip"><span><i aria-hidden="true">✓</i> 隐藏技能已解锁</span><span>常规配置之外，还有一点惊喜。</span><span class="mono">03 MODULES FOUND</span></div>
+      <div id="unlocked-content">
+        <div class="unlock-strip"><span>STATUS: UNLOCKED</span><span>03 MODULES</span></div>
 
         <section class="skills-section" aria-labelledby="skills-title">
-          <div class="section-heading"><p class="eyebrow"><span class="index-mark">02 —</span> 换个角度认识我</p><h2 id="skills-title">同一个 Jeff，<br class="mobile-break">三个打开方式。</h2><p>点一个，看看这位同事的另一面。</p></div>
+          <div class="section-heading"><h2 id="skills-title"><span class="eyebrow"><span class="index-mark">02 —</span></span>技能模块</h2><span class="eyebrow">MODULE INDEX</span></div>
           <div class="skills-layout">
             <div class="skill-tabs" role="tablist" aria-label="Jeff 的技能" aria-orientation="vertical">
-              <button class="skill-tab" id="tab-repair" type="button" role="tab" aria-selected="true" aria-controls="panel-repair" tabindex="0" data-skill="repair"><span class="tab-number">01</span><span class="tab-main">维修<span>主线任务 / REPAIR</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
-              <button class="skill-tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-skill="code"><span class="tab-number">02</span><span class="tab-main">编程<span>支线任务 / CODING</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
-              <button class="skill-tab" id="tab-game" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1" data-skill="game"><span class="tab-number">03</span><span class="tab-main">游戏<span>隐藏关卡 / PLAY</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
+              <button class="skill-tab" id="tab-repair" type="button" role="tab" aria-selected="true" aria-controls="panel-repair" tabindex="0" data-skill="repair"><span class="tab-number">01</span><span class="tab-main">维修<span>FIELD SERVICE</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
+              <button class="skill-tab" id="tab-code" type="button" role="tab" aria-selected="false" aria-controls="panel-code" tabindex="-1" data-skill="code"><span class="tab-number">02</span><span class="tab-main">编程<span>AUTOMATION</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
+              <button class="skill-tab" id="tab-game" type="button" role="tab" aria-selected="false" aria-controls="panel-game" tabindex="-1" data-skill="game"><span class="tab-number">03</span><span class="tab-main">游戏<span>OFF DUTY</span></span><span class="tab-arrow" aria-hidden="true">↗</span></button>
             </div>
             <div class="skill-content">
               <div id="panel-repair" class="skill-panel" role="tabpanel" aria-labelledby="tab-repair" tabindex="0">
-                <span class="module-label">FIELD NOTES / 01</span><h3>先别猜，<br>量一下。</h3><p>听声音、看现象、查数据。<br>偶尔盯着机器不说话，<br>是因为目前由电机发言。</p><div class="note-line"><span aria-hidden="true">↳</span> 本人擅长与设备沟通，对方通常以故障码回复。</div>
+                <span class="module-label">FIELD SERVICE / 01</span><h3>先别猜，<br>量一下。</h3><p>听声音、看现象、查数据。<br>偶尔盯着机器不说话，<br>是因为目前由电机发言。</p><div class="note-line"><span aria-hidden="true">↳</span> 本人擅长与设备沟通，对方通常以故障码回复。</div>
                 <svg class="panel-illustration" viewBox="0 0 150 185" fill="none" aria-hidden="true"><rect x="23" y="8" width="100" height="159" rx="14" stroke="currentColor" stroke-width="2"/><rect x="34" y="25" width="78" height="44" rx="4" fill="currentColor" fill-opacity=".06" stroke="currentColor"/><path d="m49 45 8 8 20-19M85 39h17M85 47h17M85 55h10" stroke="currentColor" stroke-width="2"/><circle cx="73" cy="112" r="26" stroke="currentColor" stroke-width="2"/><path d="m73 112 14-15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="53" cy="153" r="3" stroke="currentColor"/><circle cx="93" cy="153" r="3" stroke="currentColor"/><path d="M53 158v17h-34M93 158v17h36" stroke="currentColor" stroke-width="2"/></svg>
               </div>
               <div id="panel-code" class="skill-panel" role="tabpanel" aria-labelledby="tab-code" tabindex="0" hidden>
-                <span class="module-label">SIDE PROJECTS / 02</span><h3>换个工位，<br>继续排查。</h3><p>这边用万用表，那边看报错。<br>把脑子里的“要不试试”，<br>做成屏幕上的“还真能用”。</p><div class="note-line"><span aria-hidden="true">↳</span> 白天修设备，晚上修 Bug。热爱保持一致。</div>
+                <span class="module-label">AUTOMATION / 02</span><h3>换个工位，<br>继续排查。</h3><p>这边用万用表，那边看报错。<br>把脑子里的“要不试试”，<br>做成屏幕上的“还真能用”。</p><div class="note-line"><span aria-hidden="true">↳</span> 白天修设备，晚上修 Bug。热爱保持一致。</div>
                 <div class="code-art panel-art" aria-hidden="true"><span class="code-dim">// 灵感已接通</span><span>const idea =</span><strong>“要不试试”;</strong><span class="code-dim">// 调试若干轮后</span><span>console.log(</span><strong>“还真能用”);</strong></div>
               </div>
               <div id="panel-game" class="skill-panel" role="tabpanel" aria-labelledby="tab-game" tabindex="0" hidden>
@@ -106,117 +261,24 @@
         </section>
 
         <section class="quick-test" aria-labelledby="quiz-title">
-          <div class="quiz-intro"><span class="eyebrow"><span class="index-mark">03 —</span> 一个职业习惯</span><h2 id="quiz-title">一排长得一样的机器，<br>怎么认出要找的那台？</h2><p>看看你有没有维修工程师的条件反射。</p></div>
-          <div class="quiz-interaction"><div class="quiz-options" role="group" aria-label="选择识别设备的方法"><button data-answer="color"><span>A</span>看外壳颜色</button><button data-answer="sn"><span>B</span>核对 SN</button><button data-answer="vibe"><span>C</span>感受它的气质</button></div><p class="quiz-result" id="quiz-result" aria-live="polite">等你一个答案。</p></div>
+          <div class="quiz-intro"><span class="eyebrow"><span class="index-mark">03 —</span> 设备识别 / CHECK 01</span><h2 id="quiz-title">一排长得一样的机器，<br>怎么认出要找的那台？</h2></div>
+          <div class="quiz-interaction"><div class="quiz-options" role="group" aria-label="选择识别设备的方法"><button data-answer="color"><span>A</span>看外壳颜色</button><button data-answer="sn"><span>B</span>核对 SN</button><button data-answer="vibe"><span>C</span>感受它的气质</button></div><p class="quiz-result" id="quiz-result" aria-live="polite"></p></div>
         </section>
 
-        <section class="closing-note"><div><span class="eyebrow">END OF REPORT</span><h2>检查完毕。<br>这位同事，有点东西。</h2></div><div class="closing-right"><p>技术问题欢迎发图。<br>有趣的灵魂，欢迎继续交流。</p><button class="text-button" id="share-link">复制这个彩蛋的链接 <span aria-hidden="true">↗</span></button></div></section>
+        <section class="closing-note"><div><span class="eyebrow">END OF REPORT</span><h2>自检完成。设备状态正常，偶尔超频。</h2></div><div class="closing-right"><p>设备故障或技术交流，直接发图。</p><button class="text-button" id="share-link">复制本页链接 <span aria-hidden="true">↗</span></button></div></section>
       </div>
-      <noscript><div class="no-script">隐藏技能已解锁：会修机器，也会造游戏。<a href="https://lv5accelerator-xy.github.io/starfall-homecoming/" target="_blank" rel="noopener noreferrer">进入 Jeff 的游戏实验室 ↗</a></div></noscript>
+      <noscript><p class="no-script">当前浏览器未启用 JavaScript；铭牌、模块切换和识别测试不可交互。</p></noscript>
     </main>
 
-    <footer class="site-footer"><span>JEFF / MKS智选</span><span>认真做事。偶尔有梗。</span><span class="footer-coordinate">TORONTO, CA</span></footer>
+    <footer class="site-footer"><span>JEFF / MKS智选</span><span class="footer-coordinate">TORONTO, CA</span></footer>
   </div>
-  <dialog id="easter-dialog" aria-labelledby="easter-title"><button class="dialog-close" id="close-dialog" aria-label="关闭彩蛋">×</button><span class="eyebrow">EXTRA FINDING / 隐藏配置</span><div class="easter-symbol" aria-hidden="true">✳</div><h2 id="easter-title">设备再就业<br>指导员。</h2><p>主要工作：<br>和打算提前退休的机器，再谈一次。</p><div class="easter-footnote">这块铭牌，果然没白点。</div><button class="primary-button dialog-button" id="finish-dialog">收好技能，继续探索 <span aria-hidden="true">↗</span></button></dialog>
+  <dialog id="easter-dialog" aria-labelledby="easter-title"><button class="dialog-close" id="close-dialog" aria-label="关闭彩蛋">×</button><span class="eyebrow">EXTRA FINDING / 隐藏配置</span><h2 id="easter-title">设备再就业<br>指导员。</h2><p>主要工作：<br>和打算提前退休的机器，再谈一次。</p><div class="easter-footnote">JL–001 / EXTRA CONFIGURATION</div><button class="primary-button dialog-button" id="finish-dialog">关闭附录 <span aria-hidden="true">↗</span></button></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 5600;
-  const circumference = 2 * Math.PI * 111;
-  const steps = [
-    '检查电压 · 让万用表先说话。',
-    '核对型号 · 维修工程师，确认。',
-    '扫描日常功能 · 收货、检测、维修。',
-    '发现额外技能 · 这个型号还有隐藏配置。'
-  ];
-  let frame = 0;
-  let start = 0;
-  let lastStep = -1;
-  let lastPercent = -1;
-  let phase = 'scanning';
   let toastTimer = 0;
-
-  function renderProgress(value) {
-    const percent = Math.min(100, Math.max(0, Math.floor(value)));
-    if (percent === lastPercent) return;
-    lastPercent = percent;
-    $('percent').textContent = `${String(percent).padStart(2, '0')}%`;
-    $('progress-fill').style.width = `${percent}%`;
-    $('scan-progress').setAttribute('aria-valuenow', String(percent));
-    $('gauge-number').replaceChildren(document.createTextNode(String(percent).padStart(2, '0')));
-    const unit = document.createElement('span');
-    unit.textContent = '%';
-    $('gauge-number').appendChild(unit);
-    $('gauge-progress').style.strokeDashoffset = String(circumference * (1 - percent / 100));
-    const step = Math.min(3, Math.floor(percent / 25));
-    if (step !== lastStep) {
-      lastStep = step;
-      $('scan-message').textContent = steps[step];
-    }
-  }
-
-  function reveal() {
-    if (phase === 'revealed') return;
-    cancelAnimationFrame(frame);
-    phase = 'revealed';
-    const moveFocus = document.activeElement === $('skip-scan');
-    renderProgress(100);
-    document.body.dataset.phase = 'revealed';
-    $('scan-copy').hidden = true;
-    $('reveal-copy').hidden = false;
-    $('unlocked-content').hidden = false;
-    $('hero-title').removeAttribute('id');
-    document.querySelector('.hero').setAttribute('aria-labelledby', 'reveal-title');
-    $('reveal-copy').classList.add('revealing');
-    $('top-status').textContent = '已解锁';
-    $('gauge-number').textContent = '03';
-    $('gauge-caption').textContent = 'SKILLS FOUND';
-    $('gauge-bottom').textContent = '隐藏配置 / 已解锁';
-    $('scan-message').textContent = '检测完成 · 会修机器，也会造游戏。';
-    if (moveFocus) $('game-link').focus({ preventScroll: true });
-  }
-
-  function tick(now) {
-    if (phase !== 'scanning') return;
-    const progress = ((now - start) / duration) * 100;
-    renderProgress(progress);
-    if (progress >= 100) reveal();
-    else frame = requestAnimationFrame(tick);
-  }
-
-  function beginScan(replay = false) {
-    cancelAnimationFrame(frame);
-    phase = 'scanning';
-    lastStep = -1;
-    lastPercent = -1;
-    document.body.dataset.phase = 'scanning';
-    $('scan-copy').hidden = false;
-    $('reveal-copy').hidden = true;
-    $('unlocked-content').hidden = true;
-    $('scan-copy').querySelector('h1').id = 'hero-title';
-    document.querySelector('.hero').setAttribute('aria-labelledby', 'hero-title');
-    $('reveal-copy').classList.remove('revealing');
-    $('top-status').textContent = '检测中';
-    $('gauge-caption').textContent = 'SCANNING';
-    $('gauge-bottom').textContent = '发现更多可能';
-    renderProgress(0);
-    if (replay) {
-      window.scrollTo({ top: 0, behavior: reducedMotion.matches ? 'instant' : 'smooth' });
-      $('skip-scan').focus({ preventScroll: true });
-    }
-    if (reducedMotion.matches) { reveal(); return; }
-    start = performance.now();
-    frame = requestAnimationFrame(tick);
-  }
-
-  $('skip-scan').addEventListener('click', reveal);
-  $('replay').addEventListener('click', () => beginScan(true));
-  reducedMotion.addEventListener('change', (event) => {
-    if (event.matches && phase === 'scanning') reveal();
-  });
 
   const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
   function selectTab(tab, moveFocus = false) {
@@ -286,13 +348,12 @@
     const publicUrl = window.location.origin + window.location.pathname;
     try {
       await navigator.clipboard.writeText(publicUrl);
-      showToast('彩蛋链接已复制。让下一位同事也发现一下。');
+      showToast('本页链接已复制。');
     } catch {
       showToast('请复制浏览器地址栏中的网页链接。');
     }
   });
 
-  beginScan();
 })();
 
 </script>
