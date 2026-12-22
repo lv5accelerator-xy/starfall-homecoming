@@ -1,10 +1,10 @@
-# 《星港拾荒者》维护文档
+# 《星骸归航》维护文档
 
 本目录只保存开发、云端和运营说明，不会进入 GitHub Pages 的公开运行产物。
 
 | 文档 | 用途 |
 | --- | --- |
-| [FIREBASE-SETUP.txt](FIREBASE-SETUP.txt) | Google 登录、Firestore、云存档和排行榜配置 |
+| [FIREBASE-SETUP.txt](FIREBASE-SETUP.txt) | Google 登录、Firestore 与云存档配置（排行榜部分只属于已退役的 v2） |
 | [COMMUNICATIONS-GUIDE.txt](COMMUNICATIONS-GUIDE.txt) | 发布公告、查看与处理玩家反馈 |
 | [PLAYTEST-GUIDE.md](PLAYTEST-GUIDE.md) | 发给试玩玩家的说明：怎么开始、留意什么、怎么反馈 |
 | [PLAYTEST-PLAN.md](PLAYTEST-PLAN.md) | 开发者自己的试玩安排：找谁、怎么邀请、去哪里看结果 |
