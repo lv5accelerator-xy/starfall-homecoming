@@ -25,13 +25,8 @@
 * { box-sizing: border-box; }
 html { scroll-padding-top: 24px; }
 body {
-  margin: 0; color: var(--paper); background: var(--bg); isolation: isolate;
+  margin: 0; color: var(--paper); background: radial-gradient(ellipse at 50% 18%, #171717 0%, var(--bg) 70%, #111 100%);
   font: 400 15px/1.75 var(--sans); -webkit-font-smoothing: antialiased;
-}
-body::before {
-  content: ""; position: fixed; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 28%, transparent 45%, #000 100%);
-  opacity: .17; z-index: -1;
 }
 button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
@@ -81,8 +76,8 @@ h1 { font-size: clamp(40px, 5.3vw, 70px); line-height: 1.21; letter-spacing: -.0
 .plate-spec dd { margin: 0; color: var(--paper); }
 .instrument-bottom { border-top: 1px solid var(--line); padding-top: 13px; }
 .power-led { display: inline-block; width: 5px; height: 5px; background: var(--amber); margin-right: 5px; }
-.plate-arrow { font: 400 14px/1 var(--mono); color: var(--amber); }
-.unlock-strip { display: flex; justify-content: space-between; gap: 12px; padding: 13px 0; border-block: 1px solid var(--line); font: 400 11px/1.5 var(--mono); letter-spacing: .09em; }
+.plate-arrow { font: 400 14px/1 var(--mono); color: var(--amber); vertical-align: top; }
+.unlock-strip { display: flex; justify-content: flex-start; gap: 12px; padding: 13px 0; border-block: 1px solid var(--line); font: 400 11px/1.5 var(--mono); letter-spacing: .09em; }
 .unlock-strip > span:first-child { color: var(--amber); }
 .unlock-strip > span:last-child { color: var(--subtle); }
 .skills-section { padding: 65px 0 61px; }
@@ -126,6 +121,7 @@ h1 { font-size: clamp(40px, 5.3vw, 70px); line-height: 1.21; letter-spacing: -.0
 .quiz-result { margin-top: 14px; font-size: 12px; color: var(--muted); min-height: 24px; }
 .quiz-result.is-correct { color: var(--amber); }
 .closing-note { display: flex; justify-content: space-between; align-items: end; gap: 36px; padding: 52px 0; }
+.closing-note h2 .nowrap { white-space: nowrap; }
 .closing-note h2 { font: 400 25px/1.6 var(--serif); margin-top: 10px; }
 .closing-right p { font-size: 13px; color: var(--muted); }
 .text-button { padding: 0; border-bottom: 1px solid var(--line); color: var(--paper); line-height: 2; font-size: 13px; transition: color var(--motion), border-color var(--motion); }
@@ -221,19 +217,19 @@ dialog > p { font-size: 14px; margin-top: 16px; color: var(--muted); }
           <div class="instrument" id="instrument">
             <span class="screw screw-tl" aria-hidden="true"></span><span class="screw screw-tr" aria-hidden="true"></span><span class="screw screw-bl" aria-hidden="true"></span><span class="screw screw-br" aria-hidden="true"></span>
             <div class="instrument-top"><span class="tiny-label">PERSONNEL / ID PLATE</span><span class="tiny-label">JL–001</span></div>
-            <button class="nameplate" id="nameplate" aria-label="Jeff 铭牌，打开额外彩蛋"><span><strong>JEFF</strong><span class="plate-role">产线技术支持</span></span><span class="plate-count">03<small>MODULES</small></span></button>
+            <button class="nameplate" id="nameplate" aria-label="Jeff 铭牌，打开额外彩蛋"><span><strong>JEFF <span class="plate-arrow" aria-hidden="true">↗</span></strong><span class="plate-role">产线技术支持</span></span><span class="plate-count">03<small>MODULES</small></span></button>
             <dl class="plate-spec">
               <dt>FIELD</dt><dd>收货 · 检测 · 维修</dd>
               <dt>CONFIG</dt><dd>维修工程 / 编程 / 游戏</dd>
               <dt>STATUS</dt><dd>自检完成</dd>
             </dl>
-            <div class="instrument-bottom"><span class="tiny-label"><span class="power-led" aria-hidden="true"></span> OPERATIONAL</span><span class="plate-arrow" aria-hidden="true">↗</span></div>
+            <div class="instrument-bottom"><span class="tiny-label"><span class="power-led" aria-hidden="true"></span> OPERATIONAL</span><span class="tiny-label">REV. 01</span></div>
           </div>
         </div>
       </section>
 
       <div id="unlocked-content">
-        <div class="unlock-strip"><span>STATUS: UNLOCKED</span><span>03 MODULES</span></div>
+        <div class="unlock-strip"><span>STATUS: UNLOCKED</span><span>/ 03 MODULES</span></div>
 
         <section class="skills-section" aria-labelledby="skills-title">
           <div class="section-heading"><h2 id="skills-title"><span class="eyebrow"><span class="index-mark">02 —</span></span>技能模块</h2><span class="eyebrow">MODULE INDEX</span></div>
@@ -245,7 +241,7 @@ dialog > p { font-size: 14px; margin-top: 16px; color: var(--muted); }
             </div>
             <div class="skill-content">
               <div id="panel-repair" class="skill-panel" role="tabpanel" aria-labelledby="tab-repair" tabindex="0">
-                <span class="module-label">FIELD SERVICE / 01</span><h3>先别猜，<br>量一下。</h3><p>听声音、看现象、查数据。<br>偶尔盯着机器不说话，<br>是因为目前由电机发言。</p><div class="note-line"><span aria-hidden="true">↳</span> 本人擅长与设备沟通，对方通常以故障码回复。</div>
+                <span class="module-label">FIELD SERVICE / 01</span><h3>先别猜，<br>量一下。</h3><p>听声音、看现象、查数据。<br>偶尔盯着机器不说话，<br>是因为目前由电机发言。</p><div class="note-line"><span aria-hidden="true">—</span> 本人擅长与设备沟通，对方通常以故障码回复。</div>
                 <svg class="panel-illustration" viewBox="0 0 150 185" fill="none" aria-hidden="true"><rect x="23" y="8" width="100" height="159" rx="14" stroke="currentColor" stroke-width="2"/><rect x="34" y="25" width="78" height="44" rx="4" fill="currentColor" fill-opacity=".06" stroke="currentColor"/><path d="m49 45 8 8 20-19M85 39h17M85 47h17M85 55h10" stroke="currentColor" stroke-width="2"/><circle cx="73" cy="112" r="26" stroke="currentColor" stroke-width="2"/><path d="m73 112 14-15" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle cx="53" cy="153" r="3" stroke="currentColor"/><circle cx="93" cy="153" r="3" stroke="currentColor"/><path d="M53 158v17h-34M93 158v17h36" stroke="currentColor" stroke-width="2"/></svg>
               </div>
               <div id="panel-code" class="skill-panel" role="tabpanel" aria-labelledby="tab-code" tabindex="0" hidden>
@@ -265,7 +261,7 @@ dialog > p { font-size: 14px; margin-top: 16px; color: var(--muted); }
           <div class="quiz-interaction"><div class="quiz-options" role="group" aria-label="选择识别设备的方法"><button data-answer="color"><span>A</span>看外壳颜色</button><button data-answer="sn"><span>B</span>核对 SN</button><button data-answer="vibe"><span>C</span>感受它的气质</button></div><p class="quiz-result" id="quiz-result" aria-live="polite"></p></div>
         </section>
 
-        <section class="closing-note"><div><span class="eyebrow">END OF REPORT</span><h2>自检完成。设备状态正常，偶尔超频。</h2></div><div class="closing-right"><p>设备故障或技术交流，直接发图。</p><button class="text-button" id="share-link">复制本页链接 <span aria-hidden="true">↗</span></button></div></section>
+        <section class="closing-note"><div><span class="eyebrow">END OF REPORT</span><h2>自检完成。设备状态正常，<span class="nowrap">偶尔超频。</span></h2></div><div class="closing-right"><p>设备故障或技术交流，直接发图。</p><button class="text-button" id="share-link">复制本页链接 <span aria-hidden="true">↗</span></button></div></section>
       </div>
       <noscript><p class="no-script">当前浏览器未启用 JavaScript；铭牌、模块切换和识别测试不可交互。</p></noscript>
     </main>

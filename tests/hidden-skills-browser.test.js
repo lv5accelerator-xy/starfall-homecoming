@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
         await page.route('**/*', route => route.request().url() === url ? route.continue() : route.abort());
         await page.goto(url);
         assert.match(await page.locator('h1').innerText(), /Jeff 的\s*技术档案/);
-        assert.match(await page.locator('.unlock-strip').innerText(), /STATUS: UNLOCKED\s*03 MODULES/);
+        assert.match(await page.locator('.unlock-strip').innerText(), /STATUS: UNLOCKED\s*\/ 03 MODULES/);
         assert.equal(await page.locator('#panel-repair').isVisible(), true);
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).fontWeight), '400');
