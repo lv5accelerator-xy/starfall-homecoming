@@ -4,7 +4,7 @@
 
 [![Deploy Pages](https://github.com/lv5accelerator-xy/starfall-homecoming/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/lv5accelerator-xy/starfall-homecoming/actions/workflows/deploy-pages.yml)
 
-Pick up hope among the ruins of the stars, and rebuild a home over a long voyage. A Chinese-language idle management game built around deep-space salvage, fleet automation, starport building and multi-layer prestige loops. Native HTML / CSS / JavaScript, with no framework and no build step; it runs locally in the browser.
+Pick up hope among the ruins of the stars, and rebuild a home over a long voyage. A Chinese-language idle management game built around deep-space salvage, fleet automation, starport building and a main story. Native HTML / CSS / JavaScript, with no framework and no build step; it runs locally in the browser.
 
 > This game was originally called *Starport Scavenger* (星港拾荒者). v3 uses the new name. The old v2 is retired; old saves can be inherited in the v3 settings.
 
@@ -16,16 +16,15 @@ Pick up hope among the ruins of the stars, and rebuild a home over a long voyage
 
 ## Gameplay
 
-- **Beacons and fleet**: salvage stardust by hand, expand ten kinds of production facilities and set up automated production lines.
-- **Research and star cores**: four tech trees with two branches each; after a deep-space jump, star cores grant long-term upgrades.
-- **Fleet composition**: assign units, formations, weapons and tactical plans across industry, garrison and expedition.
-- **Combat and the starport**: clear targets to collect materials, and build six production or combat annex buildings.
-- **Sector expeditions**: across a five-leg voyage, choose routes, modifiers, ship equipment and temporary protocols, and take on mechanic-based bosses.
-- **Prestige progression**: deep-space jumps, singularity transcendence, companion-star observation and cyclic sectors make up multiple layers of long-term goals.
-- **Missions and collection**: daily/weekly commissions, route chapters, the Star Sea Codex (星海图鉴) and limited-time events.
-- **Cloud features (optional)**: after connecting Google/Firebase you can sync saves across devices, join leaderboards, read announcements and submit feedback; without connecting, the game is still fully playable offline.
-
-Visit `?expert=1`, or turn on "Show all systems" in the settings, to load the full interactions for the starport, Starrain Voyage (星雨寄航) and commissions; the two entry points share the same saves.
+- **Scanning and fleet**: scan beacons to salvage stardust, build four kinds of facilities (drones, light sails, foundries and relay rings), and raise output through milestones and research.
+- **Run routes**: choose an industry, salvage or exploration route for each run, favoring offline production, manual scanning or exploration.
+- **Exploration and ship modules**: send ships to wrecks and routes, bring back samples, and fit and upgrade five ship modules.
+- **Six-chapter story**: it starts with a message nobody received, leads to stations that lost contact, and ends with a choice of three endings. Story choices are always yours; nothing is chosen automatically.
+- **Starport and residents**: repair the starport, meet residents' needs, push long-term projects forward and read residents' letters.
+- **Long voyages**: three routes with different conditions and supply plans; the records you bring back go into the archive.
+- **Jumps**: reset the current run for star cores, gradually unlocking automatic purchases, budgets and priorities, automatic research and repeat dispatch.
+- **After the ending**: visiting ships, tides, regulars, the starport chronicle and drift commissions keep going, with no deadlines.
+- **Cloud saves (optional)**: sign in with Google to sync saves across devices and submit feedback; without signing in, the game is still fully playable offline.
 
 ## Current version
 
@@ -50,10 +49,10 @@ Then open <http://localhost:8000/v3/>. Double-clicking `v3/index.html` also runs
 
 ## Saves
 
-- Progress is saved automatically in the browser, with three rotating backups; full JSON saves can be imported and exported.
-- When the page goes to the background, the visual loop pauses; when you return, earnings are made up from the real time that passed. Base offline earnings cap at 8 hours and can be extended with long-term upgrades.
+- Progress is saved automatically in the browser. A backup is made every 5 minutes; the latest 3 automatic backups are kept, plus the latest 3 made manually or before a restore. JSON saves can be imported and exported.
+- When the page goes to the background, the visual loop pauses; when you return, earnings are made up from the real time that passed. Offline earnings cap at 8 hours.
 - Google sign-in and Firebase cloud saves are optional; if the cloud services are unavailable, the local game is not affected.
-- When a new version loads an old save, it fills in newly added fields automatically and does not rerun the numeric compression migration.
+- When a new version loads an old save, it fills in newly added fields automatically. Old v2 saves can be inherited in the settings.
 
 ## Repository layout
 
