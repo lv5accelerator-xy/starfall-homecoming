@@ -16,7 +16,7 @@
 - 赛季配置：seasonConfigs/current（公开读取 published=true）
 - 赛季贡献：seasonContributions/{seasonId}/players/{uid}（本人只可单调提高）
 - 服务端汇总：communityTotals/{id}（客户端只读）
-- Firestore 规则：包含云存档所有者隔离、对象/JSON 双格式存档信封校验、分组/赛季排行榜和 v2 集合权限
+- Firestore 规则：包含云存档所有者隔离、对象/JSON 双格式存档信封校验、赛季和公告等集合权限；v2 旧排行榜（leaderboards）已关闭，客户端不能读写
 
 ============================================================
 
@@ -78,6 +78,9 @@ Firebase Web 配置用于识别项目，可以随网站前端发布。
 
 本项目根目录已经包含 firestore.rules。
 
+平时不用手动发布：改动 firestore.rules 的 PR 合并到 main 后，GitHub Actions 会先跑模拟器测试，通过后自动发布（需要仓库密钥 FIREBASE_RULES_SERVICE_ACCOUNT）。
+下面两种方法用于自动发布不可用时。
+
 方法 A：Firebase 控制台
 
 1. 进入 Firestore Database → Rules。
@@ -96,10 +99,8 @@ Firebase Web 配置用于识别项目，可以随网站前端发布。
 - 必须先通过 Firebase Authentication 登录。
 - 每个账号只能读取和修改与自己 UID 相同的存档文档。
 - 云存档必须包含有效的 revision 与 snapshot 信封；snapshot 同时兼容旧对象格式和新版 JSON 字符串格式，JSON 正文上限为 700,000 字符。
-- 每个账号只能写入、更新或删除与自己 UID 相同的排行榜文档。
-- 排行榜只允许登录用户读取，并且只公开游戏玩家名、累计星尘、最高综合战力、战斗次数、超越次数、远征记录、赛季分组与更新时间；不会公开邮箱。
-- 排行榜累计记录不允许通过普通更新降低；“重置全部进度”会先删除该账号的排行榜记录，再以新进度重新加入。
-- 未登录用户不能读取、写入或删除任何云存档或排行榜记录。
+- v2 旧排行榜（leaderboards）已关闭：任何客户端都不能读取、写入或删除；已有记录仍留在 Firestore，只能在控制台处理。
+- 未登录用户不能读取、写入或删除任何云存档。
 - 赛季配置和已发布服务端汇总允许公开读取；浏览器不能伪造 communityTotals。
 
 ============================================================
@@ -114,10 +115,7 @@ Firebase Web 配置用于识别项目，可以随网站前端发布。
 6. 确认退出账号后本地游戏仍可继续。
 7. 在 Firestore 中确认存档路径为：
    saves / Firebase用户UID
-8. 进入游戏“排行榜”，确认可以切换“累计星尘 / 最高战力 / 战斗次数 / 完整远征 / 首领击破 / 远征遗物”，并在 Firestore 中看到：
-   leaderboards / Firebase用户UID
-9. 排行榜由客户端提交，用于玩家间友好比较；如果需要竞赛级防作弊，应改由可信服务器或 Cloud Functions 验证战斗与资源流水。
-10. v2 赛季、Analytics 和 Cloud Functions 的详细部署见 FIREBASE-SEASONS-ANALYTICS.md；未部署函数时界面会明确标记为“排行榜活跃玩家汇总”。
+8. v2 赛季、Analytics 和 Cloud Functions 的说明见 FIREBASE-SEASONS-ANALYTICS.md。
 
 ============================================================
 
